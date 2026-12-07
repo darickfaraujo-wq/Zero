@@ -1,0 +1,4186 @@
+{
+  "talentos": [
+    {
+      "nome": "Acréscimo",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Em um descanso longo, pode conceder até 2d4 de vida extra.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fdb2e4e1645c23314d7",
+      "created_date": "2026-11-19T01:24:43.466000",
+      "updated_date": "2026-11-19T01:24:43.466000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Acumulador",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Ao realizar atos considerados sagrados ou da índole da sua divindade, obtém \"Contribuição Acumulada\", podendo guardar até três delas.\nAo curar um aliado, pode consumir um desses acúmulos para curar até 10% da vida dele ou conceder +10% da vida máxima (de quem detém esse talento) como vida extra ao alvo curado.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Acumulador+",
+          "descricao": "Pode acumular até 5 contribuições.",
+          "custo": 20,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fd7619b57e997965619",
+      "created_date": "2026-11-19T01:24:39.934000",
+      "updated_date": "2026-11-19T01:24:39.934000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Adaptação Arcana",
+      "imagem_url": "",
+      "custo_pontos": 35,
+      "requisitos": "Manipulador, Con 14+",
+      "requisitos_refs": [],
+      "descricao": "Magias de 1° nível não geram sobrecarga.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Adaptação Arcana+",
+          "descricao": "Magias de 2° nível não geram sobrecarga.",
+          "custo": 80,
+          "requisitos": "Con 16+",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Adaptação Arcana++",
+          "descricao": "Magias de 3° nível não geram sobrecarga.",
+          "custo": 300,
+          "requisitos": "Con 20+",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff816a32d982a0fb466908",
+      "created_date": "2026-11-19T23:08:26.382000",
+      "updated_date": "2026-11-19T23:08:26.382000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Afinidade",
+      "imagem_url": "",
+      "custo_pontos": 35,
+      "requisitos": "Manipulador Arcanista",
+      "requisitos_refs": [],
+      "descricao": "CDI Aumenta em 1 um contador entre congelamento, quentura, radiante/luz ou morte.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Arcanista",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Afinidade Aprimorada",
+          "descricao": "CDI Aumenta adicionalmente em 1 um contador entre congelamento, quentura, radiante/luz ou morte.",
+          "custo": 40,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff8842c96796c770d3631a",
+      "created_date": "2026-11-19T23:37:38.902000",
+      "updated_date": "2026-11-19T23:37:38.902000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Agilidade Assassina",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Marcial Assassino",
+      "descricao": "Aumenta o deslocamento em 50% (valor permanente na hora da compra)",
+      "autor": "",
+      "tags": [
+        "Assassino",
+        "Marcial",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb6b7c4673480539c6e816",
+      "created_date": "2026-11-16T20:45:48.830000",
+      "updated_date": "2026-11-18T00:56:08.714000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Aprimoramento Físico",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Marcial Asceta",
+      "descricao": "Ao atacar desarmado, considera o dobro do modificador de força.",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Asceta",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Aprimoramento Físico+",
+          "descricao": "A CA base se torna 10 + mod. de Destreza + mod. de Sabedoria",
+          "custo": 15,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcf644dd5e83f6842a327c",
+      "created_date": "2026-11-18T00:50:12.196000",
+      "updated_date": "2026-11-18T00:55:27.380000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Aptidão Merki",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Místico Merki",
+      "requisitos_refs": [],
+      "descricao": "Esse talento confere a capacidade de usar marcas de nível 1.\nAs marcas funcionam como magias, mas só consomem essência ao serem desenhadas.\n\nMarcas são símbolos infundidos a um único ser. Cada classe possui uma limitação que pode ser superada ou pode causar efeitos adversos. Um marcador é o único que pode marcar alguém, e as marcas possuem uma quantidade máxima de usos, perdendo sua cor e tendo que ser remarcadas para voltarem a ter efeito. Uma marca também pode ser apagada e trocada a qualquer instante por um marcador, mas, se for por alguém que não seja um marcador, deve-se passar um tempo para que ela seja limpa, como se fosse um símbolo desenhado.\n\nÉ necessário um meio de infundir a marca no alvo, como uma caneta ou um pincel com tinta.\n\nTempo, em dias, para trocar:\nNível 1: 10 dias\nNível 2: 20 dias\nNível 3: 30 dias\nNível 4: 50 dias\nNível 5: 120 dias",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Merki",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "unico",
+      "custo_upgrade_unico": 30,
+      "upgrades": [
+        {
+          "nome": "Aptidão Merki +",
+          "descricao": "Ao comprar esse upgrade, pode-se usar marcas de um nível acima. Esse upgrade pode ser comprado mais de uma vez",
+          "custo": 0,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6b00f923ebc5a1fa83d13c19",
+      "created_date": "2026-11-21T01:51:31.840000",
+      "updated_date": "2026-11-21T01:51:31.840000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Aptidão Mágica",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Classe Conjuradora",
+      "requisitos_refs": [
+        {
+          "tipo": "talento",
+          "registro_id": "6afd0b19fe4b440669ec8d3f",
+          "nome": "Conjurador",
+          "upgrade": ""
+        }
+      ],
+      "descricao": "Esse talento confere a capacidade de criar magias de nível 1 e magias fundamentais",
+      "autor": "",
+      "tags": [
+        "Magia",
+        "Conjurador"
+      ],
+      "modo_custo_upgrade": "unico",
+      "custo_upgrade_unico": 30,
+      "upgrades": [
+        {
+          "nome": "Aptidão Mágica +",
+          "descricao": "Ao comprar esse upgrade, pode-se conjurar magias de um nível acima. Esse upgrade pode ser comprado mais de uma vez",
+          "custo": 0,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afa3cbf199f1671eb304c4a",
+      "created_date": "2026-11-15T23:14:07.828000",
+      "updated_date": "2026-11-19T02:11:22.016000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arma Favorita",
+      "imagem_url": "",
+      "custo_pontos": 40,
+      "requisitos": "Místico",
+      "requisitos_refs": [],
+      "descricao": "Uma arma familiar ao personagem obtém um efeito adicional a depender do seu tipo.\nCurta: Causa +1 dado de dano.\nMédia/Longa: Uma vez por rodada, o alvo faz um teste de força. Se falhar, o próximo ataque físico dele será feito com desvantagem. Usar esse efeito consome 2 pontos de essência.\nDisparo Manual: Pode atacar mais uma vez por ataque, uma vez por rodada.\nDisparo Mecânico: Ao usar uma ação bônus para se concentrar, ataca com +1 vantagem.\nArma de Fogo Curta: Se o alvo estiver a até 10ft, o primeiro dado de dano terá o valor máximo.\nOutras Armas de Fogo: Uma vez por combate, pode disparar todas as munições possíveis da rodada sem desvantagem.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe3921ac219daa2b6a92b6",
+      "created_date": "2026-11-18T23:47:45.002000",
+      "updated_date": "2026-11-18T23:47:45.002000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Armado E Protegido",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "descricao": "Pode usar uma arma com um escudo médio sem possuir desvantagem no ataque e podendo se defender",
+      "autor": "",
+      "tags": [
+        "Escudo",
+        "Proteção",
+        "Arma"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Escudo Pesado",
+          "descricao": "O talento inclui escudo grande",
+          "custo": 50,
+          "requisitos": "Força 16+",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6affb1debf117e43e2376bb4",
+      "created_date": "2026-11-20T02:35:10.789000",
+      "updated_date": "2026-11-20T02:35:10.789000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Armamento Pesado",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Obtém +2 de acerto com uma arma escolhida.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fd6b8d51b9f55384ee0",
+      "created_date": "2026-11-19T01:24:38.695000",
+      "updated_date": "2026-11-19T01:24:38.695000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Armas Duplas",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial",
+      "descricao": "Ao usar armas duplas, pode usar uma ação rápida para realizar um segundo ataque. Esse bônus precisa de um tipo especifico de arma dupla para funcionar e pode ser comprado novamente para obter o bônus em outra arma.\nEsse bônus só funciona com armas de pequeno porte.",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb6c940c44497f80456030",
+      "created_date": "2026-11-16T20:50:28.436000",
+      "updated_date": "2026-11-18T00:55:41.458000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Armas Duplas",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "descricao": "Permite usar armas duplas compatíveis sem obter desvantagem por isso. Com essa habilidade, uma arma dupla pode realizar um ataque extra como ação rápida, desde que tenha gastado uma ação para atacar.",
+      "autor": "",
+      "tags": [
+        "Armas",
+        "Duplas"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6affb16d9ea479bf729efa11",
+      "created_date": "2026-11-20T02:33:17.134000",
+      "updated_date": "2026-11-20T02:33:17.134000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arremesso",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "descricao": "Permite arremessar até 3 arremessáveis de uma vez com uma única ação (alvo único)",
+      "autor": "",
+      "tags": [
+        "Arremessável",
+        "Distancia"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6affb101df3ad39c4de3dad2",
+      "created_date": "2026-11-20T02:31:29.152000",
+      "updated_date": "2026-11-20T02:31:29.152000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Aumento Gradual",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Manipulador Arcanista",
+      "requisitos_refs": [],
+      "descricao": "Uma vez por descanso longo, pode conjurar uma magia modificada sem o material de modificação dela.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Arcanista",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff8848517d8ffde83fbfca",
+      "created_date": "2026-11-19T23:37:44.104000",
+      "updated_date": "2026-11-19T23:37:44.104000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Aura De Fé",
+      "imagem_url": "",
+      "custo_pontos": 45,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Criaturas irracionais de força similar ou inferior devem fazer um teste de sabedoria ao te atacar e, caso falhem, irão atacar outro inimigo ao alcance ou irão errar.\nCriaturas aliadas à sua divindade te verão como aliado, desde que não perturbadas.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fd5cda978864e3ad8cb",
+      "created_date": "2026-11-19T01:24:37.182000",
+      "updated_date": "2026-11-19T01:24:37.182000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Avançar",
+      "imagem_url": "",
+      "custo_pontos": 14,
+      "requisitos": "Antecipação 1+",
+      "descricao": "Concede a até 3 aliados que estejam até 50ft de você +10ft de movimento por uma rodada ao custo da sua ação de movimento.",
+      "autor": "",
+      "tags": [],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "id": "6afb3730ead2ba8a63a710eb",
+      "created_date": "2026-11-16T17:02:40.393000",
+      "updated_date": "2026-11-16T17:02:40.393000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Avanço Adaptativo",
+      "imagem_url": "",
+      "custo_pontos": 100,
+      "requisitos": "Místico, Caminho Místico",
+      "requisitos_refs": [
+        {
+          "tipo": "talento",
+          "registro_id": "6afe3918a2e6530443b949a3",
+          "nome": "Caminho Místico",
+          "upgrade": ""
+        }
+      ],
+      "descricao": "Magias de 2° Nível não causam sobrecarga ou, caso não tenha \"Fundamentalista\", o efeito é aplicado a magias de 1° Nível.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe3923a911cffbb1a435ab",
+      "created_date": "2026-11-18T23:47:47.996000",
+      "updated_date": "2026-11-18T23:47:47.996000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Caminho Arcano",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Manipulador Arcanista",
+      "requisitos_refs": [],
+      "descricao": "Escolha um dos seguintes efeitos (não acumulável):\n\nCondensador de Magia:\nA cada magia usada, adquire um objeto flutuante de aproximadamente 1cm³ que acompanha o usuário durante 1hr. Ao lançar uma magia, é possível aumentar o dano dela em até 1d4 para cada objeto (máx. 2 por magia).\nÉ possível acumular até 5 objetos e não é adquirido em uma magia que os use.\nFicar inconsciente ou descansar faz com que eles desapareçam.\n\nManipulador da Sorte:\nA cada magia de acerto que errar, aumenta o acerto da próxima magia de acerto em 1, até acertar. É possível acumular até +3 de acerto.\nO efeito desaparece se o personagem sair de combate ou ficar inconsciente.\n\nComponente Vivo:\nMagias que precisam de materiais sem valor mínimo podem ser conjuradas sem esses materiais. (Não funciona com evoluções/modificações)",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Arcanista",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Caminho Evolutivo",
+          "descricao": "Condensador de Magia: o máximo de objetos se torna 6 e pode usar até 3 por magia.\nManipulador da Sorte: aumenta em até +5.\nComponente Vivo: CDI",
+          "custo": 30,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff884464dd02b6c8140f57",
+      "created_date": "2026-11-19T23:37:40.407000",
+      "updated_date": "2026-11-19T23:37:40.407000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Caminho Místico",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Místico",
+      "requisitos_refs": [],
+      "descricao": "Escolha um dos seguintes efeitos (não recomprável):\nOrdem Divina: Para mortos-vivos, seus ataques são considerados divinos (referente à sua divindade, desde que você esteja de acordo com ela). A depender da origem dos mortos-vivos e da sua divindade, pode causar até o dobro do dano, além de efeitos variados.\nMortal: Ataques críticos contam com +1 dado de dano (em caso de dados diferentes, conta apenas para o maior), usável até 1 vez por rodada.\nFundamentalista: A primeira magia de nível fundamental usada em combate é considerada ação livre.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe3918a2e6530443b949a3",
+      "created_date": "2026-11-18T23:47:36.732000",
+      "updated_date": "2026-11-18T23:47:36.732000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Cicatrização Leve",
+      "imagem_url": "",
+      "custo_pontos": 4,
+      "requisitos": "Primeiros Socorros 1",
+      "descricao": "Trata uma ferida leve, curando até 1d4 de vida do alvo tratado.\nFazer isso em combate custa uma ação.",
+      "autor": "",
+      "tags": [
+        "Primeiros Socorros",
+        "Medicina"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Plus",
+          "descricao": "Cura 1d4+3",
+          "custo": 2,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afa408072e407d48445fc29",
+      "created_date": "2026-11-15T23:30:08.590000",
+      "updated_date": "2026-11-17T16:06:46.785000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Conjurador",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "",
+      "descricao": "Habilidade que acrescenta um tipo entre os listados a magias que o personagem pode aprender (só é necessário comprar uma vez para poder aprender magias daquele tipo, mas esse talento não remove a necessidade de outros como Aptidão Magica)\n\nProteção\nSorte\nSombra\nIlusão\nElemental",
+      "autor": "",
+      "tags": [
+        "Conjurador",
+        "mago"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Tipo Adicional",
+          "descricao": "Cada upgrade desbloqueia um tipo adicional de conjuração. O valor duplica a cada compra.",
+          "custo": 30,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afd0b19fe4b440669ec8d3f",
+      "created_date": "2026-11-18T02:19:05.690000",
+      "updated_date": "2026-11-18T02:19:05.690000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Corpo Adaptado",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Manipulador Biomante",
+      "requisitos_refs": [],
+      "descricao": "Não pode ser envenenado.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Biomante",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6affa0955ebf767f6fe528b5",
+      "created_date": "2026-11-20T01:21:25.594000",
+      "updated_date": "2026-11-20T01:21:25.594000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Corpo Arcano",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Manipulador",
+      "requisitos_refs": [],
+      "descricao": "Uma vez por descanso longo, pode estudar um elemento durante 1hr, obtendo resistência àquele elemento por 24hrs ou até o próximo descanso longo. Só é possível obter 1 resistência dessa forma.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff816d4c64b02f8866cf5f",
+      "created_date": "2026-11-19T23:08:29.398000",
+      "updated_date": "2026-11-19T23:08:29.398000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Corpo Treinado",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial",
+      "descricao": "Aumenta permanentemente a força, destreza e constituição em 1",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Corpo Treinado+",
+          "descricao": "Aumenta o valor em +1",
+          "custo": 30,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb5b951c835fb29b439170",
+      "created_date": "2026-11-16T19:37:57.259000",
+      "updated_date": "2026-11-18T00:59:43.730000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Crítico Brutal",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Marcial",
+      "descricao": "Aumenta em 1 dado de dano ao critar com armas físicas",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Critico Brutal+",
+          "descricao": "Aumenta em +1 dado de dano ao critar com armas físicas",
+          "custo": 50,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb5e602d541f76884b02d9",
+      "created_date": "2026-11-16T19:49:52.115000",
+      "updated_date": "2026-11-18T00:58:46.133000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Cura Devota",
+      "imagem_url": "",
+      "custo_pontos": 80,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Ao descansar, estando em conformidade com sua divindade, suas feridas são curadas (regeneram até metade do dano original). Esse efeito não é aplicado em cicatrizes.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fd3aac8d23b5995644b",
+      "created_date": "2026-11-19T01:24:35.619000",
+      "updated_date": "2026-11-19T01:24:35.619000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Dano Furtivo",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial Assassino",
+      "descricao": "Ganha um adicional de 1d6 de dano ao atacar furtivamente",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Assassino",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "+",
+          "descricao": "Aumenta em 1d6 a cada compra, aumentando o custo do próximo upgrade junto",
+          "custo": 0,
+          "requisitos": "15/26/42/70"
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb61211c1f65efe50f09c6",
+      "created_date": "2026-11-16T20:01:37.758000",
+      "updated_date": "2026-11-18T00:57:56.829000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Defesa Aprimorada",
+      "imagem_url": "",
+      "custo_pontos": 9,
+      "requisitos": "Marcial",
+      "descricao": "Armaduras leves aumentam a CA em +1\nArmaduras médias e pesadas aumentam a CA em +2",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Defesa Pesada",
+          "descricao": "Armaduras pesadas aumentam a CA em +1",
+          "custo": 30,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb5d29d331ee53ee840e00",
+      "created_date": "2026-11-16T19:44:41.174000",
+      "updated_date": "2026-11-18T00:59:03.160000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Descansando Com A Arte",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Místico Merki",
+      "requisitos_refs": [],
+      "descricao": "Pode aplicar uma Marca a cada 2 horas em um descanso.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Merki",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "-Tempo",
+          "descricao": "Agora pode aplicar a cada 1 hr.",
+          "custo": 10,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "-Tempo+",
+          "descricao": "Pode aplicar ou trocar uma marca com uma ação completa.",
+          "custo": 15,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Artista",
+          "descricao": "Pode aplicar ou trocar uma marca com uma ação.",
+          "custo": 20,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "A Velocidade",
+          "descricao": "Pode aplicar uma marca com uma ação rápida.",
+          "custo": 30,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4029aac7a24fd3255dbf",
+      "created_date": "2026-11-19T00:17:45.503000",
+      "updated_date": "2026-11-19T00:17:45.503000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Destreza Sobre-Humana",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Marcial Assassino",
+      "descricao": "Ao fazer um teste de resistencia contra magias de área, se o teste for de destreza, uma falha é considerada sucesso e um sucesso tem o dobro do efeito (em caso de reduzir dano, ele é anulado)",
+      "autor": "",
+      "tags": [
+        "Assassino",
+        "Marcial",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb63366ed0f91515e6e205",
+      "created_date": "2026-11-16T20:10:30.331000",
+      "updated_date": "2026-11-18T00:56:30.186000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Dualidade",
+      "imagem_url": "",
+      "custo_pontos": 35,
+      "requisitos": "Místico Merki",
+      "requisitos_refs": [],
+      "descricao": "Pode ativar duas marcas em um único turno.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Merki",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe402b36c7b496d6f59857",
+      "created_date": "2026-11-19T00:17:47.691000",
+      "updated_date": "2026-11-19T00:17:47.691000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Empurrão",
+      "imagem_url": "",
+      "custo_pontos": 2,
+      "requisitos": "Força 12+",
+      "descricao": "Pode mover um aliado que esteja em seu alcance para outro lugar que esteja ao seu alcance. Fazer isso custa uma ação bônus e, caso o alvo não resista e a diferença de peso/tamanho não seja muito acima, não é necessário teste.",
+      "autor": "",
+      "tags": [
+        "Força"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "id": "6afa4a2dc84a2aa855a7b0f5",
+      "created_date": "2026-11-16T00:11:25.957000",
+      "updated_date": "2026-11-16T16:35:40.502000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Energia Corporal",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial Asceta",
+      "descricao": "Ganha 1 ponto de \"Energia Corporal\" que pode ser usado conforme os upgrades.\nTalento acumulável (aumenta em 1 ponto de energia a cada compra).\nRegenera totalmente a cada descanso ou regenera 1 ponto a cada 1hr de meditação.",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Asceta",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Saída Forçada",
+          "descricao": "Gastando 1 ponto de energia, pode usar \"desengajar\" como uma ação bônus",
+          "custo": 10,
+          "requisitos": ""
+        },
+        {
+          "nome": "Controle",
+          "descricao": "Gastando 1 ponto de energia, pode defletir um projétil físico com uma reação",
+          "custo": 20,
+          "requisitos": ""
+        },
+        {
+          "nome": "Leveza Corporal+",
+          "descricao": "Gastando 1 ponto de energia, pode anular o dano de queda",
+          "custo": 25,
+          "requisitos": "Leveza Corporal"
+        },
+        {
+          "nome": "Ataque de Energia",
+          "descricao": "Ao acertar um ataque corpo-a-corpo desarmado, pode consumir 1 ponto de energia para causar atordoamento (o alvo deve fazer um teste de constituição contra a CD, considerando o valor de força para calcular a CD)",
+          "custo": 30,
+          "requisitos": ""
+        },
+        {
+          "nome": "Pureza Corporal",
+          "descricao": "CDI - Pode usar 1 ponto de energia para reduzir o veneno em 1",
+          "custo": 20,
+          "requisitos": ""
+        },
+        {
+          "nome": "Reação Defensiva",
+          "descricao": "Uma vez por rodada, pode usar a reação, junto a 1 ponto de energia, para aumentar a CA em 2 para um único ataque.",
+          "custo": 11,
+          "requisitos": ""
+        },
+        {
+          "nome": "Nova Tentativa",
+          "descricao": "Pode usar 1 ponto de energia para re-rolar um teste de salvaguarda uma única vez",
+          "custo": 30,
+          "requisitos": ""
+        },
+        {
+          "nome": "Regeneração",
+          "descricao": "Regenera 1 ponto de energia sempre que iniciar um combate",
+          "custo": 50,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcf647bc6302be6dc992bc",
+      "created_date": "2026-11-18T00:50:15.509000",
+      "updated_date": "2026-11-18T00:53:46.807000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Esquiva",
+      "imagem_url": "",
+      "custo_pontos": 19,
+      "requisitos": "Antecipação 1+, leitura 1+",
+      "descricao": "Sendo atacado por um ataque físico de acerto, pode usar a reação para que o ataque ganhe +1 desvantagem",
+      "autor": "",
+      "tags": [
+        "Antecipação",
+        "leitura"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "id": "6afb3d3e850320fe36899df6",
+      "created_date": "2026-11-16T17:28:30.635000",
+      "updated_date": "2026-11-16T17:28:30.635000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Estabilizar",
+      "imagem_url": "",
+      "custo_pontos": 3,
+      "requisitos": "Primeiros Socorros 1",
+      "descricao": "Pode usar curativos ou ervas para tratar um personagem em estado de quase morte devido a um ferimento. Esse personagem obtém um sucesso no teste de morte.\nUsar esse talento em combate custa uma ação completa.",
+      "autor": "",
+      "tags": [
+        "Primeiros Socorros",
+        "Medicina"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Grande Estabilização",
+          "descricao": "Agora, ao tentar estabilizar, o personagem obtém 3 sucessos",
+          "custo": 3,
+          "requisitos": "Primeiros socorros 2"
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afa3fe70cb2f1ffe1a85071",
+      "created_date": "2026-11-15T23:27:35.793000",
+      "updated_date": "2026-11-17T16:07:54.414000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Estado de Luta",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial Tribal",
+      "descricao": "Ganha um uso de \"Estado de Luta\" a cada compra\nNesse estado, ganha resistencia a dano cortante, perfurante e contundente durante 10 rodadas.\nPara ativar, usa-se uma ação rápida e pode ser desativado sem custo.\nO efeito acaba se passar um turno sem atacar e regenera completamente a cada descanso longo.\nAo usar, também adquire fraqueza a dano psíquico.",
+      "autor": "",
+      "tags": [
+        "Tribal",
+        "Marcial",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Adaptação de Combate",
+          "descricao": "Obtém UM dos seguintes bônus:\nDefesa Instintiva: Inimigos possuem +1 desvantagem em te atacar caso você esteja sem armadura\n\nPressão de Combate: Enquanto no estado de luta, aliados adjacentes a você (5ft) ou adjacentes a um inimigo adjacente a você (5ft) ganham +1 vantagem ao atacar. Esse bônus não acumula com flanqueamento\n\nOlhar Noturno: O escuro se torna penumbra",
+          "custo": 15,
+          "requisitos": ""
+        },
+        {
+          "nome": "Ataque Extra",
+          "descricao": "Durante o estado de luta, ao atacar, ganha um ataque extra na mesma ação",
+          "custo": 20,
+          "requisitos": ""
+        },
+        {
+          "nome": "Reação de Ataque",
+          "descricao": "Pode usar uma reação, uma vez por rodada, para contra-atacar com um ataque corpo-a-corpo",
+          "custo": 10,
+          "requisitos": ""
+        },
+        {
+          "nome": "Um Pouco Mais",
+          "descricao": "Pode-se comprar repetidamente para aumentar seus usos.\nUma vez por encontro, pode considerar 19 como crítico",
+          "custo": 20,
+          "requisitos": ""
+        },
+        {
+          "nome": "Imparavel",
+          "descricao": "O estado de luta não acaba mesmo se não atacar",
+          "custo": 15,
+          "requisitos": "Postura Inquebravel"
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb6f2b90c25ca3ae3f7ef0",
+      "created_date": "2026-11-16T21:01:31.164000",
+      "updated_date": "2026-11-18T00:55:13.310000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Extra",
+      "imagem_url": "",
+      "custo_pontos": 25,
+      "requisitos": "Místico",
+      "requisitos_refs": [],
+      "descricao": "Armas de fogo não têm desvantagem no segundo tiro (ou na troca de alvo, caso não haja desvantagem no segundo tiro). Com isso, os efeitos do segundo passam para o terceiro, os do terceiro para o quarto e assim por diante.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe391cb9e5af3f67357842",
+      "created_date": "2026-11-18T23:47:40.189000",
+      "updated_date": "2026-11-18T23:47:40.189000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Fluxo Arcano",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Manipulador",
+      "requisitos_refs": [],
+      "descricao": "Durante um turno, todas as magias lançadas custam apenas metade da essência necessária (arredondado para cima).\nPode ser usado uma vez por descanso longo.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff816c7df01b1f1c33b3a8",
+      "created_date": "2026-11-19T23:08:28.002000",
+      "updated_date": "2026-11-19T23:08:28.002000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Frequencia",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial",
+      "descricao": "Ao treinar uma pericia física por, no mínimo, 30 minutos, obtém vantagem nela até o próximo descanso.",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb5bf69fa384e6990bd547",
+      "created_date": "2026-11-16T19:39:34.332000",
+      "updated_date": "2026-11-18T00:59:26.102000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Fundamentos Da Magia",
+      "imagem_url": "",
+      "custo_pontos": 60,
+      "requisitos": "Manipulador Arcanista",
+      "requisitos_refs": [],
+      "descricao": "Magias de 1° nível custam metade da essência.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Arcanista",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff884a448027b9f9d606be",
+      "created_date": "2026-11-19T23:37:46.496000",
+      "updated_date": "2026-11-19T23:37:46.496000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Furtividade Assassina",
+      "imagem_url": "",
+      "custo_pontos": 5,
+      "requisitos": "Marcial - Assassino",
+      "descricao": "Permite usar furtividade como ação rápida ao invés de ação.",
+      "autor": "",
+      "tags": [
+        "Assassino",
+        "Marcial",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb609139186964112e883c",
+      "created_date": "2026-11-16T19:59:13.993000",
+      "updated_date": "2026-11-18T00:58:06.362000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Inquisição",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Obtém um dos upgrades desse talento entre Pergunta, Blasfêmia ou Julgamento.\nEsse talento pode ser usado uma vez por descanso longo.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Pergunta",
+          "descricao": "Faça uma pergunta e, se o alvo falhar em um teste de carisma, será obrigado a falar a verdade; caso passe, saberá da existência da magia. Se ainda assim responder, o usuário saberá se a pergunta é verdade ou não.",
+          "custo": 50,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Blasfêmia",
+          "descricao": "Se um alvo fizer uma ação contrária aos ensinamentos referentes à sua divindade, vendo isso, você pode declarar como blasfêmia. Durante o próximo combate, todas as suas ações terão +1 vantagem contra ele.",
+          "custo": 50,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Julgamento",
+          "descricao": "Se o alvo for considerado um herege ou criminoso oficialmente na sua religião, o primeiro acerto de cada rodada será considerado crítico.",
+          "custo": 50,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Inquisição Superior",
+          "descricao": "Inquisição se regenera em um descanso curto.",
+          "custo": 30,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fd9c4ed892a6b422ada",
+      "created_date": "2026-11-19T01:24:41.049000",
+      "updated_date": "2026-11-19T01:24:41.049000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Inspiração",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Pode usar sua reação para conceder +1d4 em uma salvaguarda sua ou de um aliado à vista.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fda72daa0aff97f336a",
+      "created_date": "2026-11-19T01:24:42.312000",
+      "updated_date": "2026-11-19T01:24:42.312000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Instinto Mortal",
+      "imagem_url": "",
+      "custo_pontos": 40,
+      "requisitos": "Marcial",
+      "requisitos_refs": [],
+      "descricao": "Uma vez por descanso longo, ao cair a 0 pontos de vida, realiza um teste de constituição CD 10.\nA cada sucesso, obtém +1 rodada em pé e a CD aumenta em 5.\nEnquanto nesse estado, age por puro instinto e, após ele, ganha +1 exaustão por rodada. Máximo de 5 rodadas nesse estado.\nA cada 10% adicional de dano recebido nesse estado, obtém -1 na mecânica de morte, que deve ser realizada após esse estado acabar.",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff83287da9f31f29c05f04",
+      "created_date": "2026-11-19T23:15:52.883000",
+      "updated_date": "2026-11-19T23:15:52.883000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Leveza Corporal",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Marcial Asceta",
+      "descricao": "Pode usar uma reação para levar apenas metade de dano de queda",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Asceta",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcf646eca29bc52760dc49",
+      "created_date": "2026-11-18T00:50:14.264000",
+      "updated_date": "2026-11-18T00:54:04.504000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Mais Um Acerto",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Místico Supressor",
+      "requisitos_refs": [
+        {
+          "tipo": "talento",
+          "registro_id": "6afe5721364a6302bf72a82d",
+          "nome": "Supressor",
+          "upgrade": ""
+        }
+      ],
+      "descricao": "O segundo disparo com uma arma de fogo não dá desvantagem. Caso algum talento já conceda isso, esse efeito conta para o terceiro.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Supressor",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe57255025b8c3f3f593bb",
+      "created_date": "2026-11-19T01:55:49.150000",
+      "updated_date": "2026-11-19T01:55:49.150000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Marca Assinatura",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Místico Merki",
+      "requisitos_refs": [],
+      "descricao": "Pode fazer uma marca em si mesmo que não é consumida após ser usada ou, caso seja uma marca de nível 4 ou 5, desbloqueia seu efeito especial ao usar.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Merki",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe403036d5656630b8ed0e",
+      "created_date": "2026-11-19T00:17:52.088000",
+      "updated_date": "2026-11-19T00:17:52.088000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Massivo",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Místico",
+      "requisitos_refs": [],
+      "descricao": "Uma vez por descanso longo, o dano ou a cura, provenientes de qualquer meio, obtém o maior valor possível.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe391a1f30a07e623e31d0",
+      "created_date": "2026-11-18T23:47:38.472000",
+      "updated_date": "2026-11-18T23:47:38.472000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Mestre Arcano",
+      "imagem_url": "",
+      "custo_pontos": 120,
+      "requisitos": "Manipulador Arcanista",
+      "requisitos_refs": [],
+      "descricao": "A primeira magia de até 3° nível não consome essência.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Arcanista",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff884bb9864f49710e0749",
+      "created_date": "2026-11-19T23:37:47.905000",
+      "updated_date": "2026-11-19T23:37:47.905000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Mobilidade",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Marcial Asceta",
+      "descricao": "Caso não esteja usando armadura, pode se mover +10ft",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Asceta",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcf6451d273f79d3e94b5a",
+      "created_date": "2026-11-18T00:50:13.380000",
+      "updated_date": "2026-11-18T00:54:16.898000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Múltiplo Suporte",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Místico",
+      "requisitos_refs": [],
+      "descricao": "Ao usar uma habilidade que não cause dano nem cura, pode afetar 3 alvos adicionais (desde que seja viável).\nSe for uma habilidade numérica, o valor do alvo principal (ou de quem teve o maior valor) é dividido entre os alvos, sem modificar os alvos originais. Arredonda para cima.\nUsável uma vez por descanso curto (acumulável).",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe392257d92eb6499dd451",
+      "created_date": "2026-11-18T23:47:46.766000",
+      "updated_date": "2026-11-18T23:47:46.766000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Organismo Integrado",
+      "imagem_url": "",
+      "custo_pontos": 0,
+      "requisitos": "Manipulador Biomante",
+      "requisitos_refs": [],
+      "descricao": "Injeta no próprio corpo um dos três organismos abaixo, obtendo uma quantidade de acúmulos igual ao modificador de constituição.\n\nFungos:\nOrganismos que vivem absorvendo matéria orgânica e reciclando a vida ao redor.\n\nMusgo:\nPlantas simples que formam tapetes verdes e dependem da umidade para sobreviver.\n\nParasitária:\nSeres vegetais que sobrevivem roubando água e nutrientes de outras plantas.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Biomante",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Mutação Orgânica",
+          "descricao": "Fungos:\nAo lançar uma magia, criam uma névoa marrom na área da magia que causa 1d4 de dano e CDI 1 ponto de veneno. Dura 1 rodada e consome 1 ponto de organismo integrado.\n\nMusgo:\nPode gastar 1 ponto de organismo integrado para ganhar +1 vantagem em furtividade se estiver em um terreno natural.\n\nParasitária:\nGasta 1 ponto de organismo integrado para mover o alvo em 5ft em direção ao centro da magia ou ao conjurador (caso não tenha área). Salvaguarda de força para resistir.",
+          "custo": 10,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Fusão Biológica",
+          "descricao": "Fungos:\nCausa +2 de dano por magia e CDI +1 ponto de veneno ao custo de 1 ponto de organismo integrado.\n\nMusgo:\nInvoca vinhas no alvo, fazendo-o perder metade do movimento por 1 rodada (reduz até 5ft). Teste de força para resistir. O alvo pode usar uma ação para removê-las. +1 vantagem a cada tamanho acima do médio. Custa 1 ponto de organismo integrado.\n\nParasitária:\nRecebe +2 de modificador no atributo de conjuração por 4 rodadas ao custo de 1 ponto de organismo integrado.",
+          "custo": 20,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Integração",
+          "descricao": "Fungos:\nPode multiplicar organismos como plantas ao custo de 5pv por metro², utilizando a própria pele. Eles podem ser retirados e permanecem com a longevidade padrão, mas não são considerados vivos.\n\nMusgo:\nPode multiplicar o musgo do corpo para criar um manto verde. Ao usá-lo, obtém +1 de CA (aliados podem usá-lo) e ganham +1 vantagem em furtividade se em terreno verde.\n\nParasitária:\nAo matar um alvo usando uma das habilidades de parasita, pode manipular o alvo ao custo de 1 ponto de organismo integrado. O corpo pode realizar ações físicas comuns, mas não pode realizar nada que exija consciência, como usar magia.\nDura 4 rodadas. O alvo é considerado morto e planta, e seus atributos são reduzidos pela metade, falhando automaticamente em qualquer teste de inteligência e sabedoria.",
+          "custo": 35,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6affa0928bfbc7b379b259da",
+      "created_date": "2026-11-20T01:21:22.707000",
+      "updated_date": "2026-11-20T01:21:22.707000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Pacto",
+      "imagem_url": "",
+      "custo_pontos": 0,
+      "requisitos": "Manipulador Pactualista",
+      "requisitos_refs": [],
+      "descricao": "Obter um pacto não custa pontos, obter seus benefícios sim. Escolha um dos seguintes seres/conceitos para se pactuar:\n\nBesta Celestial:\nUma criatura que domina monstros, concedendo habilidades voltadas à agressividade, brutalidade e sacrifícios de sangue ou vida como forma de aprimoramento.\n\nDemônio do Prazer:\nUm ser que domina diversas artes de prazer entre seres vivos, concedendo habilidades de enganação, sedução e manipulação.\n\nPlano da Morte:\nO conceito encarnado de que tudo um dia morrerá. Concede habilidades ligadas a necrose, morte e inevitabilidade.\n\nOs upgrades desse talento funcionam de forma gradual, ou seja, é necessário ter os upgrades dos níveis anteriores para poder comprar os próximos.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Pactualista",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Pacto I",
+          "descricao": "Pacto da Besta Celestial\nCDI Aprimoramento Eminente: obtém +1 de resistência a quentura e congelamento.\n\nPacto do Demônio do Prazer\nCarisma Natural: ganha nível 1 em todas as dura-maters de Social II. (Caso obtido após a criação de personagem e com todas elas em nível 1+, obtém-se esse upgrade de graça)\n\nPacto do Plano da Morte\nCDI Inevitável Sim, Mas Também Adiável: obtém +2 pontos no contador de morte.",
+          "custo": 25,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Pacto Ii",
+          "descricao": "Besta Celestial\nPode usar \"Transformação Bestial\", se tornando mais animalesco, mas ainda humanoide. Obtém +3 de força e +2 de constituição, porém perde 2 de inteligência e sabedoria.\nA transformação dura 1hr e pode ser usada uma vez por descanso longo.\nFicar inconsciente faz com que ela acabe e não é possível se comunicar normalmente nesse estado.\n\nDemônio do Prazer\nAqueles que não possuírem inimizade especificamente com você ou não possuírem vontade suficiente para atacá-lo podem recuar diante da sua presença. Inimigos tendem a não focá-lo.\n\nPlano da Morte\nAo sofrer um golpe que reduziria a vida a 0, permanece com 1 de vida. Pode ser usado uma vez por descanso longo e não funciona se estiver com 1 de vida ao levar o golpe.",
+          "custo": 45,
+          "requisitos": "Pacto I",
+          "requisitos_refs": [
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto I"
+            }
+          ]
+        },
+        {
+          "nome": "Pacto Iii",
+          "descricao": "Besta Celestial - Nascido para Caçar\nAo iniciar o combate, se você for o responsável, aliados ganham vantagem na iniciativa.\n\nDemônio do Prazer - Prazer na Guerra\nAo induzir uma ação a alguém, sem fazer parte dela, ganha vantagem na próxima vez que realizar aquela ação. Só é possível acumular isso em uma dura-mater ou ataque.\n\nPlano da Morte - Morrer é o Destino\nAo matar alguém de força semelhante ou superior à sua, terá vantagem durante a próxima rodada.",
+          "custo": 40,
+          "requisitos": "Pacto II",
+          "requisitos_refs": [
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto Ii"
+            },
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto I"
+            }
+          ]
+        },
+        {
+          "nome": "Pacto Iv",
+          "descricao": "Ganha um companheiro com base no pacto estabelecido.\nBesta Celestial: Um quadrúpede terrestre felino em sua versão filhote.\nDemônio do Prazer: Uma vespa mandarina.\nPlano da Morte: Um cavalo negro.",
+          "custo": 30,
+          "requisitos": "Pacto III",
+          "requisitos_refs": [
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto Iii"
+            },
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto Ii"
+            },
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto I"
+            }
+          ]
+        },
+        {
+          "nome": "Pacto V",
+          "descricao": "Besta Celestial - Dobra Espacial\nPode dobrar o alcance ou a área de uma magia uma vez por descanso curto.\n\nDemônio do Prazer - Invocar Demônio\nInvoca um demônio através de um ritual. Ao ser invocado, ele deverá fazer um teste de carisma: se falhar, obedece a uma ordem do invocador; se tiver sucesso, agirá por conta própria. Essa invocação só pode ser feita uma vez por semana. O invocador pode escolher o nível da criatura invocada, desde que ela não possua o dobro ou mais da força dele.\n\nPlano da Morte - Frieza\nEntra em um estado psicológico de frieza, anulando qualquer efeito psicológico.",
+          "custo": 50,
+          "requisitos": "Pacto IV",
+          "requisitos_refs": [
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto Iv"
+            },
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto I"
+            }
+          ]
+        },
+        {
+          "nome": "Pacto Vi",
+          "descricao": "Besta Celestial - Sangramento\nCDI Uma vez por turno, ao acertar um golpe físico ou projétil, o alvo deve fazer um teste de constituição; se falhar, perde 1% de sangue a cada rodada (mesmo acertando em Evasão). Esse valor é reduzido pela metade para cada tamanho acima de médio e dura 4 rodadas.\nO alvo sangrando pode ser rastreado.\n\nDemônio do Prazer - Submissão\nUma vez por descanso curto, pode induzir uma criatura, que fará um teste de carisma. Caso falhe, ficará enfeitiçada por você por 24hrs ou até ser alvo de um ataque.\n\nPlano da Morte - Voltando à Vida\nPode ressuscitar alguém que morreu no último mês, desde que o alvo falhe em um teste de sabedoria. O ressuscitado será totalmente leal e pode responder a perguntas simples. Dura 1hr.\nSó pode haver um ressuscitado por esse talento; a alma deve poder ser acessada para funcionar e deve haver um corpo para habitar.",
+          "custo": 100,
+          "requisitos": "Pacto V",
+          "requisitos_refs": [
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto V"
+            }
+          ]
+        },
+        {
+          "nome": "Pacto Vii",
+          "descricao": "Besta Celestial - Visão Verdadeira\nPode ver qualquer um que esteja escondido em até 30ft, além de saber as intenções do alvo.\n\nDemônio do Prazer - Parasita\nSe causar 50% do dano da vida de um ser vivo, pode parasitá-lo, desde que ele falhe em um teste de constituição.\nO teste deve ser feito três vezes por alvo e, a cada tentativa em que tiver sucesso, ele ganha +1 vantagem no próximo.\nCaso morra, o personagem retorna ao corpo parasitado com metade da vida e com a ficha do parasitado.\nSó pode haver um parasita por vez. Se o parasitado morrer, a habilidade retorna.\n\nPlano da Morte - Três Vidas\nO usuário adquire 3 vidas que não se restauram.\nAo morrer definitivamente, ressuscita com 1 vida a menos.",
+          "custo": 250,
+          "requisitos": "Pacto VI",
+          "requisitos_refs": [
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto Vi"
+            },
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto V"
+            }
+          ]
+        },
+        {
+          "nome": "Pacto Viii",
+          "descricao": "Besta Celestial - Regeneração Bestial\nObtém os efeitos de um descanso longo ao realizar um descanso curto. Ao realizar um descanso longo, obtém vantagem na primeira rodada de combate.\n\nDemônio do Prazer - Verdadeiro Demônio\nObtém imunidade a controle mental.\n\nPlano da Morte - Aura do Destino\nInimigos aceitam seu destino e tendem a não resistir.\nInimigos não podem possuir vantagem contra você e possuem -1 vantagem (não reduzindo a desvantagem). Pode ser usado uma vez por descanso longo e os alvos podem ser selecionados.",
+          "custo": 50,
+          "requisitos": "Pacto VII",
+          "requisitos_refs": [
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto Vii"
+            },
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto Vi"
+            },
+            {
+              "tipo": "talento",
+              "registro_id": "6aff9a8c70d0e6260bfa8bcb",
+              "nome": "Pacto",
+              "upgrade": "Pacto V"
+            }
+          ]
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff9a8c70d0e6260bfa8bcb",
+      "created_date": "2026-11-20T00:55:40.183000",
+      "updated_date": "2026-11-20T21:31:27.846000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Parte Animal/Vegetal",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Manipulador Biomante",
+      "requisitos_refs": [],
+      "descricao": "Plantas e animais tendem a não considerá-lo ameaça imediata, desde que não perturbados.\nSe forem hostis, devem fazer um teste de carisma.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Biomante",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Presença Natural",
+          "descricao": "Animais e plantas que tentarem atacá-lo devem fazer um teste de sabedoria; caso falhem, escolherão outro alvo válido ou perderão o ataque.",
+          "custo": 15,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6affa094994a97c1f73c6da5",
+      "created_date": "2026-11-20T01:21:24.238000",
+      "updated_date": "2026-11-20T01:21:24.238000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Postura Inquebravel",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial Tribal",
+      "descricao": "Não pode ser derrubado fisicamente.",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Tribal",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb6fbab1c81c76d4e0795b",
+      "created_date": "2026-11-16T21:03:54.905000",
+      "updated_date": "2026-11-18T00:52:38.672000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Psicanalise",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Carisma 12+, Marcial Assassino",
+      "descricao": "+1 Vantagem para perceber pessoas ou intenções escondidas",
+      "autor": "",
+      "tags": [
+        "Assassino",
+        "Marcial",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb6b301c9eaccc47de2671",
+      "created_date": "2026-11-16T20:44:32.590000",
+      "updated_date": "2026-11-18T00:56:21.792000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Reação de Evasão",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Marcial Assassino",
+      "descricao": "Pode usar a reação para reduzir o dano de um ataque físico pela metade",
+      "autor": "",
+      "tags": [
+        "Assassino",
+        "Marcial",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb616247486ea9a7db32f7",
+      "created_date": "2026-11-16T20:02:42.731000",
+      "updated_date": "2026-11-18T00:57:29.689000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Recarga Rápida",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Místico Supressor",
+      "requisitos_refs": [
+        {
+          "tipo": "talento",
+          "registro_id": "6afe5721364a6302bf72a82d",
+          "nome": "Supressor",
+          "upgrade": ""
+        }
+      ],
+      "descricao": "Armas à distância, que não sejam duplas, podem ser recarregadas com uma ação rápida.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Supressor",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe5723a4e530fa9245b9f9",
+      "created_date": "2026-11-19T01:55:47.935000",
+      "updated_date": "2026-11-19T01:55:47.935000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Receptáculo Divino",
+      "imagem_url": "",
+      "custo_pontos": 200,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Uma vez por semana, pode usar esse talento.\nAo ativá-lo, todos os inimigos que se aproximarem até 50ft de você deverão fazer um teste de sabedoria. Caso falhem, ficarão amedrontados.\nTodos os seus ataques terão +1 vantagem e inimigos terão +1 desvantagem.\nDura uma hora e, após o efeito acabar, recebe 2 pontos de exaustão.\nCaso passem no teste, ele é refeito no início de cada rodada.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fdee85e6de80e850cba",
+      "created_date": "2026-11-19T01:24:46.163000",
+      "updated_date": "2026-11-19T01:24:46.163000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Recuperação Essencial",
+      "imagem_url": "",
+      "custo_pontos": 15,
+      "requisitos": "Manipulador",
+      "requisitos_refs": [],
+      "descricao": "Recupera até 10% da essência máxima em um descanso curto. Pode regenerar até 10% por descanso longo em um ou mais descansos.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff8169e610a950b7a41068",
+      "created_date": "2026-11-19T23:08:25.086000",
+      "updated_date": "2026-11-19T23:08:25.086000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Remendar",
+      "imagem_url": "",
+      "custo_pontos": 5,
+      "requisitos": "Primeiros socorros 1+, Cicatrização Leve",
+      "descricao": "Cura uma ferida leve, curando até 2d6 de vida. \nNecessário bandagens ou equipamentos médicos.",
+      "autor": "",
+      "tags": [
+        "Primeiros Socorros",
+        "Medicina"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "id": "6afb417651364b1360fd16fc",
+      "created_date": "2026-11-16T17:46:30.366000",
+      "updated_date": "2026-11-16T17:46:30.366000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Remover Veneno",
+      "imagem_url": "",
+      "custo_pontos": 4,
+      "requisitos": "Epidemiologia 1+, primeiros socorros 1+",
+      "descricao": "Com os materiais necessários, pode remover veneno de uma criatura\nCDI Remove 2 pontos de veneno",
+      "autor": "",
+      "tags": [
+        "Epidemiologia",
+        "Primeiros Socorros",
+        "Medicina"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb381ab7ec5f964995eb46",
+      "created_date": "2026-11-16T17:06:34.153000",
+      "updated_date": "2026-11-17T16:06:28.599000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Resistência Arcana",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Místico",
+      "requisitos_refs": [],
+      "descricao": "Magias de 1° Nível não geram mais sobrecarga.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe391f7a757795703f53fd",
+      "created_date": "2026-11-18T23:47:43.258000",
+      "updated_date": "2026-11-18T23:47:43.258000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Resistência Arcana",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Manipulador Arcanista",
+      "requisitos_refs": [],
+      "descricao": "Obtém +1 vantagem em testes para resistir a magias.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Arcanista",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff8849e36577d4dcfae386",
+      "created_date": "2026-11-19T23:37:45.334000",
+      "updated_date": "2026-11-19T23:37:45.334000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Rápido",
+      "imagem_url": "",
+      "custo_pontos": 4,
+      "requisitos": "Iniciativa 1+",
+      "descricao": "Ao iniciar um encontro, pode usar a reação da rodada para aumentar a iniciativa em 2 pontos",
+      "autor": "",
+      "tags": [
+        "Iniciativa",
+        "Antecipação"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Equipe",
+          "descricao": "Pode alertar um companheiro com um olhar ou um simples movimento, compartilhando esse bônus com ele.",
+          "custo": 4,
+          "requisitos": "Antecipação 1+"
+        }
+      ],
+      "id": "6afa62e40438ef1534e746f8",
+      "created_date": "2026-11-16T01:56:52.924000",
+      "updated_date": "2026-11-16T16:35:24.442000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Saída de Cena",
+      "imagem_url": "",
+      "custo_pontos": 5,
+      "requisitos": "Marcial Assassino",
+      "descricao": "Permite usar uma ação rápida para desengajar",
+      "autor": "",
+      "tags": [
+        "Assassino",
+        "Marcial",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Nunca Encurralado",
+          "descricao": "Desengajar é uma ação livre",
+          "custo": 35,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb62ab3b11b87a203aa636",
+      "created_date": "2026-11-16T20:08:11.666000",
+      "updated_date": "2026-11-18T00:56:38.520000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Segunda Bala",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Místico",
+      "requisitos_refs": [],
+      "descricao": "Armas de fogo podem atirar 1 tiro (ou sequência) a mais por ação.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe391d24a5a4c0da724d6b",
+      "created_date": "2026-11-18T23:47:41.636000",
+      "updated_date": "2026-11-18T23:47:41.636000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Segundo ataque",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Marcial",
+      "descricao": "Ao atacar com um tipo de arma especifico, pode realizar um ataque adicional com a mesma ação (especificar o tipo antes de faze-lo)",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Terceiro ataque",
+          "descricao": "Pode realizar um terceiro ataque com a mesma arma com a mesma ação",
+          "custo": 120,
+          "requisitos": ""
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb5cc1ce34b9c536b93d72",
+      "created_date": "2026-11-16T19:42:57.885000",
+      "updated_date": "2026-11-18T00:59:14.047000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Sobrecarregado",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Manipulador",
+      "requisitos_refs": [],
+      "descricao": "A primeira magia de 1° nível lançada após um descanso curto não gera sobrecarga.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff816e6c294ede04ed82a8",
+      "created_date": "2026-11-19T23:08:30.769000",
+      "updated_date": "2026-11-19T23:08:30.769000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Suportando A Dor",
+      "imagem_url": "",
+      "custo_pontos": 50,
+      "requisitos": "Místico Vigário",
+      "requisitos_refs": [],
+      "descricao": "Pode escolher dois personagens aliados dispostos.\nUm deles terá o dano recebido pela metade e o outro receberá esse dano.\nA resistência de quem compartilhou o dano é aplicada, mas caso quem recebeu tenha resistência, ela é desconsiderada.\nCaso não tenha aliados por perto, reduz o dano próprio recebido em 25% (arredonda para baixo).\nEsse efeito dura 1 minuto, 4 rodadas.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Vigário",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe4fdca57bdae819608f07",
+      "created_date": "2026-11-19T01:24:44.721000",
+      "updated_date": "2026-11-19T01:24:44.721000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Supremacia Arcana",
+      "imagem_url": "",
+      "custo_pontos": 40,
+      "requisitos": "Manipulador",
+      "requisitos_refs": [],
+      "descricao": "Ao realizar um descanso curto, reduz a sobrecarga em 10 adicionalmente.",
+      "autor": "",
+      "tags": [
+        "Manipulador",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6aff816fb8e31830a574aefa",
+      "created_date": "2026-11-19T23:08:31.947000",
+      "updated_date": "2026-11-19T23:08:31.947000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Supressor",
+      "imagem_url": "",
+      "custo_pontos": 0,
+      "requisitos": "Místico Supressor",
+      "requisitos_refs": [],
+      "descricao": "Nada é ganho ao comprar apenas esse talento.\nÉ possível acumular até 6 habilidades comprando upgrades e, para pegar um upgrade, é necessário ter a versão anterior a ele.\n\nAtirador de Elite:\n1. Ao atirar escondido a uma distância superior a 40ft, tendo sucesso em um teste de furtividade CD15, aplica o efeito de silenciador à arma e permanece escondido. (Não torna indetectável)\n2. Não é necessário teste.\n3. A distância mínima reduz para 30ft.\n4. Respeitando a distância mínima, ganha +2 vantagens ao atirar com uma arma de fogo de precisão.\n\nSupressão Forçada:\n1. Ao acertar 2+ balas em um turno em um único alvo, ele deve realizar um teste de força e, caso falhe, fica caído (uma vez por alvo a cada descanso longo).\n2. Além de cair, o alvo perde metade do deslocamento no próximo turno.\n3. Pode usar essa habilidade duas vezes por alvo a cada descanso longo.\n4. +1 vantagem ao atirar com armas de fogo curtas ou médias.\n\nArmas Duplas:\n1. Ao atirar duas vezes com armas duplas (uma vez com cada), considera-se apenas um tiro.\n2. A recarga de armas duplas é feita como se fossem apenas uma.\n3. Pode atirar em até 2 alvos diferentes sem desvantagem.\n4. +1 vantagem em ataques com armas de fogo duplas.\n\nCombatente Direto:\n1. Ataques corpo-a-corpo com armas de fogo não causam desvantagem.\n2. Ao atacar corpo-a-corpo com uma arma de fogo, o alvo deve fazer um teste de força e, caso falhe, fica caído.\n3. Armas de fogo não possuem desvantagem por distância.\n4. +1 vantagem em armas de fogo grandes ou maiores.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Supressor",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Up1",
+          "descricao": "Desbloqueia o nível 1 de um deles.",
+          "custo": 20,
+          "requisitos": "",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Up2",
+          "descricao": "Desbloqueia o nível 2 de um deles.",
+          "custo": 25,
+          "requisitos": "Nível 1 no tipo desbloqueado",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Up3",
+          "descricao": "Desbloqueia o nível 3 de um deles.",
+          "custo": 30,
+          "requisitos": "Nível 2 no tipo desbloqueado",
+          "requisitos_refs": []
+        },
+        {
+          "nome": "Up4",
+          "descricao": "Desbloqueia o nível 4 de um deles.",
+          "custo": 45,
+          "requisitos": "Nível 3 no tipo desbloqueado",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe5721364a6302bf72a82d",
+      "created_date": "2026-11-19T01:55:45.388000",
+      "updated_date": "2026-11-19T01:55:45.388000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Talvez Assim",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Místico Merki",
+      "requisitos_refs": [],
+      "descricao": "Pode aplicar +2 marcas em si mesmo.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Merki",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [
+        {
+          "nome": "Ainda Mais",
+          "descricao": "Pode aplicar +2 marcas em si mesmo.",
+          "custo": 0,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe402d45da2206aca10db2",
+      "created_date": "2026-11-19T00:17:49.467000",
+      "updated_date": "2026-11-19T00:17:49.467000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Troca Rápida",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Místico Supressor",
+      "requisitos_refs": [
+        {
+          "tipo": "talento",
+          "registro_id": "6afe5721364a6302bf72a82d",
+          "nome": "Supressor",
+          "upgrade": ""
+        }
+      ],
+      "descricao": "Pode trocar de armas como ação livre.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Supressor",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe572224e389159f6df213",
+      "created_date": "2026-11-19T01:55:46.733000",
+      "updated_date": "2026-11-19T01:55:46.733000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Troca Rápida",
+      "imagem_url": "",
+      "custo_pontos": 10,
+      "requisitos": "Marcial",
+      "descricao": "Pode trocar de armas com uma ação rápida, desde que seja uma arma de pequeno porte",
+      "autor": "",
+      "tags": [
+        "Marcial",
+        "Classe"
+      ],
+      "modo_custo_upgrade": "unico",
+      "custo_upgrade_unico": 10,
+      "upgrades": [
+        {
+          "nome": "Armas Médias",
+          "descricao": "Pode trocar armas médias",
+          "custo": 0,
+          "requisitos": ""
+        },
+        {
+          "nome": "Armas Grandes",
+          "descricao": "Pode trocar armas grandes",
+          "custo": 0,
+          "requisitos": "Armas Médias"
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afb6f8db1c81c76d4e075db",
+      "created_date": "2026-11-16T21:03:09.257000",
+      "updated_date": "2026-11-18T00:54:39.306000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Uma A Mais",
+      "imagem_url": "",
+      "custo_pontos": 20,
+      "requisitos": "Místico Merki",
+      "requisitos_refs": [],
+      "descricao": "Pode aplicar duas marcas iguais em uma mesma pessoa (incluindo si mesmo).",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Merki",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe402e54a8dbcf7e1c8a64",
+      "created_date": "2026-11-19T00:17:50.715000",
+      "updated_date": "2026-11-19T00:17:50.715000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Vantagem Estática",
+      "imagem_url": "",
+      "custo_pontos": 30,
+      "requisitos": "Místico Supressor",
+      "requisitos_refs": [
+        {
+          "tipo": "talento",
+          "registro_id": "6afe5721364a6302bf72a82d",
+          "nome": "Supressor",
+          "upgrade": ""
+        }
+      ],
+      "descricao": "Ao custo da ação de movimento, ganha +1 vantagem em ataques à distância.",
+      "autor": "",
+      "tags": [
+        "Místico",
+        "Supressor",
+        "Classe",
+        "Subclasse"
+      ],
+      "modo_custo_upgrade": "individual",
+      "custo_upgrade_unico": 0,
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe5726205cecbe9f7ae24c",
+      "created_date": "2026-11-19T01:55:50.296000",
+      "updated_date": "2026-11-19T01:55:50.296000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    }
+  ],
+  "magias": [
+    {
+      "nome": "Agilidade",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 20,
+      "custo_pontos": 30,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "1 uso",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Geral",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "No quarto avanço, +1 uso.",
+          "custo": 10,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Permite jogar novamente um teste de resistência de destreza contra magias ou ataques.",
+      "autor": "",
+      "id": "6b00f92f5e9635e95d84954d",
+      "created_date": "2026-11-21T01:51:43.961000",
+      "updated_date": "2026-11-21T01:51:43.961000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Breu",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 2,
+      "custo_pontos": 8,
+      "requisitos": "Conjurador das Sombras",
+      "tags": [
+        "Sombras"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "1",
+      "alcance": "20ft",
+      "duracao": "1 Rodada",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "Verbal e somático",
+      "upgrades": [],
+      "descricao": "Erga a mão em direção a um alvo e então entoe a magia.\nO alvo deve realizar um teste de sabedoria, caso falhe, fica parcialmente cego, tendo desvantagem em ataques de precisão",
+      "autor": "",
+      "id": "6afa440cd1e53f452ef68342",
+      "created_date": "2026-11-15T23:45:16.932000",
+      "updated_date": "2026-11-16T16:34:04.556000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Burburinho",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 2,
+      "custo_pontos": 3,
+      "requisitos": "Conjurador da ilusão",
+      "tags": [
+        "Ilusão"
+      ],
+      "custo_acao": "Ação Rápida",
+      "alvos_area": "",
+      "alcance": "30ft",
+      "duracao": "1 Rodada",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Mudar",
+          "descricao": "Pode mudar o centro da magia para até 30ft do conjurador ao custo de +2 de essência",
+          "custo": 1,
+          "requisitos": ""
+        },
+        {
+          "nome": "Simular",
+          "descricao": "Pode simular uma conversa especifica ao custo de +1 de essência",
+          "custo": 1,
+          "requisitos": ""
+        }
+      ],
+      "descricao": "Cria uma ilusão sonora, como se vozes estivessem conversando para todos que estiverem em uma área de 30ft centrada no conjurador.\nPara os ouvintes detectarem as vozes, devem ter sucesso em um teste de percepção.",
+      "autor": "",
+      "id": "6afa497cb88f545d0cb2fd8e",
+      "created_date": "2026-11-16T00:08:28.759000",
+      "updated_date": "2026-11-16T16:33:03.183000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Choque",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 3,
+      "custo_pontos": 5,
+      "requisitos": "Conjurador Elemental",
+      "tags": [
+        "Elemental"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "2",
+      "alcance": "15ft",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "1d4/alvo",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Lança dois pequenos raios dos dedos, causando dano a até dois alvos",
+      "autor": "",
+      "id": "6afa57c2686ce863f9049e21",
+      "created_date": "2026-11-16T01:09:22.174000",
+      "updated_date": "2026-11-16T16:32:00.849000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Condução",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 6,
+      "custo_pontos": 17,
+      "requisitos": "",
+      "tags": [],
+      "custo_acao": "",
+      "alvos_area": "1+3",
+      "alcance": "20+5",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Alvos Adjacentes",
+      "dano": "1d8",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Distancia",
+          "descricao": "Adicionando um galho energizado (ou eletrocutado) ao catalizador, a distancia para acertar um alvo adjacente aumenta em 5ft (por slot).",
+          "custo": 3,
+          "requisitos": "Nível 2"
+        },
+        {
+          "nome": "Dano",
+          "descricao": "Adicionando uma pedra energizada ao catalizador, o dano em criaturas próximas é o mesmo do que o do alvo principal",
+          "custo": 4,
+          "requisitos": "Nível 3"
+        }
+      ],
+      "descricao": "Lança um raio energético em um alvo, causando 1d8 de dano nele e metade desse dano para até 3 alvos próximos a ele (5ft). O custo em essência aumenta em 1 para cada alvo adjacente acertado.",
+      "autor": "",
+      "id": "6afb4c0b4fe0cb9e44f25cd9",
+      "created_date": "2026-11-16T18:31:39.967000",
+      "updated_date": "2026-11-16T18:31:39.967000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Corrosão",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 4,
+      "custo_pontos": 6,
+      "requisitos": "Conjurador das Sombras",
+      "tags": [
+        "Sombras"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "1",
+      "alcance": "10ft",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Reduz a CA do alvo em 1 por uma rodada (até a sua próxima ação)",
+      "dano": "1d4",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Consome 10mg de veneno, conjura uma forma de veneno e arremessa no alvo, causando dano e diminuindo a resistencia do alvo por uma rodada.",
+      "autor": "",
+      "id": "6afa4bf2858e16c47351b832",
+      "created_date": "2026-11-16T00:18:58.900000",
+      "updated_date": "2026-11-16T16:32:40.957000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Direcionamento",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 12,
+      "custo_pontos": 16,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "1 uso",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Manipulador",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "No segundo avanço, em magias de mais de um alvo, permite trocar um dos alvos para um alvo selecionado que não seja o conjurador.",
+          "custo": 5,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Faz o inimigo mudar de alvo em uma magia de alvo único.",
+      "autor": "",
+      "id": "6b00f92a740c1b160b880988",
+      "created_date": "2026-11-21T01:51:38.184000",
+      "updated_date": "2026-11-21T01:51:38.184000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Duplicata",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 5,
+      "custo_pontos": 12,
+      "requisitos": "Conjurador da Ilusão",
+      "tags": [
+        "Ilusão"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "",
+      "alcance": "10ft",
+      "duracao": "4 Rodadas",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Movimento",
+          "descricao": "A duplicata pode se mover no mesmo deslocamento do personagem (sem buffs temporários)",
+          "custo": 4,
+          "requisitos": ""
+        }
+      ],
+      "descricao": "Cria uma copia idêntica a você que ficará parada (em espaço) durante 4 rodadas (consumindo 5 de essência a cada rodada). Caso alguém não tenha visto ela sendo criada, deverá fazer um teste de percepção contra furtividade para conseguir discernir. Também é possível discernir de outras formas",
+      "autor": "",
+      "id": "6afb3ff8ebed8f7b4ae798aa",
+      "created_date": "2026-11-16T17:40:08.643000",
+      "updated_date": "2026-11-16T17:40:08.643000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Duplicata",
+      "imagem_url": "",
+      "nivel": "2",
+      "custo_essencia": 12,
+      "custo_pontos": 35,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "1 uso",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Manipulador",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Duplica uma magia de até segundo nível. A magia deve ser definida anteriormente pelo Merki, que deve conhecê-la. Usar a magia é equivalente a consumir a marca.",
+      "autor": "",
+      "id": "6b00f92d88695cff0cfd9eb9",
+      "created_date": "2026-11-21T01:51:41.937000",
+      "updated_date": "2026-11-21T01:51:41.937000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Envio",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 5,
+      "custo_pontos": 16,
+      "requisitos": "",
+      "tags": [
+        "Comunicação"
+      ],
+      "custo_acao": "",
+      "alvos_area": "2",
+      "alcance": "30ft",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Resposta",
+          "descricao": "Permite receber uma resposta",
+          "custo": 5,
+          "requisitos": ""
+        }
+      ],
+      "descricao": "Envia uma mensagem curta para até 2 pessoas",
+      "autor": "",
+      "id": "6afb42a54734e4475cfe682e",
+      "created_date": "2026-11-16T17:51:33.053000",
+      "updated_date": "2026-11-16T17:51:33.053000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Espíritos da Natureza",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 7,
+      "custo_pontos": 22,
+      "requisitos": "",
+      "tags": [],
+      "custo_acao": "Ação Rápida",
+      "alvos_area": "Pessoal",
+      "alcance": "Especial",
+      "duracao": "Especial",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Consumindo um galho, folha ou semente, pode conversar com espíritos da natureza próximos, consumindo 7 de essência por hora",
+      "autor": "",
+      "id": "6afb3b727875ec3c066b9e32",
+      "created_date": "2026-11-16T17:20:50.997000",
+      "updated_date": "2026-11-16T17:20:50.997000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Evento de Sorte",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 3,
+      "custo_pontos": 3,
+      "requisitos": "Conjurador da sorte",
+      "tags": [
+        "Sorte"
+      ],
+      "custo_acao": "Ação Rápida",
+      "alvos_area": "Pessoal",
+      "alcance": "",
+      "duracao": "Especial",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Um teste secreto é rolado, gerando um resultado favorável ou desfavorável aleatório de pequeno porte.",
+      "autor": "",
+      "id": "6afa4201d4302c36383db373",
+      "created_date": "2026-11-15T23:36:33.996000",
+      "updated_date": "2026-11-16T16:34:26.361000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Falso Acerto",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 10,
+      "custo_pontos": 14,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "2 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Marcial",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "+1 uso. Fica com o maior valor dos dois.",
+          "custo": 5,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Ao ser usado, joga novamente o acerto de um ataque, ficando com o segundo.",
+      "autor": "",
+      "id": "6b00f928b32edb2e310e3966",
+      "created_date": "2026-11-21T01:51:36.414000",
+      "updated_date": "2026-11-21T01:51:36.414000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Falso Impulso",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 8,
+      "custo_pontos": 10,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "2 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Geral",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "+1 uso. Ao ser usada, fica com o melhor resultado.",
+          "custo": 4,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Ao ser usado, joga novamente o dano de um ataque, ficando com o segundo.",
+      "autor": "",
+      "id": "6b00f926dceacb9cd860d066",
+      "created_date": "2026-11-21T01:51:34.487000",
+      "updated_date": "2026-11-21T01:51:34.487000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Furacão",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 10,
+      "custo_pontos": 15,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "4 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Marcial. Dano de vento",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Ataques físicos causam dano de vento.",
+      "autor": "",
+      "id": "6b00f92d7001df1ab2aca9d2",
+      "created_date": "2026-11-21T01:51:41.007000",
+      "updated_date": "2026-11-21T01:51:41.007000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Gerar Luz - 2",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 1,
+      "custo_pontos": 0,
+      "requisitos": "",
+      "tags": [],
+      "custo_acao": "Ação",
+      "alvos_area": "",
+      "alcance": "Pessoal",
+      "duracao": "10 minutos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Conjura uma luz fraca ao seu redor, consumindo 1 de essência a cada 10 minutos",
+      "autor": "",
+      "id": "6afa5df0abebf15bdade4580",
+      "created_date": "2026-11-16T01:35:44.648000",
+      "updated_date": "2026-11-16T16:28:03.907000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Imobilizar",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 5,
+      "custo_pontos": 14,
+      "requisitos": "",
+      "tags": [],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "25ft",
+      "duracao": "1 Rodada",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Constrição Aprimorada",
+          "descricao": "Adicionando um emaranhado de fios ao catalizador, pode estender a duração, consumindo 3 de essência por rodada. O teste é refeito no inicio de cada turno do alvo.",
+          "custo": 2,
+          "requisitos": "Nível 2"
+        }
+      ],
+      "descricao": "Pronuncie um encantamento. O alvo realiza um teste de Sabedoria, caso falhe, seu movimento é reduzido a 0 por um turno.",
+      "autor": "",
+      "id": "6afb4811d5e1d31eab7ea8ca",
+      "created_date": "2026-11-16T18:14:41.478000",
+      "updated_date": "2026-11-16T18:14:41.478000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Impacto",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 5,
+      "custo_pontos": 12,
+      "requisitos": "Conjurador da Proteção",
+      "tags": [
+        "Proteção"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "1",
+      "alcance": "20ft",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Caído",
+      "dano": "1d4",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Dano",
+          "descricao": "Aumenta o dano para 2d4",
+          "custo": 5,
+          "requisitos": "Nível 2"
+        }
+      ],
+      "descricao": "Ataca a distancia com uma força quase invisível, causando 1d4 de dano. O alvo deve realizar uma salvaguarda de destreza (ou equitação, caso montado) e, se falhar, ficará caído.",
+      "autor": "",
+      "id": "6afb49d921e0b7e0014a3b0e",
+      "created_date": "2026-11-16T18:22:17.650000",
+      "updated_date": "2026-11-16T18:22:52.337000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Impulso",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 8,
+      "custo_pontos": 12,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "3 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Marcial",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "Aumenta em +1 os usos.",
+          "custo": 3,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Ao ser usado, pode se movimentar 1/3 a mais, arredondado para baixo.",
+      "autor": "",
+      "id": "6b00f92411dd6fa68726cb3c",
+      "created_date": "2026-11-21T01:51:32.921000",
+      "updated_date": "2026-11-21T01:51:32.921000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Inevitabilidade",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 10,
+      "custo_pontos": 15,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "1 uso",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Geral",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "No terceiro avanço, o inimigo ganha +1 desvantagem.",
+          "custo": 6,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Faz com que o inimigo jogue o ataque novamente, caso o alvo possua essa marca.",
+      "autor": "",
+      "id": "6b00f929716d6cc6ccd8ac02",
+      "created_date": "2026-11-21T01:51:37.310000",
+      "updated_date": "2026-11-21T01:51:37.310000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Interromper",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 7,
+      "custo_pontos": 25,
+      "requisitos": "Inteligência 15+",
+      "tags": [],
+      "custo_acao": "Reação",
+      "alvos_area": "",
+      "alcance": "20ft",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "+",
+          "descricao": "Repetível\nCom esse upgrade, pode interromper magias de um nível acima para cada compra, usando o mesmo teste. A quantidade de essencia necessaria para usar aumenta em +5 a cada nível",
+          "custo": 10,
+          "requisitos": ""
+        }
+      ],
+      "descricao": "Ao ver uma magia sendo conjurada, pode realizar um teste de sabedoria contra o atributo de conjuração da magia lançada, desde que de mesmo nível que essa. Caso o resultado do conjurador dessa magia seja superior, a magia é anulada.",
+      "autor": "",
+      "id": "6afa61270e36b6e2fe820b30",
+      "created_date": "2026-11-16T01:49:27.552000",
+      "updated_date": "2026-11-16T16:27:42.498000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Leve proteção",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 4,
+      "custo_pontos": 7,
+      "requisitos": "Conjurador da proteção",
+      "tags": [
+        "Proteção"
+      ],
+      "custo_acao": "Ação Rápida",
+      "alvos_area": "1",
+      "alcance": "Toque",
+      "duracao": "4 rodadas",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "Somático",
+      "upgrades": [],
+      "descricao": "Toque em um alvo e aumente a CA dele em 1.\nEssa magia só pode ter efeito em uma pessoa, ao usar em outra pessoa ela é cancelada na pessoa anterior.",
+      "autor": "",
+      "id": "6afa46ff895b9b5d1c6adae9",
+      "created_date": "2026-11-15T23:57:51.855000",
+      "updated_date": "2026-11-16T16:33:36.056000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Munição Explosiva",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 12,
+      "custo_pontos": 18,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "5 munições",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Geral. Dano de fogo",
+      "dano": "1d4",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "Máximo de 10 munições, com 1d6 de dano cada.",
+          "custo": 8,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Munições causam 1d4 de dano de fogo e devem ser marcadas. A marca também deve ser feita em alguém disposto, consumindo um slot de marca, e ele será quem ativará esse efeito.",
+      "autor": "",
+      "id": "6b00f92bd15ee133e7e05f25",
+      "created_date": "2026-11-21T01:51:39.007000",
+      "updated_date": "2026-11-21T01:51:39.007000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Orbe de Fogo",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 2,
+      "custo_pontos": 5,
+      "requisitos": "Conjurador Elemental",
+      "tags": [
+        "Elemental"
+      ],
+      "custo_acao": "Ação Rápida",
+      "alvos_area": "1",
+      "alcance": "10",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "CDI Caso não passe na salvaguarda, a quentura do alvo aumenta em 1",
+      "dano": "1d4",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Explosão",
+          "descricao": "Adicionando +3 de essência, a magia explode em uma área de 10ft (2x2)",
+          "custo": 2,
+          "requisitos": ""
+        }
+      ],
+      "descricao": "Consome um pequeno pedaço de carvão para conjurar uma orbe de fogo que avança em direção a um inimigo causando dano. O alvo deve fazer um teste de resistencia de destreza para reduzir o dano.",
+      "autor": "",
+      "id": "6afa5d35fb958f7bf33abfc7",
+      "created_date": "2026-11-16T01:32:37.233000",
+      "updated_date": "2026-11-16T16:28:55.585000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Parede Natural",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 6,
+      "custo_pontos": 16,
+      "requisitos": "Conjurador da Proteção",
+      "tags": [
+        "Proteção"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "10x5 ft",
+      "alcance": "10ft",
+      "duracao": "4 Rodadas",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Resistencia",
+          "descricao": "Consome +2 de essência por rodada, aumentando a vida da construção em 5PV (acumulavel)",
+          "custo": 2,
+          "requisitos": "Nivel 3"
+        }
+      ],
+      "descricao": "A partir de um movimento, cria uma parede com o material do solo, consumindo 6 de essência por rodada",
+      "autor": "",
+      "id": "6afb4424416b7cc4a8d86cfe",
+      "created_date": "2026-11-16T17:57:56.227000",
+      "updated_date": "2026-11-16T17:57:56.227000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Raio de Gelo",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 4,
+      "custo_pontos": 10,
+      "requisitos": "",
+      "tags": [
+        "Elemental"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "1",
+      "alcance": "30",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "CDI aumenta o congelamento em 1 independente da salvaguarda",
+      "dano": "1d8",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Lança um raio de gelo que causa 1d8 de dano ou metade caso o alvo resista a um teste de constituição",
+      "autor": "",
+      "id": "6afb50458656f2bbdce579c7",
+      "created_date": "2026-11-16T18:49:41.788000",
+      "updated_date": "2026-11-16T18:49:41.788000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Relâmpago",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 11,
+      "custo_pontos": 32,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "2 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Marcial. Dano de raio",
+      "dano": "1d6",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "+1 uso.",
+          "custo": 10,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Armas causam +1d6 de dano de raio.",
+      "autor": "",
+      "id": "6b00f933cd7299ee040ed493",
+      "created_date": "2026-11-21T01:51:47.428000",
+      "updated_date": "2026-11-21T01:51:47.428000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Resfriamento",
+      "imagem_url": "",
+      "nivel": "Fundamental",
+      "custo_essencia": 3,
+      "custo_pontos": 9,
+      "requisitos": "Conjurador Elemental",
+      "tags": [
+        "Elemental"
+      ],
+      "custo_acao": "Ação Rápida",
+      "alvos_area": "1",
+      "alcance": "10ft",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "CDI Aumenta em 1 ponto o congelamento caso falhe na salvaguarda",
+      "dano": "1d4",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Usa das mãos para resfriar o alvo, que deve fazer uma salvaguarda de constituição para resistir e levar metade do dano ou, caso falhe, leve o dano completo",
+      "autor": "",
+      "id": "6afa5a53001b14184c410cf7",
+      "created_date": "2026-11-16T01:20:19.722000",
+      "updated_date": "2026-11-16T16:29:57.333000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Segundo Acerto",
+      "imagem_url": "",
+      "nivel": "3",
+      "custo_essencia": 22,
+      "custo_pontos": 42,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "2 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Marcial",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Ataques críticos permitem atacar novamente com o mesmo ataque, uma única vez.",
+      "autor": "",
+      "id": "6b00f92ffc53da37cfb86134",
+      "created_date": "2026-11-21T01:51:43.152000",
+      "updated_date": "2026-11-21T01:51:43.152000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Selar Magia",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 8,
+      "custo_pontos": 22,
+      "requisitos": "",
+      "tags": [],
+      "custo_acao": "Ação",
+      "alvos_area": "",
+      "alcance": "30ft",
+      "duracao": "1 Rodada",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Escolha um alvo no alcance que esteja visível. Ao usar essa magia nele, ele deve fazer um teste de sabedoria. Caso falhe, não poderá usar magias fundamentais por uma rodada",
+      "autor": "",
+      "id": "6afa61b3a76f2b5f12fe2b82",
+      "created_date": "2026-11-16T01:51:47.019000",
+      "updated_date": "2026-11-16T15:49:32.503000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Silencio",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 7,
+      "custo_pontos": 17,
+      "requisitos": "Conjurador da Ilusão",
+      "tags": [
+        "Ilusão"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "1",
+      "alcance": "25ft",
+      "duracao": "2 Rodadas",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "O alvo faz uma salvaguarda de sabedoria, caso falhe, não poderá falar por duas rodadas",
+      "autor": "",
+      "id": "6afa5fa77592d121ca195322",
+      "created_date": "2026-11-16T01:43:03.532000",
+      "updated_date": "2026-11-16T16:25:45.079000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Superaquecimento",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 11,
+      "custo_pontos": 32,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "2 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Marcial. Dano de fogo",
+      "dano": "1d6",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "+1 uso.",
+          "custo": 10,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Armas causam +1d6 de dano de fogo.",
+      "autor": "",
+      "id": "6b00f932fdd85a0b874d9d17",
+      "created_date": "2026-11-21T01:51:46.568000",
+      "updated_date": "2026-11-21T01:51:46.568000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Torre de fogo",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 5,
+      "custo_pontos": 12,
+      "requisitos": "Conjurador Elemental",
+      "tags": [
+        "Elemental"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "20ft (2x2)",
+      "alcance": "30ft",
+      "duracao": "",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "CDI Aumenta a quentura em 1 (Por dano)",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Duração",
+          "descricao": "A magia pode permanecer em  campo por até 4 rodadas, consumindo 5 pontos de essência a cada rodada e causando dano a todos que passarem na área naquela rodada",
+          "custo": 3,
+          "requisitos": "Nível 2"
+        }
+      ],
+      "descricao": "Cria um pilar de chamas causando 1d8 de dano em área.",
+      "autor": "",
+      "id": "6afb4f7b1debd84189ba33c9",
+      "created_date": "2026-11-16T18:46:19.947000",
+      "updated_date": "2026-11-16T18:47:13.424000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Um Quarto",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 8,
+      "custo_pontos": 12,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "1 uso",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Geral",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "+1 uso.",
+          "custo": 5,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Causa 1/4 a mais de dano.",
+      "autor": "",
+      "id": "6b00f9270c431237bdf6fb79",
+      "created_date": "2026-11-21T01:51:35.362000",
+      "updated_date": "2026-11-21T01:51:35.362000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Vantagem Física",
+      "imagem_url": "",
+      "nivel": "2",
+      "custo_essencia": 11,
+      "custo_pontos": 32,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "2 usos",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Marcial",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "+1 uso.",
+          "custo": 10,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Vantagem em testes dos dura-maters de força e destreza.",
+      "autor": "",
+      "id": "6b00f931f3f5a820e3eb86bb",
+      "created_date": "2026-11-21T01:51:45.713000",
+      "updated_date": "2026-11-21T01:51:45.713000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Velocidade",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 10,
+      "custo_pontos": 30,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "1 uso",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Geral",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "No quarto avanço, +1 uso.",
+          "custo": 10,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Permite se mover +1/2 no turno.",
+      "autor": "",
+      "id": "6b00f93011858d2dfa0daa77",
+      "created_date": "2026-11-21T01:51:44.855000",
+      "updated_date": "2026-11-21T01:51:44.855000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Voo Parcial",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 10,
+      "custo_pontos": 14,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "tags": [
+        "Merki",
+        "Desenhos"
+      ],
+      "custo_acao": "",
+      "alvos_area": "1",
+      "alcance": "",
+      "duracao": "1 uso",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "Classe: Manipulador",
+      "dano": "",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [
+        {
+          "nome": "Avanços",
+          "descricao": "No terceiro avanço, pode voar por mais tempo, não só impedindo uma queda.",
+          "custo": 5,
+          "requisitos": "",
+          "requisitos_refs": []
+        }
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "descricao": "Permite voo de forma limitada, sendo ativado automaticamente se o usuário estiver em queda livre (deve ser uma queda que cause dano).",
+      "autor": "",
+      "id": "6b00f92c8b1bf2ff4049550f",
+      "created_date": "2026-11-21T01:51:40.105000",
+      "updated_date": "2026-11-21T01:51:40.105000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Área Congelada",
+      "imagem_url": "",
+      "nivel": "1",
+      "custo_essencia": 7,
+      "custo_pontos": 18,
+      "requisitos": "Conjurador Elemental",
+      "tags": [
+        "Elemental"
+      ],
+      "custo_acao": "Ação",
+      "alvos_area": "30ft (3x3)",
+      "alcance": "Pessoal",
+      "duracao": "4 Rodadas",
+      "bonus_acerto_resistencia": "",
+      "efeitos_extras": "CDI Aumenta o congelamento em 1 a cada dano",
+      "dano": "1d6",
+      "invocacao_nivel": "",
+      "invocacao_quantidade": "",
+      "consumivel": "",
+      "versatilidade": "",
+      "upgrades": [],
+      "descricao": "Cria uma área em volta de si que causa dano a todos que estejam nela (com exceção apenas do conjurador)",
+      "autor": "",
+      "id": "6afb51bbc10f49849a6ef038",
+      "created_date": "2026-11-16T18:55:55.267000",
+      "updated_date": "2026-11-16T18:56:52.345000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    }
+  ],
+  "equipamentos": [
+    {
+      "nome": "Arma Curta",
+      "descricao": "Arma curta simples.\nCausa 1d4+mod de dano cortante ou perfurante\nSeu modificador varia de acordo com sua acuidade",
+      "imagem_url": "",
+      "tamanho": "Curta",
+      "alcance": "Corpo-a-corpo",
+      "dano": "1d4+mod",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Str/Dex",
+      "custo_pontos": 10,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Arma Curta"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd2140c50a44658477b14",
+      "created_date": "2026-11-17T22:15:48.940000",
+      "updated_date": "2026-11-17T22:15:48.940000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arma Grande",
+      "descricao": "Arma longa/Pesada que necessita de duas mãos para serem usadas",
+      "imagem_url": "",
+      "tamanho": "Grande",
+      "alcance": "Corpo-a-corpo",
+      "dano": "1d12",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Str",
+      "custo_pontos": 30,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Arma longa",
+        "Duas Mãos",
+        "Pesada"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd3a585831e4124c60c4e",
+      "created_date": "2026-11-17T22:22:29.324000",
+      "updated_date": "2026-11-17T22:22:29.324000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arma Média",
+      "descricao": "Arma média simples.\nCausa 1d4+mod de dano cortante ou perfurante\nSeu modificador varia de acordo com sua acuidade",
+      "imagem_url": "",
+      "tamanho": "Médio",
+      "alcance": "Corpo-a-corpo",
+      "dano": "1d8+mod",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Dex/Str",
+      "custo_pontos": 20,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Média",
+        "Corpo-a-corpo"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd646610d8417dc723cf9",
+      "created_date": "2026-11-17T22:33:42.363000",
+      "updated_date": "2026-11-17T22:33:42.363000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arma de Arremesso",
+      "descricao": "Arma de arremesso comum. Cada compra equivale a 15 unidades",
+      "imagem_url": "",
+      "tamanho": "Pequena",
+      "alcance": "mod str*10",
+      "dano": "1d4+dex",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "",
+      "custo_pontos": 10,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Arremesso",
+        "Pequena"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afccee692ace1fb48f56a68",
+      "created_date": "2026-11-17T22:02:14.034000",
+      "updated_date": "2026-11-17T22:02:14.034000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arma de Fogo Curta",
+      "descricao": "Tem três possíveis definições\n| Pre-definição | Dano | Munições Máximas | Tiros por Ação |\n| ------------- | ---- | ---------------- | -------------- |\n| 1             | 1d6  | 10 (pente)  | 3              |\n| 2             | 1d8  | 6                | 2              |\n| 3             | 1d12 | 4                | 1              |\n\nNa descrição do item, consta com base na definição (d1/d2/d3)\nEsta arma causa dano do tipo perfurante e nenhum atributo é somado ao seu dano.\nTrocar de alvo após o disparo concede +1 desvantagem a cada tiro subsequente.\nTiros a uma distancia menor que a mínima concedem +3 desvantagens\nA recarga por pente custa uma ação, enquanto a recarga por munição custa uma ação para 3 balas e uma ação rápida para uma (acumulável)\nNão é possível atirar caso esteja com 10+ desvantagens\nArmas duplas desse tipo concedem +1 vantagem a atacantes corpo-a-corpo contra você e não é possível causar desvantagem a um inimigo.",
+      "imagem_url": "",
+      "tamanho": "Peguena",
+      "alcance": "5/15/15---475/500/550 (ft) (min-max)",
+      "dano": "1d6/1d8/1d12",
+      "municao": ".45/.45/.50",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Destreza",
+      "custo_pontos": 50,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Arma de fogo",
+        "Curta"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcc394532874a81ba2db12",
+      "created_date": "2026-11-17T21:13:56.457000",
+      "updated_date": "2026-11-17T21:13:56.457000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arma de Fogo Média",
+      "descricao": "Existem 2 predefinições\n| Pre-definição | Dano | Munição (pente) | Tiro/Ação          |\n| ------------- | ---- | --------------- | ------------------ |\n| 1             | 1d6  | 30              | 6 (sequencia de 2) |\n| 2             | 1d8  | 50              | 6                  |\n\nA cada disparo/sequencia o ataque ganha +1 desvantagem.\nTrocar de alvo aumenta em +1 desvantagem no acerto para alvos subsequentes.\nO dano é fixo, portanto, não aumenta com nenhum atributo.\nEfeitos que aumentam ataques não são aplicados a menos que dito o contrario.\nAtirar a uma distancia menor do que a mínima aumenta as desvantagens em +3\nRecarregam com uma ação\nNão é possível atira caso possua 10+ desvantagens\nInimigos possuem +1 vantagem ao te atacar corpo-a-corpo\nNão é possível causar desvantagens em inimigos.",
+      "imagem_url": "",
+      "tamanho": "Média",
+      "alcance": "5/15---60/100 (ft) (min-max)",
+      "dano": "1d6/1d8",
+      "municao": ".45/9mm",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Destreza",
+      "custo_pontos": 200,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Arma de Fogo",
+        "Média"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcc6ef1711e13df94eedb8",
+      "created_date": "2026-11-17T21:28:15.550000",
+      "updated_date": "2026-11-17T21:28:15.550000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Arma de Fogo de Precisão",
+      "descricao": "Arma de precisão que causa 2d8 de dano por disparo com capacidade de até 20 munições por pente.\nAtirar a uma distancia menor que a mínima concede +5 desvantagens\n+2 desvantagens a partir do primeiro disparo\nImpossível trocar de alvo\nDano não aumenta com atributo\nEfeitos de ataques adicionais não são aplicáveis\nNecessário uma ação para recarregar\nNão é possível atirar caso tenha 10+ desvantagens\nAtaques corpo-a-corpo contra você são feitos com vantagem",
+      "imagem_url": "",
+      "tamanho": "Grande",
+      "alcance": "25-140 (ft) (min-max)",
+      "dano": "2d8",
+      "municao": ".308",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Destreza",
+      "custo_pontos": 200,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Arma de Fogo",
+        "Precisão"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcc8eed7937704a7dbb2b5",
+      "created_date": "2026-11-17T21:36:46.898000",
+      "updated_date": "2026-11-17T21:36:46.898000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Armadura Leve",
+      "descricao": "Armadura leve que concede 11+mod dex de CA e diminui o dano recebido em 1, possuindo 10 de durabilidade (pode estacar para aumentar a durabilidade maxima)",
+      "imagem_url": "",
+      "tamanho": "Pequena",
+      "alcance": "",
+      "dano": "",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "11+dex",
+      "custo_pontos": 10,
+      "autor": "",
+      "tags": [
+        "Armadura",
+        "Leve"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcda55319da8b61e14e618",
+      "created_date": "2026-11-17T22:51:01.708000",
+      "updated_date": "2026-11-17T22:51:01.708000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Armadura Média",
+      "descricao": "Uma armadura média que concede 14+dex (max+3) de CA e reduz o dano recebido em 2.\nPossui 30 de durabilidade\n(Pode ser estacado para aumentar a durabilidade)",
+      "imagem_url": "",
+      "tamanho": "Média",
+      "alcance": "",
+      "dano": "",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "14+dex",
+      "custo_pontos": 20,
+      "autor": "",
+      "tags": [
+        "Armadura",
+        "Média"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcdacbd18e28f0f651f8d4",
+      "created_date": "2026-11-17T22:52:59.180000",
+      "updated_date": "2026-11-18T00:27:42.273000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Armadura Pesada",
+      "descricao": "Uma armadura pesada que concede 18 de CA e reduz o dano em 3.\nPossui 100 de durabilidade.\nPode ser estacado para aumentar a durabilidade.",
+      "imagem_url": "",
+      "tamanho": "Grande",
+      "alcance": "",
+      "dano": "",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "18",
+      "custo_pontos": 35,
+      "autor": "",
+      "tags": [
+        "Armadura",
+        "Pesada"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcdcc16569524d55d6be21",
+      "created_date": "2026-11-17T23:01:21.001000",
+      "updated_date": "2026-11-17T23:01:21.001000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Catalizador",
+      "descricao": "Uma arma que serve como meio para conjurar uma magia, possuindo 1 slot para aplicar modificações a elas.",
+      "imagem_url": "",
+      "tamanho": "Variavel",
+      "alcance": "Corpo-a-Corpo",
+      "dano": "1d4 contundente",
+      "municao": "",
+      "slots": 1,
+      "bonus": "",
+      "atributo": "Str/Conjuração",
+      "custo_pontos": 15,
+      "autor": "",
+      "tags": [
+        "Catalizador",
+        "Conjurador"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd8f222df5971bef29559",
+      "created_date": "2026-11-17T22:45:06.954000",
+      "updated_date": "2026-11-17T22:45:06.954000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Disparo Manual",
+      "descricao": "Arma a distância que recarrega com uma ação rápida e precisa de execução manual para disparar.",
+      "imagem_url": "",
+      "tamanho": "Médio",
+      "alcance": "Mod Str*20 (ft)",
+      "dano": "1d6",
+      "municao": "1/ataque",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Dex",
+      "custo_pontos": 15,
+      "requisitos": "",
+      "requisitos_refs": [],
+      "upgrades": [],
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Disparo",
+        "Distância"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afe37be17487cc62d1e3e86",
+      "created_date": "2026-11-18T23:41:50.476000",
+      "updated_date": "2026-11-18T23:41:50.476000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Disparo Mecânico",
+      "descricao": "Uma arma a distancia que não pertence a categoria de armas de fogo, mas que usa um mecanismo para disparar.\nCausa 1d8 de dano perfurante e é necessário uma ação para recarregar (max de 1 munição)",
+      "imagem_url": "",
+      "tamanho": "Médio",
+      "alcance": "60ft",
+      "dano": "1d8 perfurante",
+      "municao": "1/Vez",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "Dex",
+      "custo_pontos": 15,
+      "autor": "",
+      "tags": [
+        "Arma",
+        "Disparo",
+        "Distancia"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd3372120e685247e6f0c",
+      "created_date": "2026-11-17T22:20:39.945000",
+      "updated_date": "2026-11-17T22:20:39.945000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Escudo Grande",
+      "descricao": "Um escudo pequeno que dificilmente pode ser usado em uma única mão.\nPode usar uma reação para reduzir o dano em 3 (Acumulável com o talento defesa)",
+      "imagem_url": "",
+      "tamanho": "Grande",
+      "alcance": "",
+      "dano": "",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "",
+      "custo_pontos": 30,
+      "autor": "",
+      "tags": [
+        "Escudo",
+        "Grande",
+        "Duas Mãos"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd88ccdd4b7b3dc876757",
+      "created_date": "2026-11-17T22:43:24.542000",
+      "updated_date": "2026-11-17T22:43:24.542000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Escudo Médio",
+      "descricao": "Um escudo médio que pode ser usado em uma mão.\nPode usar uma reação para reduzir o dano em 2 (Acumulável com o talento defesa)",
+      "imagem_url": "",
+      "tamanho": "Médio",
+      "alcance": "",
+      "dano": "",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "",
+      "custo_pontos": 20,
+      "autor": "",
+      "tags": [
+        "Escudo",
+        "Médio"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd807d9f46818c68ba35f",
+      "created_date": "2026-11-17T22:41:11.477000",
+      "updated_date": "2026-11-17T22:41:11.477000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    },
+    {
+      "nome": "Escudo Pequeno",
+      "descricao": "Um escudo pequeno que pode ser usado em uma mão tranquilamente.\nPode usar uma reação para reduzir o dano em 1 (Acumulável com o talento defesa)",
+      "imagem_url": "",
+      "tamanho": "Pequeno",
+      "alcance": "",
+      "dano": "",
+      "municao": "",
+      "slots": 0,
+      "bonus": "",
+      "atributo": "",
+      "custo_pontos": 10,
+      "autor": "",
+      "tags": [
+        "Escudo",
+        "Pequeno"
+      ],
+      "campos_extras": {},
+      "atualizado": false,
+      "id": "6afcd7aef944f4c45644c1f1",
+      "created_date": "2026-11-17T22:39:42.401000",
+      "updated_date": "2026-11-17T22:39:42.401000",
+      "created_by_id": "service_b93407cd-3f90-4e98-94b3-9205c964b7c2",
+      "is_sample": false
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+    <div class="zero-panel zero-marks">
+      <h2>Marcas no corpo <small>{{marks.length}}</small></h2>
+      {{#each marks}}<div class="zero-mark-row" data-mark-id="{{id}}">
+        <div class="mark-main"><b>{{name}}</b>{{#if counted}} <span class="mark-uses" title="Usos restantes">{{uses}}{{#if maxUses}} / {{maxUses}}{{/if}}</span>{{/if}}{{#if duration}} <span class="mark-duration">{{duration}}</span>{{/if}}{{#if note}}<small>{{note}}</small>{{/if}}{{#if source}}<small class="mark-source">{{source}}</small>{{/if}}</div>
+        {{#if counted}}<div class="zero-bar-track mark-bar"><i style="width:{{pct}}%"></i></div>{{/if}}
+        {{#if @root.permission}}<div class="mark-tools">
+          {{#if counted}}<button type="button" class="mini" data-action="op" data-op="useMark" data-mark-id="{{id}}" title="Usar (gasta 1 uso)"><i class="fa-solid fa-hand-pointer"></i></button>{{/if}}
+          <button type="button" class="mini" data-action="op" data-op="editMark" data-mark-id="{{id}}" title="Editar usos, duração e observação"><i class="fa-solid fa-pen"></i></button>
+          <button type="button" class="mini" data-action="op" data-op="removeMark" data-mark-id="{{id}}" title="Remover a marca"><i class="fa-solid fa-xmark"></i></button>
+        </div>{{/if}}
+      </div>{{/each}}
+    </div>
+    <div class="zero-toolbar">
+      {{#if editable}}<button type="button" class="mini" data-action="op" data-op="advanceRounds"><i class="fa-solid fa-forward"></i> Avançar rodadas</button><button type="button" class="mini" data-action="op" data-op="restCounters">Restaurar Sombra</button>{{/if}}
+    </div>
+    <div class="zero-grid aspects">
+      {{#each counters}}
+      <div class="zero-aspect rank-{{rank}} {{key}}">
+        <header><i class="fa-solid {{icon}}"></i><h3>{{label}}</h3><span class="stage">{{stage}}</span></header>
+        <div class="zero-bar-track"><i style="width:{{bar}}%"></i></div>
+        <div class="zero-aspect-value">{{#if numeric}}<b>{{value}} / {{reference}}</b><small>{{percent}}%</small>{{else}}<b>{{percent}}%</b><small>valor {{value}}</small>{{/if}}{{#if dc}}<small>próx. teste CD {{dc}}</small>{{/if}}</div>
+        {{#if @root.editable}}<div class="zero-aspect-tools">
+          <button type="button" class="mini" data-action="op" data-op="counter" data-key="{{key}}" data-amount="-5">−5</button><button type="button" class="mini" data-action="op" data-op="counter" data-key="{{key}}" data-amount="-1">−1</button>
+          <button type="button" class="mini" data-action="op" data-op="counter" data-key="{{key}}" data-amount="1">+1</button><button type="button" class="mini" data-action="op" data-op="counter" data-key="{{key}}" data-amount="5">+5</button>
+          <button type="button" class="mini" data-action="op" data-op="counterSet" data-key="{{key}}" title="Digite um valor: +10 soma, -5 subtrai, 30 define"><i class="fa-solid fa-pen"></i> Valor</button>
+          {{#if numeric}}<button type="button" class="mini" data-action="op" data-op="counterMax" data-key="{{key}}" title="{{#if manualMax}}Máximo ajustado manualmente (calculado: {{calculatedMax}}){{else}}Ajustar o máximo (100%) manualmente{{/if}}"><i class="fa-solid fa-ruler"></i> Máx</button>{{#if manualMax}}<button type="button" class="mini" data-action="op" data-op="counterMaxClear" data-key="{{key}}" title="Remover o ajuste manual (máximo calculado: {{calculatedMax}})"><i class="fa-solid fa-rotate-left"></i> Auto</button>{{/if}}{{/if}}
+          {{#if isBlood}}<button type="button" class="mini" data-action="op" data-op="bloodTest">Teste</button>{{/if}}
+          {{#if isShadow}}<button type="button" class="mini {{#if held}}on{{/if}}" data-action="op" data-op="shadowHeld">Em posse</button>{{/if}}
+          {{#if isDeath}}<button type="button" class="mini {{#if treated}}on{{/if}}" data-action="op" data-op="morteTreated" data-treated="{{treated}}">Tratada</button>{{/if}}
+          {{#if @root.isGM}}{{#if dc}}<button type="button" class="mini" data-action="op" data-op="aspectDc" data-key="{{key}}" data-dc="{{dc}}">CD</button>{{/if}}{{/if}}
+        </div>{{/if}}
+        <details class="zero-fold" data-zero-open="asp-{{key}}"><summary>Estágios</summary><p class="zero-muted">{{description}}</p>
+          {{#each stages}}<div class="stage-row {{#if current}}current{{/if}}"><b>{{threshold}}{{#if numericValue}} ({{numericValue}}){{/if}} · {{name}}</b>{{#each lines}}<p>{{this}}</p>{{/each}}</div>{{/each}}{{#if note}}<p class="zero-muted">{{note}}</p>{{/if}}</details>
+      </div>
+      {{/each}}
+    </div>
+    {{#if interactions.length}}
+    <div class="zero-panel"><h2>Interações ativas</h2>
+      {{#each interactions}}<div class="zero-interaction"><b>{{name}}</b> <small>{{description}}</small>{{#if info}}{{#each info.lines}}<p>{{this}}</p>{{/each}}{{/if}}
+        {{#if @root.isGM}}<button type="button" class="mini" data-action="op" data-op="interaction" data-id="{{id}}">Confirmar consequência</button>{{/if}}</div>{{/each}}
+    </div>
+    {{/if}}
+
+    <div class="zero-grid two">
+      <div class="zero-panel">
+        <h2>Condições</h2>
+        <div class="zero-chip-grid">
+          {{#each conditions}}<button type="button" class="zero-cond {{#if active}}on{{/if}}" data-action="op" data-op="toggleCondition" data-id="{{id}}" title="{{tooltip}}" {{#unless @root.editable}}disabled{{/unless}}><i class="fa-solid {{icon}}"></i> {{name}}</button>{{/each}}
+        </div>
+        <details class="zero-fold" data-zero-open="exaustao"><summary>Exaustão (nível {{vitals.exhaustion}})</summary>
+          {{#each exhaustionLines}}<p class="{{#if active}}ativo{{/if}}"><b>Nível {{level}}:</b> {{line}}</p>{{/each}}</details>
+      </div>
+      <div class="zero-panel">
+        <h2>Sentidos</h2>
+        <div class="zero-chip-grid">
+          {{#each senses}}<button type="button" class="zero-cond {{#if active}}on{{/if}}" data-action="op" data-op="toggleSense" data-id="{{id}}" title="{{hint}}" {{#unless @root.editable}}disabled{{/unless}}>{{name}}{{#if active}}{{#if distance}} · {{distance}} ft{{/if}}{{/if}}</button>{{/each}}
+        </div>
+      </div>
+    </div>

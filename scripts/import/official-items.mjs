@@ -1,0 +1,283 @@
+/**
+ * Itens oficiais do sistema: o que o grimório não informa (tamanho/slots, peso por uso, consumíveis, recargas, contêineres,
+ * marcas) é acrescentado aqui, por nome, para os itens já virem com as funções funcionando. Lógica pura.
+ */
+import { n, slug } from "../util.mjs";
+import { newActivity, newDamagePart, newEffect } from "../data/activities.mjs";
+import { damageTypeId } from "../data/damage-types.mjs";
+import { parseDamage } from "../rules/items.mjs";
+
+const text = value => typeof value === "string" ? value.trim() : value == null ? "" : String(value).trim();
+const pack = (...list) => Object.fromEntries(list.map((activity, index) => [activity.id, { ...activity, sort: index }]));
+
+/* ------------------------------------------------------------------ */
+/* Equipamentos: tamanho (slots) conforme a tabela oficial             */
+/* ------------------------------------------------------------------ */
+
+export const OFFICIAL_SIZES = {
+  "arma-curta": "P", "arma-media": "G", "arma-grande": "GG", "arma-de-arremesso": "M", "disparo-manual": "GG", "disparo-mecanico": "G",
+  "arma-de-fogo-curta": "P", "arma-de-fogo-media": "M", "arma-de-fogo-de-precisao": "G", "armadura-leve": "G", "armadura-media": "GG", "armadura-pesada": "E",
+  "escudo-pequeno": "P", "escudo-medio": "M", "escudo-grande": "G", "catalizador": "M", "municao-45": "P", "municao-9mm": "P", "municao-50": "P", "municao-308": "P",
+  "flechas-virotes": "M", "bandagens": "P", "ervas-medicinais": "P", "equipamento-medico": "M", "kit-cirurgico": "M", "kit-antiveneno": "P", "galho-energizado": "P",
+  "pedra-energizada": "P", "emaranhado-de-fios": "P", "carvao": "P", "frascos-de-veneno": "P", "material-vegetal": "P", "instrumento-de-marcacao": "P",
+  "kit-de-carpintaria": "M", "kit-de-costura": "P", "kit-de-ferraria": "G", "kit-de-eletronica": "M", "kit-de-mecanica": "M", "kit-de-herbalismo": "M",
+  "kit-de-disfarce": "M", "kit-de-sobrevivencia": "M"
+};
+
+/** Itens vendidos em lotes: quantas unidades/usos o lote tem (o peso do grimório é o do lote inteiro). */
+export const OFFICIAL_USES = {
+  "arma-de-arremesso": 15, "municao-45": 30, "municao-9mm": 30, "municao-50": 20, "municao-308": 20, "flechas-virotes": 15, "bandagens": 10, "ervas-medicinais": 5,
+  "kit-antiveneno": 3, "galho-energizado": 10, "pedra-energizada": 10, "emaranhado-de-fios": 10, "carvao": 20, "frascos-de-veneno": 10, "material-vegetal": 10,
+  "instrumento-de-marcacao": 10
+};
+
+/** Armaduras: redução fixa de dano, teto de Destreza na CA e durabilidade. */
+export const OFFICIAL_ARMOR = {
+  "armadura-leve": { reduction: 1, dexMax: 0, durability: 10 },
+  "armadura-media": { reduction: 2, dexMax: 3, durability: 30 },
+  "armadura-pesada": { reduction: 3, dexMax: 0, durability: 100 }
+};
+
+/** Escudos: reação que reduz o próximo dano (acumulável com o talento Defesa). */
+export const OFFICIAL_SHIELDS = { "escudo-pequeno": 1, "escudo-medio": 2, "escudo-grande": 3 };
+
+/** Contêineres oficiais: tamanho, peso vazio (kg), capacidade (kg), slots e custo em pontos. */
+export const OFFICIAL_CONTAINERS = [
+  ["Bolsa de Cinto", "P", 0.3, 4, 3, 3], ["Bolsa Transversal", "M", 0.8, 10, 6, 6], ["Mochila Pequena", "M", 1.0, 15, 8, 8],
+  ["Mochila Média", "G", 1.8, 25, 12, 12], ["Mochila Grande", "GG", 2.8, 40, 18, 18], ["Maleta de Ferramentas", "M", 3.0, 15, 6, 10],
+  ["Saco de Carga", "G", 0.8, 30, 10, 5], ["Alforje", "G", 4.0, 35, 16, 15], ["Baú de Viagem", "GG", 15.0, 60, 24, 25],
+  ["Aljava", "M", 0.5, 2, 4, 4], ["Bandoleira de Munição", "M", 0.6, 4, 6, 5]
+];
+
+const SIZE_NAMES = { P: "Pequeno", M: "Médio", G: "Grande", GG: "Muito grande", E: "Enorme" };
+
+/** Registros (formato do grimório) dos contêineres, para entrarem no mesmo compêndio de equipamentos. */
+export function officialContainerRecords() {
+  return OFFICIAL_CONTAINERS.map(([nome, size, weight, capacityKg, slots, cost]) => ({
+    id: `oficial-conteiner-${slug(nome)}`, nome, descricao: `Contêiner de tamanho ${SIZE_NAMES[size]}. Guarda até ${capacityKg} kg e ${slots} slots de itens; pesa ${String(weight).replace(".", ",")} kg vazio.`,
+    tags: ["Contêiner"], custo_pontos: cost, tamanho: SIZE_NAMES[size], slots: 0, campos_extras: { peso: weight, __size: size, conteiner: { capacidade_kg: capacityKg, slots } }
+  }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Armas de fogo (pré-definições) e à distância                        */
+/* ------------------------------------------------------------------ */
+
+const FIREARMS = {
+  // [dano, pente, tiros por ação, munição (etiqueta), recarga por balas]
+  // `loose`: aceita recarga por 3 balas / 1 bala além do pente (só a Curta, conforme a descrição)
+  "arma-de-fogo-curta": { variants: [["1d6", 10, 3, ".45"], ["1d8", 6, 2, ".45"], ["1d12", 4, 1, ".50"]], name: "Arma de Fogo Curta", loose: true },
+  "arma-de-fogo-media": { variants: [["1d6", 30, 6, ".45"], ["1d8", 50, 6, "9mm"]], name: "Arma de Fogo Média", loose: false },
+  "arma-de-fogo-de-precisao": { variants: [["2d8", 20, 1, ".308"]], name: "Arma de Fogo de Precisão", loose: false }
+};
+
+const piercing = (formula, note = "") => ({ applies: "both", parts: { p0: newDamagePart(formula, damageTypeId("perfurante"), note) } });
+
+function firearmActivities(spec, loose = false) {
+  const [damage, clip, shots, ammo] = spec;
+  const list = [
+    newActivity("attack", { id: "disparo", name: "Disparo", activation: "action", damage: piercing(damage), attack: { skill: "acerto_armado", spec: "", attribute: "destreza", bonus: 0, melee: false }, consumable: { enabled: true, value: clip, max: clip, amount: 1, prompt: false, reloadItem: "" } })
+  ];
+  if (shots > 1) list.push(newActivity("multiattack", { id: "rajada", name: `Rajada (${shots} tiros)`, activation: "action", multi: { first: "disparo", firstCount: shots, second: "", secondCount: 1 } }));
+  list.push(newActivity("reload", { id: "recarregar-pente", name: "Recarregar pente", activation: "action", reload: { itemId: "", activityId: "disparo", amount: clip, full: true, sourceItem: ammo } }));
+  if (loose && clip > 3) {
+    list.push(newActivity("reload", { id: "recarregar-3", name: "Recarregar 3 balas", activation: "action", reload: { itemId: "", activityId: "disparo", amount: 3, full: false, sourceItem: ammo } }));
+    list.push(newActivity("reload", { id: "recarregar-1", name: "Recarregar 1 bala", activation: "bonus", reload: { itemId: "", activityId: "disparo", amount: 1, full: false, sourceItem: ammo } }));
+  }
+  return pack(...list);
+}
+
+/* ------------------------------------------------------------------ */
+/* Aplicação nos registros normalizados                                */
+/* ------------------------------------------------------------------ */
+
+const usarActivity = (name, value, extra = {}) => newActivity("utility", {
+  id: "usar", name, activation: "", target: { type: "self", count: 1 }, consumable: { enabled: true, value, max: value, amount: 1, prompt: false, reloadItem: "" }, ...extra
+});
+
+function ammoKeyOf(record) {
+  const tags = (Array.isArray(record.tags) ? record.tags : []).map(text);
+  return tags.find(tag => /^\.?\d/.test(tag)) ?? "";
+}
+
+/** Acrescenta ao item normalizado do grimório (equipamento) tudo o que o sistema automatiza. */
+export function enhanceEquipment(record, item) {
+  const id = slugName(record.nome);
+  const system = item.system;
+  const sizeCode = OFFICIAL_SIZES[id] ?? record.campos_extras?.__size;
+  if (sizeCode) system.sizeCode = sizeCode;
+  const weight = Number(record.campos_extras?.peso);
+  if (Number.isFinite(weight) && weight >= 0) system.weight = weight;
+  const container = record.campos_extras?.conteiner;
+  if (container) system.container = { enabled: true, capacityKg: n(container.capacidade_kg), slots: n(container.slots) };
+
+  const uses = OFFICIAL_USES[id];
+  const activities = { ...system.activities };
+  if (uses) {
+    system.boxed = false;
+    system.weightActivity = id === "arma-de-arremesso" ? "arremessar" : "usar";
+    if (id === "arma-de-arremesso") {
+      const throwAttack = newActivity("attack", {
+        id: "arremessar", name: "Arremessar", activation: "action", attack: { skill: "acerto_armado", spec: "", attribute: "destreza", bonus: 0, melee: false },
+        damage: activities.ataque?.damage ?? { applies: "both", parts: {} }, consumable: { enabled: true, value: uses, max: uses, amount: 1, prompt: false, reloadItem: "" }
+      });
+      delete activities.ataque;
+      activities.arremessar = throwAttack;
+    } else if (system.category === "Munição" || slugName(system.category) === "municao" || (record.tags ?? []).some(tag => slug(tag) === "municao")) {
+      activities.usar = usarActivity("Usar munição", uses);
+      system.tags = [...new Set([...(system.tags ?? []), ammoKeyOf(record)].filter(Boolean))];
+    } else if (id === "instrumento-de-marcacao") {
+      activities.usar = usarActivity("Marcar", uses);
+    } else {
+      activities.usar = usarActivity("Usar", uses);
+    }
+  }
+
+  const armor = OFFICIAL_ARMOR[id];
+  if (armor) Object.assign(system, { damageReduction: armor.reduction, armorDexMax: armor.dexMax, durability: armor.durability, durabilityMax: armor.durability });
+  if (OFFICIAL_SHIELDS[id]) {
+    const reduction = OFFICIAL_SHIELDS[id];
+    activities.aparar = newActivity("effect", {
+      id: "aparar", name: "Aparar com o escudo", activation: "reaction", target: { type: "self", count: 1 },
+      effects: { e0: { ...newEffect("guard"), amount: String(reduction), mode: "increase" } }
+    });
+  }
+
+  // armas corpo a corpo: o campo "Corpo a corpo" liga as condições (Paralisado, Inconsciente, Caído)
+  if (activities.ataque && /corpo/i.test(text(record.alcance))) activities.ataque = { ...activities.ataque, attack: { ...activities.ataque.attack, melee: true } };
+  if (item.type === "weapon" && ["disparo-manual", "disparo-mecanico"].includes(id)) {
+    const damage = parseDamage(record.dano);
+    const hit = activities.ataque ?? { damage: { applies: "both", parts: damage.formula ? { p0: newDamagePart(damage.formula, damageTypeId(damage.type), "") } : {} }, attack: { skill: "acerto_armado", attribute: "destreza", bonus: 0 } };
+    delete activities.ataque;
+    activities.disparo = newActivity("attack", { ...hit, id: "disparo", name: "Disparo", activation: id === "disparo-manual" ? "action" : "action", consumable: { enabled: true, value: 1, max: 1, amount: 1, prompt: false, reloadItem: "" } });
+    activities.recarregar = newActivity("reload", { id: "recarregar", name: "Recarregar", activation: id === "disparo-manual" ? "bonus" : "action", reload: { itemId: "", activityId: "disparo", amount: 1, full: true, sourceItem: "Flechas/Virotes" } });
+  }
+  if (FIREARMS[id]) {
+    const first = FIREARMS[id].variants[0];
+    Object.assign(activities, firearmActivities(first, FIREARMS[id].loose));
+    delete activities.ataque;
+    system.ammo = first[3];
+  }
+  system.activities = activities;
+  if (isRecordLike(system.extra)) system.extra = Object.fromEntries(Object.entries(system.extra).filter(([key]) => !["__variant", "__size", "__loose", "conteiner"].includes(key))); // campos internos não aparecem na ficha (cópia: o registro original continua intacto)
+  return item;
+}
+
+const isRecordLike = value => value !== null && typeof value === "object" && !Array.isArray(value);
+
+const slugName = value => {
+  // "Arma De Fogo De Precisão" → "arma-de-fogo-de-precisao" (mesma chave das tabelas acima)
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+};
+
+/** Registros extras (variantes das armas de fogo) no formato do grimório. */
+export function firearmVariantRecords(baseRecords) {
+  const out = [];
+  for (const record of baseRecords) {
+    const id = slugName(record.nome), spec = FIREARMS[id];
+    if (!spec) continue;
+    spec.variants.slice(1).forEach((variant, index) => {
+      const [damage, clip, shots, ammo] = variant;
+      out.push({ ...record, id: `${record.id}-def${index + 2}`, nome: `${spec.name} (pré-definição ${index + 2})`, dano: damage, municao: ammo, campos_extras: { ...record.campos_extras, __variant: variant, __loose: spec.loose, __size: OFFICIAL_SIZES[id] },
+        descricao: `${record.descricao}\n\nPré-definição ${index + 2}: ${damage}, pente de ${clip}, ${shots} tiro(s) por ação, munição ${ammo}.` });
+    });
+  }
+  return out;
+}
+
+/** Aplica a pré-definição escolhida (variantes) sobre o item já ajustado. */
+export function applyFirearmVariant(record, item) {
+  const variant = record.campos_extras?.__variant;
+  if (!variant) return item;
+  item.system.activities = firearmActivities(variant, Boolean(record.campos_extras?.__loose));
+  item.system.ammo = variant[3];
+  return item;
+}
+
+/* ------------------------------------------------------------------ */
+/* Magias                                                              */
+/* ------------------------------------------------------------------ */
+
+const ACTIVATION = { "ação": "action", "acao": "action", "ação rápida": "bonus", "acao rapida": "bonus", "reação": "reaction", "reacao": "reaction" };
+export const activationOf = value => ACTIVATION[text(value).toLowerCase()] ?? "";
+
+const castAttr = { skill: "precisao_magica", spec: "", attribute: "item", bonus: 0, melee: false };
+const spellDamage = (formula, note = "") => ({ applies: "both", parts: formula ? { p0: newDamagePart(formula, "", note) } : {} });
+const aspectEffect = (aspect, amount = "1") => ({ e0: { ...newEffect("aspect"), aspect, mode: "increase", amount: String(amount) } });
+const conditionEffect = condition => ({ e0: { ...newEffect("condition"), kind: "condition", condition, mode: "apply" } });
+
+/**
+ * Atividades de cada magia (as marcas vêm de `markActivity`). `save`: o conjurador rola a CD e a aplicação pergunta se o alvo
+ * passou; `half`: no sucesso causa metade. `calls`: efeito encadeado (botão no cartão).
+ */
+const SPELL_SPECS = {
+  "breu": spell => [save(spell, { id: "teste" })],
+  "choque": spell => [newActivity("attack", { id: "ataque", name: "Raios", activation: spell.activation, target: { type: "creature", count: 2 }, attack: castAttr, damage: spellDamage("1d4", "por alvo") })],
+  "conducao": spell => [newActivity("attack", { id: "ataque", name: "Raio energético", activation: spell.activation, attack: castAttr, damage: spellDamage("1d8", "metade nos alvos próximos (5ft)") })],
+  "corrosao": spell => [newActivity("attack", { id: "ataque", name: "Veneno arremessado", activation: spell.activation, attack: castAttr, damage: spellDamage("1d4", "reduz a CA do alvo em 1 por uma rodada") })],
+  "impacto": spell => [save(spell, { id: "impacto", name: "Impacto", dura: "forca_magica", damage: "1d4", onSuccess: "none", calls: { cair: true } }), newActivity("effect", { id: "cair", name: "Cair", activation: "", effects: conditionEffect("caido") })],
+  "orbe-de-fogo": spell => [save(spell, { id: "orbe", name: "Orbe de fogo", damage: "1d4", onSuccess: "half", calls: { quentura: true } }), newActivity("effect", { id: "quentura", name: "Quentura +1 (se falhar)", activation: "", effects: aspectEffect("quentura") })],
+  "raio-de-gelo": spell => [save(spell, { id: "raio", name: "Raio de gelo", damage: "1d8", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1", activation: "", effects: aspectEffect("congelamento") })],
+  "resfriamento": spell => [save(spell, { id: "resfriar", name: "Resfriar", damage: "1d4", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (se falhar)", activation: "", effects: aspectEffect("congelamento") })],
+  "projetil-necrosado": spell => [newActivity("attack", { id: "projetil", name: "Projétil", activation: spell.activation, attack: castAttr, damage: spellDamage("1d4"), calls: { necrose: true } }), save(spell, { id: "necrose", name: "Necrose (por rodada, até 4)", activation: "", damage: "1d4", onSuccess: "none" })],
+  "torre-de-fogo": spell => [newActivity("damage", { id: "torre", name: "Pilar de chamas", activation: spell.activation, target: { type: "area", count: 1 }, damage: spellDamage("1d8", "em área"), calls: { quentura: true } }), newActivity("effect", { id: "quentura", name: "Quentura +1 (por dano)", activation: "", effects: aspectEffect("quentura") })],
+  "area-congelada": spell => [newActivity("damage", { id: "area", name: "Área congelada", activation: spell.activation, target: { type: "area", count: 1 }, damage: spellDamage("1d6", "por alvo na área"), calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (a cada dano)", activation: "", effects: aspectEffect("congelamento") })],
+  "imobilizar": spell => [save(spell, { id: "teste" })],
+  "selar-magia": spell => [save(spell, { id: "teste" })],
+  "silencio": spell => [save(spell, { id: "silencio", name: "Silêncio", calls: { mudo: true } }), newActivity("effect", { id: "mudo", name: "Mudo (2 rodadas)", activation: "", effects: conditionEffect("mudo") })]
+};
+
+function save(spell, { id, name = "Salvaguarda", dura = "forca_magica", damage = "", onSuccess = "none", calls = {}, activation } = {}) {
+  return newActivity("save", { id, name, activation: activation ?? spell.activation, save: { dura, dc: "10 + @mag + @conj", onSuccess }, damage: spellDamage(damage), calls });
+}
+
+/** Duração em usos de uma marca ("3 usos", "5 munições") — 0 se não é contada. */
+export function markUses(duration) {
+  const match = text(duration).match(/^(\d+)\s*(uso|usos|muni[cç][aã]o|muni[cç][oõ]es)\b/i);
+  return match ? Number(match[1]) : 0;
+}
+
+/** Atividade que desenha a marca: gasta 1 uso do Instrumento de Marcação e registra a marca no alvo. */
+function markActivity(record) {
+  const area = !/^\s*1\s*$/.test(text(record.alvos_area));
+  return newActivity("effect", {
+    id: "marcar", name: "Desenhar marca", activation: "", target: area ? { type: "self", count: 1 } : { type: "creature", count: 1 },
+    cost: { resource: "item", mode: "item", amount: 1, item: "Instrumento De Marcação" },
+    effects: { e0: { ...newEffect("mark"), markName: text(record.nome), uses: markUses(record.duracao), duration: text(record.duracao), note: area ? text(record.alvos_area) : "" } }
+  });
+}
+
+/** Acrescenta a ativação e as atividades de uma magia do grimório. */
+export function enhanceSpell(record, item) {
+  const system = item.system, id = slugName(record.nome);
+  const spell = { activation: activationOf(record.custo_acao) };
+  if (/^especial$/i.test(text(record.nivel))) { system.level = 0; system.levelLabel = "Especial"; system.overload = 0; }
+  const tags = (record.tags ?? []).map(slug);
+  let list = null;
+  if (tags.includes("desenhos")) list = [markActivity(record)];
+  else if (SPELL_SPECS[id]) list = SPELL_SPECS[id](spell);
+  if (list) system.activities = pack(...list);
+  return item;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ponto de entrada                                                    */
+/* ------------------------------------------------------------------ */
+
+export function enhanceOfficial(kind, record, item, ctx = null) {
+  if (kind === "equipamentos") {
+    enhanceEquipment(record, item); applyFirearmVariant(record, item);
+    if (ctx?.shields && OFFICIAL_SHIELDS[slugName(record.nome)]) ctx.shields = ctx.shields.filter(name => name !== record.nome); // o escudo oficial tem a guarda no lugar do bônus de CA
+  }
+  else if (kind === "magias") enhanceSpell(record, item);
+  return item;
+}
+
+/** Todos os registros oficiais (grimório + contêineres + variantes das armas de fogo) prontos para o importador. */
+export function officialPayload(seed) {
+  const equipment = [...seed.equipamentos];
+  return {
+    talentos: seed.talentos, magias: seed.magias,
+    equipamentos: [...equipment, ...firearmVariantRecords(equipment), ...officialContainerRecords()]
+  };
+}

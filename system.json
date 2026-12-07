@@ -1,0 +1,61 @@
+{
+  "id": "zero",
+  "title": "Zero",
+  "description": "Sistema d20 Zero (Black Cat) para Foundry VTT: árvore de perícias, aspectos, magia por essência, importador de grimório e fichas em ApplicationV2.",
+  "version": "0.9.0",
+  "url": "https://github.com/darickfaraujo-wq/Zero",
+  "manifest": "https://github.com/darickfaraujo-wq/Zero/releases/latest/download/system.json",
+  "download": "https://github.com/darickfaraujo-wq/Zero/releases/download/v0.9.0/zero.zip",
+  "bugs": "https://github.com/darickfaraujo-wq/Zero/issues",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.363"
+  },
+  "authors": [
+    {
+      "name": "Daric"
+    }
+  ],
+  "background": "systems/zero/assets/blackcat-logo.jpeg",
+  "esmodules": [
+    "scripts/zero.mjs"
+  ],
+  "styles": [
+    "styles/zero.css"
+  ],
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "socket": true,
+  "documentTypes": {
+    "Actor": {
+      "character": {},
+      "creature": {}
+    },
+    "Item": {
+      "spell": {},
+      "weapon": {},
+      "equipment": {},
+      "talent": {},
+      "feature": {},
+      "condition": {},
+      "modification": {},
+      "race": {},
+      "class": {},
+      "subclass": {},
+      "damagetype": {}
+    }
+  },
+  "primaryTokenAttribute": "resources.life",
+  "secondaryTokenAttribute": "resources.stamina",
+  "grid": {
+    "type": 1,
+    "distance": 1,
+    "units": "m",
+    "diagonals": 0
+  }
+}

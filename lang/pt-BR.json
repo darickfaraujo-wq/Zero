@@ -1,0 +1,21 @@
+{
+  "TYPES.Actor.character": "Personagem",
+  "TYPES.Actor.creature": "Criatura",
+  "TYPES.Item.spell": "Magia",
+  "TYPES.Item.weapon": "Arma",
+  "TYPES.Item.equipment": "Equipamento",
+  "TYPES.Item.talent": "Talento",
+  "TYPES.Item.feature": "Característica",
+  "TYPES.Item.condition": "Condição",
+  "TYPES.Item.modification": "Modificação",
+  "TYPES.Item.race": "Raça",
+  "TYPES.Item.class": "Classe",
+  "TYPES.Item.subclass": "Subclasse",
+  "ZERO.Settings.StackWeb.Name": "Permitir acumular Teia",
+  "ZERO.Settings.StackWeb.Hint": "Permite gastar usos de várias Teias no mesmo teste.",
+  "ZERO.Settings.PracticeOnly.Name": "Perícias de prática (I) evoluem só por treino",
+  "ZERO.Settings.PracticeOnly.Hint": "Sucessos em testes de perícias marcadas com I não geram ponto de sucesso; elas evoluem pela ação Treinar.",
+  "ZERO.Settings.PlayersFreeInsert.Name": "Jogadores podem inserir itens sem custo",
+  "ZERO.Settings.PlayersFreeInsert.Hint": "Quando ligado, jogadores veem a opção de inserir talentos, magias, armas e equipamentos sem gastar pontos. Desligado: só o mestre.",
+  "TYPES.Item.damagetype": "Tipo de dano"
+}

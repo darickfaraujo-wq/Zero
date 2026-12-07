@@ -1,0 +1,246 @@
+<div class="zero-shell zero-item">
+  <header class="zero-header slim">
+    <img class="zero-portrait small" src="{{item.img}}" alt="" data-action="editImage" title="Alterar imagem">
+    <div class="zero-identity">
+      <div class="zero-kicker">{{item.type}}{{#if system.levelLabel}} · nível {{system.levelLabel}}{{/if}}{{#if hasPoints}}{{#if system.learned}} · <span class="badge ok">aprendido</span>{{/if}}{{/if}}</div>
+      <input class="zero-name" type="text" name="name" value="{{item.name}}" {{#unless editable}}disabled{{/unless}}>
+    </div>
+  </header>
+  <div class="zero-item-body">
+    {{#if editable}}
+    <div class="zero-panel">
+      <h2>Dados</h2>
+      <div class="zero-fields">
+        {{#if is.damagetype}}
+          <label>Identificador (usado nas atividades) <input type="text" name="system.identifier" value="{{system.identifier}}" placeholder="gerado a partir do nome"></label>
+          <label class="check"><input type="checkbox" name="system.physical" {{#if system.physical}}checked{{/if}}> Dano físico (sofre a redução de dano físico)</label>
+          <p class="zero-muted wide">Depois de criado, este tipo aparece na caixa de seleção de tipo de dano das atividades.</p>
+        {{/if}}
+        {{#if hasPoints}}<label>Custo em pontos {{#if is.weapon}}(só na criação){{/if}}{{#if is.equipment}}(só na criação){{/if}} <input type="number" min="0" name="system.cost" value="{{system.cost}}"></label>{{/if}}
+        {{#if hasActivities}}<label>Custo base de stamina por uso <input type="number" min="0" name="system.staminaCost" value="{{system.staminaCost}}"></label>{{/if}}
+        {{#if is.spell}}
+          <label>Nível (0 = Fundamental) <input type="number" min="0" max="9" name="system.level" value="{{system.level}}"></label>
+          <label>Rótulo do nível <input type="text" name="system.levelLabel" value="{{system.levelLabel}}"></label>
+          <label>Escola / tipo <input type="text" name="system.school" value="{{system.school}}"></label>
+          <label>Custo de essência <input type="number" min="0" name="system.essenceCost" value="{{system.essenceCost}}"></label>
+          <label>Sobrecarga (só Fundamental; 1–9 usam a tabela) <input type="number" min="0" name="system.overload" value="{{system.overload}}"></label>
+          <label>Ação <input type="text" name="system.time" value="{{system.time}}"></label>
+          <label>Alcance <input type="text" name="system.range" value="{{system.range}}"></label>
+          <label>Alvos / área <input type="text" name="system.target" value="{{system.target}}"></label>
+          <label>Duração <input type="text" name="system.duration" value="{{system.duration}}"></label>
+          <label>Versatilidade <input type="text" name="system.versatility" value="{{system.versatility}}"></label>
+          <label>Consumível <input type="text" name="system.consumable" value="{{system.consumable}}"></label>
+          <label>Invocação: nível <input type="text" name="system.summonLevel" value="{{system.summonLevel}}"></label>
+          <label>Invocação: quantidade <input type="text" name="system.summonQuantity" value="{{system.summonQuantity}}"></label>
+          <label class="check"><input type="checkbox" name="system.channelizerRequired" {{#if system.channelizerRequired}}checked{{/if}}> Exige canalizador</label>
+          <label class="check"><input type="checkbox" name="system.concentration" {{#if system.concentration}}checked{{/if}}> Concentração</label>
+        {{/if}}
+        {{#if is.talent}}<label>Categoria <input type="text" name="system.category" value="{{system.category}}"></label>
+        <div class="wide zero-modifiers"><b>Máximo dos aspectos</b> <button type="button" class="mini" data-action="addAspectModifier" title="Adicionar modificador"><i class="fa-solid fa-plus"></i></button>
+          {{#each aspectModifiers}}<div class="zero-modifier-row" data-zero-mod>
+            <select data-mod-aspect>{{#each aspectOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <select data-mod-mode>{{#each modeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <input type="number" step="any" data-mod-value value="{{valor}}"><button type="button" class="mini" data-action="deleteAspectModifier" data-index="{{index}}" title="Remover modificador"><i class="fa-solid fa-trash"></i></button>
+          </div>{{/each}}
+        </div>{{/if}}
+        {{#if hasUpgrades}}<label class="wide">Requisitos <input type="text" name="system.prerequisites" value="{{system.prerequisites}}"></label>{{/if}}
+        {{#if is.weapon}}
+          <label>Atributo do acerto e do dano <select name="system.attackAttribute">{{#each attackAttributes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>Categoria <input type="text" name="system.category" value="{{system.category}}"></label>
+          <label>Propriedades <input type="text" name="system.properties" value="{{system.properties}}"></label>
+          <label>Alcance <input type="text" name="system.range" value="{{system.range}}"></label>
+          <label>Munição <input type="text" name="system.ammo" value="{{system.ammo}}"></label>
+          <label>Tamanho <input type="text" name="system.size" value="{{system.size}}"></label>
+          <label>Slots <input type="number" min="0" name="system.slots" value="{{system.slots}}"></label>
+          <label>Bônus <input type="text" name="system.bonus" value="{{system.bonus}}"></label>
+          <label>Quantidade <input type="number" min="0" name="system.quantity" value="{{system.quantity}}"></label>
+          <label>Peso total (kg) <input type="number" min="0" step="any" name="system.weight" value="{{system.weight}}"></label>
+          <label>Tamanho <select name="system.sizeCode">{{#each sizeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>Peso cai conforme o uso de <select name="system.weightActivity">{{#each weightActivityOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="check"><input type="checkbox" name="system.boxed" {{#if system.boxed}}checked{{/if}}> Em caixa (não some ao zerar)</label>
+          {{#if containerOptions.length}}<label>Guardado em <select name="system.containerId">{{#each containerOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+          <label class="check"><input type="checkbox" name="system.container.enabled" {{#if system.container.enabled}}checked{{/if}}> É contêiner</label>
+          {{#if system.container.enabled}}<label>Capacidade (kg) <input type="number" min="0" step="any" name="system.container.capacityKg" value="{{system.container.capacityKg}}"></label>
+          <label>Capacidade (slots) <input type="number" min="0" name="system.container.slots" value="{{system.container.slots}}"></label>{{/if}}
+          <label class="check"><input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}}> Equipada</label>
+        {{/if}}
+        {{#if is.equipment}}
+          <label>Categoria <input type="text" name="system.category" value="{{system.category}}"></label>
+          <label>Propriedades <input type="text" name="system.properties" value="{{system.properties}}"></label>
+          <label>CA base (armadura) <input type="number" min="0" name="system.armorBase" value="{{system.armorBase}}"></label>
+          <label class="check"><input type="checkbox" name="system.armorAddsDex" {{#if system.armorAddsDex}}checked{{/if}}> Soma Destreza à CA base</label>
+          <label>Bônus de CA (escudos etc.) <input type="number" name="system.armorClassBonus" value="{{system.armorClassBonus}}"></label>
+          <label>Teto de Destreza na CA (0 = sem teto) <input type="number" min="0" name="system.armorDexMax" value="{{system.armorDexMax}}"></label>
+          <label>Redução fixa de dano <input type="number" min="0" step="any" name="system.damageReduction" value="{{system.damageReduction}}"></label>
+          <label>Durabilidade <input type="number" min="0" name="system.durability" value="{{system.durability}}"> / <input type="number" min="0" name="system.durabilityMax" value="{{system.durabilityMax}}"></label>
+          <label>Atributo de ataque (se tiver ataque) <select name="system.attackAttribute">{{#each attackAttributes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>Tamanho <input type="text" name="system.size" value="{{system.size}}"></label>
+          <label>Slots <input type="number" min="0" name="system.slots" value="{{system.slots}}"></label>
+          <label>Bônus <input type="text" name="system.bonus" value="{{system.bonus}}"></label>
+          <label>Quantidade <input type="number" min="0" name="system.quantity" value="{{system.quantity}}"></label>
+          <label>Peso total (kg) <input type="number" min="0" step="any" name="system.weight" value="{{system.weight}}"></label>
+          <label>Tamanho <select name="system.sizeCode">{{#each sizeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>Peso cai conforme o uso de <select name="system.weightActivity">{{#each weightActivityOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="check"><input type="checkbox" name="system.boxed" {{#if system.boxed}}checked{{/if}}> Em caixa (não some ao zerar)</label>
+          {{#if containerOptions.length}}<label>Guardado em <select name="system.containerId">{{#each containerOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+          <label class="check"><input type="checkbox" name="system.container.enabled" {{#if system.container.enabled}}checked{{/if}}> É contêiner</label>
+          {{#if system.container.enabled}}<label>Capacidade (kg) <input type="number" min="0" step="any" name="system.container.capacityKg" value="{{system.container.capacityKg}}"></label>
+          <label>Capacidade (slots) <input type="number" min="0" name="system.container.slots" value="{{system.container.slots}}"></label>{{/if}}
+          <label class="check"><input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}}> Equipado</label>
+          <label class="check"><input type="checkbox" name="system.channeler" {{#if system.channeler}}checked{{/if}}> É canalizador (libera magias que exigem canalizador)</label>
+        {{/if}}
+        {{#if is.weapon}}<label class="check"><input type="checkbox" name="system.channeler" {{#if system.channeler}}checked{{/if}}> É canalizador</label>{{/if}}
+        {{#if is.race}}<label>ID da origem <input type="text" name="system.originId" value="{{system.originId}}"></label><label>Valor <input type="number" step="any" name="system.value" value="{{system.value}}"></label>
+        {{#each raceAspectMax}}<label>Máximo de {{label}} <input type="number" step="any" min="1" name="system.aspectMax.{{key}}" value="{{value}}"></label>{{/each}}{{/if}}
+        {{#if is.class}}<label>ID da origem <input type="text" name="system.originId" value="{{system.originId}}"></label>{{/if}}
+        {{#if is.subclass}}<label>ID da origem <input type="text" name="system.originId" value="{{system.originId}}"></label><label>ID da classe <input type="text" name="system.classId" value="{{system.classId}}"></label><label>Valor (multiplicador de vida/stamina) <input type="number" step="any" min="0" name="system.value" value="{{system.value}}"></label>{{/if}}
+        <label class="wide">Tags (separadas por vírgula) <input type="text" data-zero-tags value="{{tagsText}}"></label>
+      </div>
+    </div>
+    {{/if}}
+
+    <div class="zero-panel">
+      <h2>Descrição</h2>
+      {{#if editable}}<textarea class="zero-notes" name="system.description" rows="8">{{system.description}}</textarea><details class="zero-fold" data-zero-open="preview"><summary>Pré-visualização</summary><div class="zero-rich">{{{descriptionHTML}}}</div></details>
+      {{else}}<div class="zero-rich">{{{descriptionHTML}}}</div>{{/if}}
+    </div>
+
+    {{#if hasActivities}}
+    <div class="zero-panel zero-activities">
+      <h2>Atividades {{#if editable}}<span class="head-tools">{{#each activityTypes}}<button type="button" class="mini" data-action="addActivity" data-type="{{id}}" title="Adicionar atividade de {{label}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}</span>{{/if}}</h2>
+      {{#unless activities.length}}<p class="zero-empty">Sem atividades. Adicione um ataque, dano, salvaguarda, cura ou efeito para o item poder ser usado na ficha.</p>{{/unless}}
+      {{#each activities}}
+      <details class="zero-activity" open>
+        <summary><i class="fa-solid {{icon}}"></i> <b>{{name}}</b> <span class="chip">{{typeLabel}}</span>
+          {{#if @root.editable}}<button type="button" class="mini" data-action="deleteActivity" data-activity="{{id}}" title="Remover atividade"><i class="fa-solid fa-trash"></i></button>{{/if}}</summary>
+        <div class="zero-fields">
+          <label>Nome <input type="text" name="system.activities.{{id}}.name" value="{{name}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          <label>Ativação <select name="system.activities.{{id}}.activation" {{#unless @root.editable}}disabled{{/unless}}>{{#each activationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#if hasTarget}}<label>Alvo <select name="system.activities.{{id}}.target.type" {{#unless @root.editable}}disabled{{/unless}}>{{#each targetOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+          <label>Alcance <input type="text" name="system.activities.{{id}}.range" value="{{range}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          <label>Recurso consumido
+            <select name="system.activities.{{id}}.cost.resource" {{#unless @root.editable}}disabled{{/unless}}>
+              <option value="none" {{#if cost.resourceNone}}selected{{/if}}>Nenhum</option>
+              <option value="essence" {{#if cost.resourceEssence}}selected{{/if}}>Essência</option>
+              <option value="stamina" {{#if cost.resourceStamina}}selected{{/if}}>Stamina</option>
+              <option value="item" {{#if cost.resourceItem}}selected{{/if}}>Item do inventário</option>
+            </select>
+          </label>
+          <label>Quantidade
+            <select name="system.activities.{{id}}.cost.mode" {{#unless @root.editable}}disabled{{/unless}}>
+              <option value="item" {{#if cost.modeItem}}selected{{/if}}>Somar ao custo original do item/magia/talento</option>
+              <option value="override" {{#if cost.modeOverride}}selected{{/if}}>Usar apenas o valor próprio</option>
+            </select>
+          </label>
+          <label>Valor próprio <input type="number" min="0" name="system.activities.{{id}}.cost.amount" value="{{cost.amount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          {{#if cost.resourceItem}}<label>Item consumido (nome ou etiqueta) <input type="text" name="system.activities.{{id}}.cost.item" value="{{cost.itemKey}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/if}}
+        </div>
+        {{#if isMulti}}<fieldset class="zero-multi"><legend>Ataques usados de uma vez</legend>
+          <div class="zero-fields">
+            <label>Primeiro ataque <select name="system.activities.{{id}}.multi.first" {{#unless @root.editable}}disabled{{/unless}}>{{#each multiFirstOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Vezes <input type="number" min="1" max="10" name="system.activities.{{id}}.multi.firstCount" value="{{multi.firstCount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Segundo ataque <select name="system.activities.{{id}}.multi.second" {{#unless @root.editable}}disabled{{/unless}}>{{#each multiSecondOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Vezes <input type="number" min="1" max="10" name="system.activities.{{id}}.multi.secondCount" value="{{multi.secondCount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          </div>
+        </fieldset>{{/if}}
+        {{#if isReload}}<fieldset class="zero-reload"><legend>Recarga</legend>
+          <div class="zero-fields">
+            <label>Item recarregado <select name="system.activities.{{id}}.reload.itemId" {{#unless @root.editable}}disabled{{/unless}}>{{#each reloadTargetItems}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Atividade consumível <select name="system.activities.{{id}}.reload.activityId" {{#unless @root.editable}}disabled{{/unless}}>{{#each reloadActivityOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Gasta da munição/estoque (nome ou etiqueta) <input type="text" name="system.activities.{{id}}.reload.sourceItem" value="{{reload.sourceItem}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Quantidade por recarga <input type="number" min="1" name="system.activities.{{id}}.reload.amount" value="{{reload.amount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.reload.full" {{#if reload.full}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Recarrega tudo</label>
+          </div>
+        </fieldset>{{/if}}
+        {{#if canConsume}}<fieldset class="zero-consumable"><legend>Consumível</legend>
+          <label class="check"><input type="checkbox" name="system.activities.{{id}}.consumable.enabled" {{#if consumable.enabled}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Gasta um valor próprio a cada uso</label>
+          {{#if consumable.enabled}}<div class="zero-fields">
+            <label>Valor atual <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.value" value="{{consumable.value}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Máximo <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.max" value="{{consumable.max}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Gasto por uso <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.amount" value="{{consumable.amount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Recarregado por <select name="system.activities.{{id}}.consumable.reloadItem" {{#unless @root.editable}}disabled{{/unless}}>{{#each reloadItemOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.consumable.prompt" {{#if consumable.prompt}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Perguntar antes de consumir</label>
+          </div>{{/if}}
+        </fieldset>{{/if}}
+
+        {{#if callOptions.length}}<fieldset class="zero-call-options"><legend>Atividades que esta pode chamar</legend>
+          {{#each callOptions}}<label class="check"><input type="checkbox" name="system.activities.{{../id}}.calls.{{id}}" {{#if selected}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> {{name}}</label>{{/each}}
+        </fieldset>{{/if}}
+
+        {{#if canRequireHit}}<label class="check"><input type="checkbox" name="system.activities.{{id}}.requiresHit" {{#if requiresHit}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Exige acerto</label>{{/if}}
+        {{#if usesHit}}
+        <h4>{{#if isAttack}}Ataque{{else}}Acerto{{/if}}</h4>
+        <div class="zero-fields">
+          <label>Dura-mater do acerto <select name="system.activities.{{id}}.attack.skill" {{#unless @root.editable}}disabled{{/unless}}>{{#each skillOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>Atributo <select name="system.activities.{{id}}.attack.attribute" {{#unless @root.editable}}disabled{{/unless}}>{{#each attributeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>Bônus no acerto <input type="number" name="system.activities.{{id}}.attack.bonus" value="{{attack.bonus}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          <label>Especialização do acerto <input type="text" name="system.activities.{{id}}.attack.spec" value="{{attack.spec}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          <label class="check"><input type="checkbox" name="system.activities.{{id}}.attack.melee" {{#if attack.melee}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Corpo a corpo</label>
+        </div>
+        {{/if}}
+
+        {{#if isSave}}
+        <h4>Salvaguarda</h4>
+        <div class="zero-fields">
+          <label>Dura-mater confirmada <select name="system.activities.{{id}}.save.dura" {{#unless @root.editable}}disabled{{/unless}}>{{#each saveDuraOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>CD (fórmula; @mag = Força mágica, @conj = atributo de conjuração) <input type="text" name="system.activities.{{id}}.save.dc" value="{{save.dc}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          <label>Se o alvo passar <select name="system.activities.{{id}}.save.onSuccess" {{#unless @root.editable}}disabled{{/unless}}>{{#each saveSuccessOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        </div>
+        {{/if}}
+
+        {{#if hasDamage}}
+        <h4>Dano</h4>
+        <div class="zero-fields"><label>Aplica em <select name="system.activities.{{id}}.damage.applies" {{#unless @root.editable}}disabled{{/unless}}>{{#each appliesOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label></div>
+        {{#each parts}}
+        <div class="zero-part">
+          <input type="text" class="formula" name="system.activities.{{../id}}.damage.parts.{{id}}.formula" value="{{formula}}" placeholder="1d6 + @mod" {{#unless @root.editable}}disabled{{/unless}}>
+          <select name="system.activities.{{../id}}.damage.parts.{{id}}.type" {{#unless @root.editable}}disabled{{/unless}}>{{#each typeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+          <input type="text" name="system.activities.{{../id}}.damage.parts.{{id}}.note" value="{{note}}" placeholder="observação" {{#unless @root.editable}}disabled{{/unless}}>
+          {{#if @root.editable}}<button type="button" class="mini" data-action="deletePart" data-activity="{{../id}}" data-part="{{id}}" title="Remover parte"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+        </div>
+        {{/each}}
+        {{#if @root.editable}}<button type="button" class="mini" data-action="addPart" data-activity="{{id}}"><i class="fa-solid fa-plus"></i> Parte de dano</button>{{/if}}
+        {{/if}}
+
+        {{#if isHeal}}
+        <h4>Cura</h4>
+        <div class="zero-fields"><label>Fórmula <input type="text" name="system.activities.{{id}}.heal.formula" value="{{heal.formula}}" placeholder="1d6 + @mod" {{#unless @root.editable}}disabled{{/unless}}></label></div>
+        {{/if}}
+
+        {{#if isEffect}}
+        <h4>Efeitos</h4>
+        {{#each effects}}
+        <div class="zero-part effect">
+          <select name="system.activities.{{../id}}.effects.{{id}}.kind" {{#unless @root.editable}}disabled{{/unless}}>{{#each kindOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if isAspect}}<select name="system.activities.{{../id}}.effects.{{id}}.aspect" {{#unless @root.editable}}disabled{{/unless}}>{{#each aspectOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+          {{#if isCondition}}<select name="system.activities.{{../id}}.effects.{{id}}.condition" {{#unless @root.editable}}disabled{{/unless}}>{{#each conditionOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+          {{#if isMark}}<input type="text" name="system.activities.{{../id}}.effects.{{id}}.markName" value="{{markName}}" placeholder="Nome da marca" {{#unless @root.editable}}disabled{{/unless}}>
+          <input type="number" min="0" name="system.activities.{{../id}}.effects.{{id}}.uses" value="{{uses}}" title="Usos (0 = sem contagem)" {{#unless @root.editable}}disabled{{/unless}}>
+          <input type="text" name="system.activities.{{../id}}.effects.{{id}}.duration" value="{{duration}}" placeholder="Duração" {{#unless @root.editable}}disabled{{/unless}}>{{else}}
+          <select name="system.activities.{{../id}}.effects.{{id}}.mode" {{#unless @root.editable}}disabled{{/unless}}>{{#each modeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if isNumeric}}<input type="text" class="formula" name="system.activities.{{../id}}.effects.{{id}}.amount" value="{{amount}}" placeholder="1d4" {{#unless @root.editable}}disabled{{/unless}}>{{/if}}{{/if}}
+          {{#if @root.editable}}<button type="button" class="mini" data-action="deleteEffect" data-activity="{{../id}}" data-effect="{{id}}" title="Remover efeito"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+        </div>
+        {{/each}}
+        {{#if @root.editable}}<button type="button" class="mini" data-action="addEffect" data-activity="{{id}}"><i class="fa-solid fa-plus"></i> Efeito</button>{{/if}}
+        {{/if}}
+
+        <label class="stack">Descrição da atividade (aparece no chat) <textarea rows="2" name="system.activities.{{id}}.description" {{#unless @root.editable}}disabled{{/unless}}>{{description}}</textarea></label>
+      </details>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if hasUpgrades}}{{#if editable}}
+    <div class="zero-panel">
+      <h2>Upgrades e requisitos (avançado)</h2>
+      <div class="zero-fields">
+        <label>Modo de custo <select name="system.upgradeCostMode"><option value="individual" {{#if (eq system.upgradeCostMode 'individual')}}selected{{/if}}>Cada upgrade tem seu custo</option><option value="unico" {{#if (eq system.upgradeCostMode 'unico')}}selected{{/if}}>Custo único (pago uma vez)</option></select></label>
+        <label>Custo único <input type="number" min="0" name="system.upgradeCostSingle" value="{{system.upgradeCostSingle}}"></label>
+      </div>
+      <label class="stack">Upgrades (JSON) <textarea rows="8" data-zero-json="upgrades">{{upgradesJson}}</textarea></label>
+      <label class="stack">Vínculos de requisito (JSON) <textarea rows="4" data-zero-json="prerequisiteRefs">{{refsJson}}</textarea></label>
+    </div>
+    {{/if}}{{/if}}
+  </div>
+</div>

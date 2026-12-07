@@ -1,0 +1,181 @@
+<div class="zero-shell zero-creature">
+  <header class="zero-header">
+    <img class="zero-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Alterar imagem">
+    <div class="zero-identity">
+      <div class="zero-kicker"><img class="zero-logo" src="systems/zero/assets/blackcat-logo.jpeg" alt=""> Zero · <span class="badge ok">Criatura</span>
+        {{#if canToggleEdit}}<button type="button" class="zero-edit-toggle {{#if editMode}}on{{/if}}" data-action="op" data-op="toggleEdit" title="{{#if editMode}}Edição ligada: clique para travar a ficha{{else}}Edição desligada: clique para editar a ficha{{/if}}"><i class="fa-solid {{#if editMode}}fa-lock-open{{else}}fa-lock{{/if}}"></i> Edição {{#if editMode}}ligada{{else}}desligada{{/if}}</button>{{/if}}</div>
+      <input class="zero-name" type="text" name="name" value="{{actor.name}}" placeholder="Nome da criatura" {{#unless editable}}disabled{{/unless}}>
+      <p class="zero-subtitle">{{#if creature.creatureType}}{{creature.creatureType}}{{else}}Criatura{{/if}}{{#if creature.size}} · {{creature.size}}{{/if}}{{#if creature.challenge}} · ND {{creature.challenge}}{{/if}}</p>
+      {{#if combat}}<p class="zero-combat-chip {{#if combat.isMyTurn}}mine{{/if}}"><i class="fa-solid fa-hourglass-half"></i> {{combat.roundText}} · {{combat.status}}</p>{{/if}}
+      {{#if fxNames.length}}<p class="zero-fx-chips">{{#each fxNames}}<span class="chip warn">{{this}}</span>{{/each}}</p>{{/if}}
+      <div class="zero-stats">
+        <div class="zero-stat"><span>CA</span><b>{{defense.armorClass}}</b></div>
+        <div class="zero-stat"><span>Evasão</span><b>{{defense.evasion}}</b></div>
+        <div class="zero-stat" title="Redução de dano físico"><span>Redução</span><b>{{defense.reductionPercent}}%</b></div>
+        <div class="zero-stat move {{#if movement.zero}}warn{{/if}}" title="{{movement.tooltip}}"><span>Movimento</span><b>{{movement.value}}<small> ft</small></b><em>{{movement.meters}} m{{#if movement.note}} · {{movement.note}}{{/if}}</em></div>
+      </div>
+    </div>
+    <div class="zero-vitals">
+      <div class="zero-bar life">
+        <div class="zero-bar-head"><span><i class="fa-solid fa-heart"></i> Vida</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.life.value" value="{{vitalsRaw.life}}" min="0" max="{{vitals.life.max}}" step="any" aria-label="Vida atual">{{else}}{{vitals.life.value}}{{/if}} / {{vitals.life.max}}</b>
+          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="damage" title="Aplicar dano"><i class="fa-solid fa-minus"></i></button><button type="button" data-action="op" data-op="vital" data-kind="heal" title="Curar"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
+        <div class="zero-bar-track"><i style="width:{{vitals.life.pct}}%"></i></div>
+      </div>
+      <div class="zero-bar temp" title="Vida temporária: absorve o dano antes da Vida">
+        <div class="zero-bar-head"><span><i class="fa-solid fa-shield-heart"></i> Vida temporária</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.life.temp" value="{{vitalsRaw.temp}}" min="0" step="any" aria-label="Vida temporária">{{else}}{{vitals.temp.value}}{{/if}}</b>
+          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="temp" title="Conceder vida temporária"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
+        <div class="zero-bar-track"><i style="width:{{vitals.temp.pct}}%"></i></div>
+      </div>
+      <div class="zero-bar stamina">
+        <div class="zero-bar-head"><span><i class="fa-solid fa-bolt"></i> Stamina</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.stamina.value" value="{{vitalsRaw.stamina}}" min="0" max="{{vitals.stamina.max}}" step="any" aria-label="Stamina atual">{{else}}{{vitals.stamina.value}}{{/if}} / {{vitals.stamina.max}}</b>
+          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="stamina" title="Alterar stamina"><i class="fa-solid fa-plus-minus"></i></button></span>{{/if}}</div>
+        <div class="zero-bar-track"><i style="width:{{vitals.stamina.pct}}%"></i></div>
+      </div>
+      {{#if vitals.essence.max}}<div class="zero-bar essence">
+        <div class="zero-bar-head"><span><i class="fa-solid fa-sparkles"></i> Essência</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.magic.essence.value" value="{{vitalsRaw.essence}}" min="0" max="{{vitals.essence.max}}" step="any" aria-label="Essência atual">{{else}}{{vitals.essence.value}}{{/if}} / {{vitals.essence.max}}</b></div>
+        <div class="zero-bar-track"><i style="width:{{vitals.essence.pct}}%"></i></div>
+      </div>{{/if}}
+      {{#if vitals.overload.visible}}<div class="zero-bar overload" title="{{vitals.overload.tooltip}}">
+        <div class="zero-bar-head"><span><i class="fa-solid fa-gauge-high"></i> Sobrecarga</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.magic.overload" value="{{vitalsRaw.overload}}" min="0" step="any" aria-label="Sobrecarga atual">{{else}}{{vitals.overload.value}}{{/if}}</b></div>
+        <div class="zero-bar-track">{{#each vitals.overload.marks}}<span class="zero-mark {{#if reached}}hit{{/if}}" style="left:{{left}}%" title="Nível {{level}}: {{threshold}}"></span>{{/each}}<i style="width:{{vitals.overload.pct}}%"></i></div>
+      </div>{{/if}}
+    </div>
+  </header>
+
+  <nav class="zero-tabs">
+    {{#each tabs}}<button type="button" class="zero-tab-button {{#if active}}active{{/if}}" data-zero-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></button>{{/each}}
+  </nav>
+  {{#if canToggleEdit}}{{#unless editMode}}<div class="zero-mode edit"><b><i class="fa-solid fa-lock"></i> Ficha travada</b><span>Ligue a edição para alterar valores, atributos e perícias. Testes, ataques e dano continuam disponíveis.</span></div>{{/unless}}{{/if}}
+
+  <div class="zero-body">
+
+  {{!-- ================= FICHA ================= --}}
+  <section class="zero-tab-panel {{#if (eq activeTab 'ficha')}}active{{/if}}" data-tab="ficha">
+    <div class="zero-grid two">
+      <div class="zero-panel">
+        <h2>Criatura</h2>
+        <div class="zero-fields">
+          <label>Tipo <input type="text" name="system.details.creatureType" value="{{creature.creatureType}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Tamanho <input type="text" name="system.details.size" value="{{creature.size}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Nível de desafio <input type="text" name="system.details.challenge" value="{{creature.challenge}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Idiomas <input type="text" name="system.details.languages" value="{{creature.languages}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label class="wide">Sentidos (texto livre) <input type="text" name="system.details.senses" value="{{creature.senses}}" {{#unless editable}}disabled{{/unless}}></label>
+        </div>
+      </div>
+      <div class="zero-panel">
+        <h2>Valores</h2>
+        <div class="zero-fields">
+          <label>Vida máxima <input type="number" min="0" name="system.manual.lifeMax" value="{{manual.lifeMax}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Stamina máxima <input type="number" min="0" name="system.manual.staminaMax" value="{{manual.staminaMax}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Essência máxima <input type="number" min="0" name="system.manual.essenceMax" value="{{manual.essenceMax}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>CA <input type="number" name="system.manual.armorClass" value="{{manual.armorClass}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Evasão <input type="number" name="system.manual.evasion" value="{{manual.evasion}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Deslocamento (ft) <input type="number" min="0" step="5" name="system.manual.movement" value="{{manual.movement}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Atributo de conjuração <select name="system.details.castingAttribute" {{#unless editable}}disabled{{/unless}}>{{#each attributesOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="zero-panel">
+      <h2>Atributos</h2>
+      <div class="zero-attributes">
+        {{#each attributes}}
+        <div class="zero-attr">
+          <div class="zero-attr-top"><span>{{abbr}}</span>{{#if @root.playable}}<button type="button" class="roll" data-action="op" data-op="rollAttribute" data-attribute="{{key}}" data-label="{{label}}" title="Teste de {{label}}"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}</div>
+          {{#if @root.editable}}<input type="number" class="value" name="system.attributes.{{key}}.value" value="{{value}}">{{else}}<b class="value">{{value}}</b>{{/if}}
+          <small>{{label}} · mod {{modText}}</small>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="zero-panel">
+      <h2>Perícias {{#if editable}}<span class="head-tools"><select data-zero-add-skill><option value="">+ Adicionar perícia…</option>{{#each addableSkills}}<option value="{{id}}">{{label}}</option>{{/each}}</select></span>{{/if}}</h2>
+      <div class="zero-pia-levels" title="Nível da pia-mater = quantidade de dados nos testes">
+        {{#each piaLevels}}<label>{{name}} <input type="number" min="1" max="9" name="system.skillTree.pias.{{id}}.level" value="{{level}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}
+      </div>
+      <table class="zero-table creature-skills"><tbody>
+        {{#each creatureSkills}}<tr>
+          <td><button type="button" class="link" data-action="op" data-op="duraMenu" data-id="{{id}}"><b>{{name}}</b></button> <small class="zero-muted">{{pia}}</small></td>
+          <td>{{abbr}}</td>
+          <td class="lvl">{{#if @root.editable}}<input type="number" min="0" max="20" name="system.skillTree.duras.{{id}}.level" value="{{baseLevel}}">{{else}}<b>{{level}}</b>{{/if}}</td>
+          <td class="row-tools">{{#if @root.playable}}{{#if canRoll}}<button type="button" class="roll" data-action="op" data-op="rollDura" data-id="{{id}}" title="Fazer teste"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}{{/if}}{{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="removeSkill" data-id="{{id}}" title="Remover perícia"><i class="fa-solid fa-xmark"></i></button>{{/if}}</td>
+        </tr>{{else}}<tr><td class="zero-empty">Nenhuma perícia. Ligue a edição para adicionar.</td></tr>{{/each}}
+      </tbody></table>
+    </div>
+
+    <div class="zero-panel">
+      <h2>Características {{#if editable}}<span class="head-tools"><button type="button" class="mini" data-action="op" data-op="createItem" data-type="feature"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</h2>
+      {{#each features}}
+      <article class="zero-card" data-item-id="{{id}}">
+        <header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b></div>
+          <div class="tools">{{#if @root.playable}}{{#each activities}}<button type="button" class="mini" data-action="op" data-op="useActivity" data-activity="{{id}}" title="{{damage}}"><i class="fa-solid {{icon}}"></i> {{name}}</button>{{/each}}{{/if}}
+            {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header>
+        <div class="zero-rich">{{{system.description}}}</div>
+      </article>
+      {{else}}<p class="zero-empty">Nenhuma característica.</p>{{/each}}
+    </div>
+  </section>
+
+  {{!-- ================= COMBATE ================= --}}
+  <section class="zero-tab-panel {{#if (eq activeTab 'combate')}}active{{/if}}" data-tab="combate">
+    <div class="zero-panel zero-combat-sync {{#if combat.isMyTurn}}mine{{/if}}">
+      <h2>Turno do combate</h2>
+      {{#if combat}}
+        <div class="sync-row"><span class="chip">{{combat.roundText}}</span><b>{{combat.status}}</b>
+          {{#if combat.initiative}}<span class="chip">Iniciativa {{combat.initiative}}</span>{{/if}}
+          {{#if playable}}
+            {{#unless combat.initiative}}<button type="button" class="mini primary" data-action="op" data-op="rollInitiative"><i class="fa-solid fa-dice-d20"></i> Rolar iniciativa</button>{{/unless}}
+            {{#if combat.isMyTurn}}<button type="button" class="mini primary" data-action="op" data-op="endTurn"><i class="fa-solid fa-forward-step"></i> Encerrar turno</button>{{/if}}
+          {{/if}}</div>
+      {{else}}<p class="zero-muted">Nenhum combate ativo.</p>{{/if}}
+      <div class="zero-action-row">
+        {{#each actions}}<button type="button" class="zero-action {{#if available}}on{{/if}}" data-action="op" data-op="toggleAction" data-key="{{key}}" {{#unless @root.playable}}disabled{{/unless}}>{{label}}</button>{{/each}}
+      </div>
+    </div>
+    <div class="zero-panel">
+      <h2>Ataques e itens {{#if editable}}<span class="head-tools"><button type="button" class="mini" data-action="op" data-op="createItem" data-type="weapon"><i class="fa-solid fa-plus"></i> Arma</button><button type="button" class="mini" data-action="op" data-op="createItem" data-type="equipment"><i class="fa-solid fa-plus"></i> Item</button></span>{{/if}}</h2>
+      {{#each weapons}}
+      <article class="zero-card weapon" data-item-id="{{id}}"><header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b><small>{{#each activities}}{{name}}{{#if damage}}: {{damage}}{{/if}}{{#unless @last}} · {{/unless}}{{/each}}{{#unless activities.length}}sem atividades{{/unless}}</small></div>
+        <div class="tools">{{#if @root.playable}}{{#if activities.length}}<button type="button" class="roll" data-action="op" data-op="attack" title="Atacar / usar"><i class="fa-solid fa-burst"></i></button>{{/if}}{{/if}}
+          {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header></article>
+      {{/each}}
+      {{#each equipment}}
+      <article class="zero-card" data-item-id="{{id}}"><header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b><small>{{system.category}}</small></div>
+        <div class="tools">{{#if @root.playable}}{{#each activities}}<button type="button" class="mini" data-action="op" data-op="useActivity" data-activity="{{id}}" title="{{damage}}"><i class="fa-solid {{icon}}"></i> {{name}}</button>{{/each}}{{/if}}
+          {{#if @root.permission}}<button type="button" class="mini {{#if equipped}}on{{/if}}" data-action="op" data-op="toggleEquipped" title="Equipar"><i class="fa-solid fa-shirt"></i></button>{{/if}}
+          {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header></article>
+      {{/each}}
+      {{#unless weapons.length}}{{#unless equipment.length}}<p class="zero-empty">Nenhum ataque. Crie uma arma e adicione uma atividade de ataque.</p>{{/unless}}{{/unless}}
+    </div>
+  </section>
+
+  {{!-- ================= MAGIAS ================= --}}
+  <section class="zero-tab-panel {{#if (eq activeTab 'magias')}}active{{/if}}" data-tab="magias">
+    {{#if editable}}<div class="zero-toolbar"><button type="button" class="mini" data-action="op" data-op="createItem" data-type="spell"><i class="fa-solid fa-plus"></i> Nova magia</button></div>{{/if}}
+    {{#each spellsFlat}}
+    <article class="zero-card spell learned" data-item-id="{{id}}">
+      <header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b><small>Nível {{levelLabel}}</small></div><span class="cost">{{system.essenceCost}} ess</span>
+        <div class="tools">{{#if @root.playable}}<button type="button" class="roll" data-action="op" data-op="castSpell" title="Conjurar"><i class="fa-solid fa-wand-sparkles"></i></button>{{/if}}
+          {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header>
+      <p class="meta">{{#each activities}}<span class="act"><i class="fa-solid {{icon}}"></i> {{name}}{{#if damage}}: {{damage}}{{/if}}</span>{{/each}}</p>
+    </article>
+    {{else}}<p class="zero-empty">Nenhuma magia.</p>{{/each}}
+  </section>
+
+  {{!-- ================= ASPECTOS ================= --}}
+  <section class="zero-tab-panel {{#if (eq activeTab 'aspectos')}}active{{/if}}" data-tab="aspectos">
+    {{> "systems/zero/templates/actor/parts/aspects.hbs"}}
+  </section>
+
+  {{!-- ================= NOTAS ================= --}}
+  <section class="zero-tab-panel {{#if (eq activeTab 'biografia')}}active{{/if}}" data-tab="biografia">
+    <div class="zero-panel">
+      <h2>Notas</h2>
+      {{#if editable}}<textarea class="zero-notes" name="system.details.notes" rows="16" placeholder="Comportamento, táticas, tesouro… (aceita HTML)">{{system.details.notes}}</textarea>
+      {{else}}<div class="zero-rich">{{{notes}}}</div>{{/if}}
+    </div>
+  </section>
+
+  </div>
+</div>

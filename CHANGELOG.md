@@ -1,0 +1,68 @@
+# Changelog
+
+## 0.9.0
+- **Apagar atividade (e parte de dano / efeito):** o botão agora remove a chave de verdade (`ForcedDeletion` do v14, com `-=chave` como alternativa) e limpa as referências em `calls`; clicar nele não abre nem fecha o bloco. Mesmo ajuste em `setSense`, `toggleRaceChoice` e `setRaceChoiceEffect` (o modo "nenhum" agora é gravado, não apagado). O stub dos testes passou a mesclar objetos como o Foundry.
+- **Recuperação:** botões separados **Recuperar essência** e **Recuperar sobrecarga**, com valor fixo por clique (essência inicial × T × 10%, sem depender do tempo do mundo), bloqueados em combate e com o motivo quando nada é recuperado. Descanso curto recupera essência inicial × T e o longo × 3 (para cima), das duas coisas, e o cartão mostra o resultado. Removida a contagem por horas (`recovery`, bloqueio por conjuração/combate).
+- **Barra de sobrecarga** ao lado de Vida, Stamina e Essência (100% = maior limiar, 40; marcas nos limiares dos níveis 9 a 1; valor real sempre visível), também na criatura.
+- **Valores atuais editáveis** no modo de edição (Vida, Stamina, Essência, Sobrecarga), com o valor bruto no campo e limites ao enviar. Vale para dono e para criatura.
+- **Máximo dos aspectos:** Veneno, Radiante, Morte, Quentura e Congelamento passam a ter máximo **10** por raça (editável no item raça e presente no catálogo/compêndio); talentos ativos têm modificadores `definir`/`somar`; o "Máx" da ficha virou ajuste manual opcional (`maxOverride`) com botão **Auto** para limpar. Sangue e Sombra continuam em %. O valor acumulado não é regravado quando o máximo diminui. **Migração única** por ficha: máximo antigo 100 → valor proporcional (40/100 → 4/10); máximo antigo diferente de 100 vira ajuste manual.
+- **Exige acerto:** dano, cura e efeito podem rolar acerto (dura-mater, atributo, bônus); a aplicação compara com a CA do alvo e só o mestre força quando erra. Se chamada por um ataque, reaproveita o acerto dele.
+- **Encadeamento:** atividade chamada não conjura de novo, não cobra o custo-base do item nem gasta outra ação (só o custo próprio); ataque chamado pergunta as vantagens.
+- **Condições:** Paralisado (corpo a corpo acertado é crítico), Inconsciente (também fica Caído; corpo a corpo acerta sozinho; todo acerto é crítico), Caído (vantagem para quem ataca de perto; iniciativa por último se ainda não agiu), Cego/Surdo/Mudo (falha automática em testes de visão/audição/voz, opção no diálogo do teste). Atividades ganharam o campo **Corpo a corpo**.
+- **Especializações das dura-maters:** o nível geral de uma dura-mater com especialização é **a soma** dos níveis delas e não sobe sozinho (some o campo de nível geral; as especializações ficam editáveis). O acerto (e testes com especialização) soma **só a especialização escolhida** — escolhida junto com a dura-mater do acerto (campo "Especialização do acerto" na atividade, ou no diálogo ao atacar, também em ataques chamados); sem escolha vale a de maior nível, nunca a soma. Ao **aprender, evoluir ou treinar** pergunta qual especialização sobe (sem opção de nível geral) e, em evoluir/treinar, se a dificuldade usa o nível geral ou o da especialização. Fichas antigas: o nível geral gravado vira a especialização **Geral** (o total não muda), convertido uma única vez. Criaturas não mudam. Também corrigido: a confirmação de sucesso de um teste com bônus de raça na perícia era descartada por comparar níveis diferentes.
+- **Multi-ataque** (novo tipo de atividade): usa de uma vez até dois ataques do mesmo item (o mesmo ataque repetido N vezes, ou dois ataques diferentes, cada um com a sua quantidade; máx. 10). A ação e o custo da atividade são cobrados uma vez; cada ataque rola o próprio acerto (pergunta vantagens e especialização uma vez por ataque), gasta só o próprio custo/consumível e gera a própria aplicação pendente, então dá para aplicar no mesmo alvo ou em alvos diferentes. Tudo é validado e perguntado antes de cobrar (também em magias: cancelar ou estar sem carga não gasta essência).
+- **Consumível** (opção em qualquer atividade, menos multi-ataque e recarga): a atividade tem um valor próprio (atual/máximo) e gasta uma quantidade a cada uso; sem valor suficiente não usa. Opção "Perguntar antes de consumir" (consumir / não consumir / cancelar), cartão com o restante e botão **Reabastecer** no chat (quantidade ou encher). Campo "Recarregado por" limita qual item pode recarregá-la.
+- **Recarga** (novo tipo de atividade): devolve 1, mais de 1 ou o máximo ao valor de uma atividade consumível deste item ou de outro item do personagem; gasta a ativação escolhida na própria atividade e pode ter custo próprio.
+- **Vida temporária:** nova barra abaixo da Vida (personagem e criatura), editável no modo de edição e com botão para conceder (vale a maior ou soma à atual). Ela absorve o dano antes da Vida; só o que passa vira ferimento. Ferimento manual e a perda máxima por Morte não passam por ela, e Necrose (Morte em estágio 1+) impede de receber. Não é removida automaticamente nos descansos.
+- **Peso e capacidade de carga:** itens (armas e equipamentos) têm *Peso total* (kg) editável; a aba de equipamento mostra a Carga (peso × quantidade de tudo que o personagem carrega / capacidade) com barra, peso de cada item e o excesso. Capacidade = Força efetiva × 7 kg + bônus manual (campo no modo de edição). Por enquanto só informa: não aplica penalidades.
+- **Compêndios oficiais** ("Zero | Grimório"): 147 talentos, 49 magias e 41 equipamentos do grimório, mais 11 contêineres e 3 pré-definições de armas de fogo, populados automaticamente pelo mestre ativo ao abrir o mundo (uma vez por versão do conteúdo; reexecutável com `game.zero.api.syncOfficialCompendia()`). Os itens já vêm com as funções: armas com ataque (corpo a corpo marcado), armas de fogo com pente consumível, rajada (multi-ataque) e recargas que gastam a munição do inventário; arremesso, arco e besta com disparo/recarga; armaduras com redução fixa de dano, teto de Destreza e durabilidade; escudos com a reação "guarda"; kits e consumíveis com usos; magias de dano, salvaguarda e efeito com as atividades e efeitos encadeados (aspectos e condições); magias de Desenhos como marcas.
+- **Peso em kg e slots:** o peso é o do item inteiro e cai conforme o uso (o item some ao zerar, a menos que esteja "em caixa"); tamanhos P/M/G/GG/E valem 1 a 5 slots; contêineres têm capacidade em slots e em kg, validada ao guardar (e ao mudar a quantidade), aceitam outros contêineres, e a ficha mostra a ocupação e permite guardar/tirar. Capacidade de carga = Força efetiva × 7 kg + bônus.
+- **Custo em item do inventário** (qualquer atividade) e **recarga com origem** (gasta a munição/estoque do personagem).
+- **Marcas no corpo:** efeito "Marca" aplicado ao alvo, painel "Marcas no corpo" na aba de aspectos com usos restantes, duração, observação e origem (usar, editar, remover); também o efeito "Vida temporária" e o efeito "Guarda".
+- **Armaduras:** novos campos (teto de Destreza na CA, redução fixa de dano, durabilidade).
+- Pendente: Respiração/fôlego (não implementado nesta rodada).
+- Os testes não gravam mais em `.preview` (use `npm run preview`).
+
+## 0.8.3
+- Removida a faixa permanente de modo/criação; finalizar personagem exige sete rolagens, mas não a atribuição dos resultados.
+- Ampliados os campos de edição de nível e sucessos das dura-maters.
+- Recuperação horária de essência/sobrecarga passou a ser explícita, usa a T de Recuperação mágica e não executa em cada tick de tempo.
+- Efeitos determinísticos de raça agora ajustam dados derivados sem alterar valores-base; a ficha permite marcar escolhas como já aplicadas manualmente.
+- Atividades podem chamar outras atividades pelo chat; custos próprios somam ao custo-base do item ou o substituem, incluindo custo-base de stamina.
+- Petrificação aplica resistência a dano e bloqueia alterações de Veneno/Sangue; inconsciência anula Evasão; condições do alvo ajustam vantagens/desvantagens do ataque; sentidos ajudam contra invisibilidade.
+- Atualizado o cartão de chat para paleta vinho/creme.
+
+## 0.8.0
+- **Criação:** não se usa dura-mater, atributo, habilidade nem magia. Tentativas passam a ser **individuais por aracnoide** (comprar na criação; *Gerar tentativas* depois, com confirmação ao substituir). Evoluir dura-mater: sucesso zera as tentativas da aracnoide, falha gasta 1; o botão de evoluir agora aparece na criação. Subir pia-mater pede confirmação.
+- **Testes:** só vantagens e desvantagens (acumuláveis); sem CD; botão de confirmar sucesso; clicar no nome da dura abre um menu.
+- **Atividades** (ataque, dano, salvaguarda, cura, efeito, utilidade) com formulários; migração de itens antigos; importador gera atividades. **Tipos de dano** como itens e compêndio (13 do D&D).
+- **Aplicar ao alvo selecionado depois**, com diálogo (acerto × defesa, salvaguarda, ferida a curar, tratamento). Botões de confirmar acerto (armado, mágico, força mágica).
+- **Ferimentos:** tratar (cura + bônus de descanso curto/longo), curar, descansos na aba, efeitos configuráveis pelo mestre (por rodada, minuto, hora ou dia).
+- **Movimento**, **condições** e **sentidos**; **ficha de criatura**; Catalizador como item; modo de edição; pias recolhidas e rolagem preservadas; qualidades de raça travadas fora da criação.
+- Mensagens do chat sem texto explicativo.
+
+## 0.7.0
+- **Criação × edição** claramente separadas (faixa de modo; tabela no README). Só o mestre reabre a criação (botão e `_preUpdate`). Mestre concede pontos (ficha e diretório de atores).
+- **Custos:** inserir talento/magia cobra pontos (opção "sem custo" para o mestre; jogadores só com a configuração); armas/equipamentos só custam na criação; remover devolve o pago. Sem compra de sucesso/tentativa fora da criação.
+- **Regras de criação:** "1 ponto compra 1 sucesso ou 1 tentativa" implementado (`Comprar tentativa`); aprimorar não cobra ponto extra; falha gasta 1 tentativa; sucesso gasta todas; treino não cobra ponto.
+- **Qualidades de raça** escolhíveis (Amaldiçoado, Ayaa, Draconato).
+- **Perícias favoritas** no centro da aba Ficha.
+- **Aspectos:** numéricos com máximo editável (Sangue/Sombra em %); valor relativo (`+10`); avisos de ativação/desativação/estágio para mestre e donos.
+- **Ataque** sem alvo obrigatório, com token do mesmo personagem como alvo, e liberado na criação.
+- **Turno:** ficha sincronizada com o combate (rodada, turno, iniciativa, encerrar turno); fichas abertas atualizam sozinhas.
+- **Ferimentos** manuais (registrar/remover).
+- **CSS:** ícones do cabeçalho da janela, abas maiores em uma linha, botões das perícias em linha.
+- **Correções:** passos da criação guiada não apareciam (`return` antecipado no contexto da ficha).
+
+## 0.6.1
+- **Abas da ficha:** voltaram a trocar. Os botões usavam `data-action="tab"`, nome que o ApplicationV2 também usa internamente; agora usam listeners diretos. Os botões de operação (`data-action="op"`) ganharam o mesmo reforço, com proteção contra execução dupla.
+- **Valor de classe → subclasse:** o multiplicador de vida/stamina passou para as subclasses, cada uma com o valor da sua classe. Migração do compêndio de subclasses de mundos antigos e valor de reserva pela classe.
+- Teste de navegador (`tests/browser-tabs.py`, opcional) que executa o `_onRender` real da ficha e clica nas abas.
+
+## 0.6.0
+**Importador** — lê o formato real do grimório (`talentos/magias/equipamentos`, `nome`); custo de essência próprio da magia; nível "Fundamental" = 0; armadura (`11+dex`, `18`), dano (`1d4+mod`, variantes, tipo), acuidade (`Str/Dex`), canalizador; upgrades e requisitos preservados; idempotente; nomes iguais em tipos diferentes não são conflito; aviso de nomes repetidos; destino mundo ou compêndios "Zero | Grimório"; `game.zero.api.importItems`.
+**Perícias** — marcações V/I/Y/T/c/n e especializações da ficha HTML; Aprender (V), Treinar (I), nível efetivo (base + especializações) em estresse, CA/evasão, essência, eficiência e recuperações; Antecipação passa a especialização de Leitura (com migração); Condicionamento passiva; `objectUpdate` remove chaves obsoletas.
+**Mesa** — socket com validação no GM ativo (dano, aspectos, stamina); hooks só no GM ativo e só em atores que precisam; `_preCreate` só em atores novos; dano em uma atualização; iniciativa 1d20 + @initiative; barras de token (vida/stamina/essência); ações resetam por turno; redução de dano físico (tabela T); função única de teste com cartão padronizado (dados, modificador, CD, classificação).
+**Arquitetura** — DataModels (sem `template.json`); fichas ApplicationV2; `renderChatMessageHTML`; DialogV2; `DocumentSheetConfig`; módulos `data/ rules/ documents/ sheets/ chat/ combat/ socket/ import/`; escape de HTML em todo texto dinâmico.
+**Ficha** — visual Black Cat; responsiva (940 px, redimensionável) com tema claro/escuro; criação guiada; abas Ficha/Perícias/Talentos/Magias/Combate/Aspectos/Ferimentos/Biografia; busca por nome/tag; biblioteca para adicionar do grimório; aprender/esquecer/upgrades com pré-requisitos; divindades (13) e raças (descrição completa); estágios dos aspectos.
+**Testes** — `npm test` com mini-Foundry simulado e renderização dos templates.
