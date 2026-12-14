@@ -13,6 +13,8 @@ import { openWoundEffectsDialog } from "../apps/wound-effects.mjs";
 import { RACE_DETAILS } from "../data/races.mjs";
 import { INTERACTION_INFO } from "../data/aspects.mjs";
 import { CONDITIONS, SENSES, EXHAUSTION_LINES, SENSE_TESTS } from "../data/conditions.mjs";
+import { ACTIVITY_ICONS, ACTIVITY_TYPES, ACTIVATIONS } from "../data/activities.mjs";
+const ACTIVATION_LABELS = Object.fromEntries(ACTIVATIONS);
 import { getTree, duraLevel } from "../rules/tree.mjs";
 import { WEIGHT_UNIT, CARRY_PER_STRENGTH, canStore } from "../rules/carry.mjs";
 import { woundOptions, activityRollsHit, consumableState } from "../rules/activities.mjs";
@@ -70,9 +72,9 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     const features = itemRows(byType("feature"), actor);
     for (const row of [...weapons, ...equipment]) row.equipped = Boolean(actor.items.get(row.id).system.equipped);
 
-    const editMode = creating || this.#editMode;
+    const editMode = creating || (isGM && this.#editMode); // só o mestre liga a edição (a criação do personagem continua com o dono)
     Object.assign(context, {
-      actor, system, isGM, created, creating, permission, editMode, canToggleEdit: permission && created,
+      actor, system, isGM, created, creating, permission, editMode, canToggleEdit: isGM && created,
       editable: permission && editMode,           // alterações estruturais da ficha
       playable: permission && created,            // jogar: testes, ataques, magias, descansos
       tabs: this.tabList.map(tab => ({ ...tab, active: tab.id === this.#tab })), activeTab: this.#tab,
@@ -166,6 +168,20 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    this.element.querySelectorAll?.(".zero-card[data-item-id]").forEach(card => card.addEventListener("dragstart", event => {
+      const item = this.actor.items.get(card.dataset.itemId);
+      if (item) event.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: item.uuid }));
+    }));
+    this.element.querySelectorAll?.("[data-container-id]").forEach(zone => {
+      zone.addEventListener("dragover", event => { event.preventDefault(); zone.classList.add("drag-over"); });
+      zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+      zone.addEventListener("drop", async event => {
+        event.preventDefault(); zone.classList.remove("drag-over");
+        let data = null;
+        try { data = JSON.parse(event.dataTransfer.getData("text/plain")); } catch { /* não é um item */ }
+        await this.storeDropped(zone.dataset.containerId, data);
+      });
+    });
     const root = this.element;
     this.#applyTab();
     root.querySelectorAll("[data-zero-tab]").forEach(button => button.addEventListener("click", event => {
@@ -289,25 +305,27 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     const list = activitiesOf(item).filter(activity => !types || types.includes(activity.type));
     if (!list.length) { ui.notifications.warn(`${item.name} não tem atividades${types ? " desse tipo" : ""}. Adicione na ficha do item.`); return null; }
     if (list.length === 1) return list[0];
-    const buttons = Object.fromEntries(list.map(activity => { const store = consumableState(activity); return [activity.id, { label: store ? `${activity.name} (${Math.round(store.value * 100) / 100}${store.max > 0 ? `/${Math.round(store.max * 100) / 100}` : ""})` : activity.name }]; }));
+    const buttons = Object.fromEntries(list.map(activity => {
+      const store = consumableState(activity), fmt = value => Math.round(value * 100) / 100;
+      const info = [ACTIVATION_LABELS[activity.activation] ?? "", store ? `${fmt(store.value)}${store.max > 0 ? ` / ${fmt(store.max)}` : ""}` : "", activity.cost?.resource === "essence" ? "essência" : activity.cost?.resource === "stamina" ? "stamina" : ""].filter(Boolean).join(" · ");
+      const empty = store && store.value < store.amount;
+      return [activity.id, { icon: `fa-solid ${ACTIVITY_ICONS[activity.type] ?? "fa-bolt"}`, class: `zero-activity-card${empty ? " empty" : ""}`, label: `<span class="act-name">${esc(activity.name || ACTIVITY_TYPES[activity.type])}</span><span class="act-info">${esc(ACTIVITY_TYPES[activity.type] ?? "")}${info ? ` · ${esc(info)}` : ""}</span>` }];
+    }));
     buttons.cancel = { label: "Cancelar" };
-    const result = await selectDialog({ title, content: `<div class="zero-dialog"><p>${esc(item.name)}</p></div>`, buttons });
+    const result = await selectDialog({ title, content: `<div class="zero-dialog zero-activity-picker"><p><img src="${esc(item.img)}" alt=""> ${esc(item.name)}</p></div>`, buttons });
     return list.find(activity => activity.id === result?.key) ?? null;
   }
 
   async #useActivity(item, activity, { cast = false } = {}) {
-    let advantage = 0, spec = null;
+    let advantage = 0, spec = null, rollMode = null;
     if (activityRollsHit(activity)) {
-      // O acerto soma o nível de UMA especialização, escolhida junto com a dura-mater do acerto.
-      const skill = activity.attack?.skill || (item.type === "spell" ? "precisao_magica" : "acerto_armado");
-      const choices = this.actor.specChoices(skill, { owned: true });
-      const preferred = choices.find(choice => choice.name === activity.attack?.spec)?.name ?? [...choices].sort((a, b) => b.level - a.level)[0]?.name;
-      const asked = await this.askAdvantages(`${item.name}: ${activity.name}`, { specs: { choices, selected: preferred, general: false } });
+      // O acerto soma o nível da especialização configurada na atividade (sem perguntar o nome no uso).
+      const asked = await this.askAdvantages(`${item.name}: ${activity.name}`);
       if (!asked) return;
-      advantage = asked.advantage; spec = asked.spec;
+      advantage = asked.advantage; rollMode = asked.rollMode;
     }
-    if (cast) await this.actor.castZeroSpell(item, { activityId: activity.id, advantage, spec });
-    else await this.actor.useActivity(item, activity.id, { advantage, spec });
+    if (cast) await this.actor.castZeroSpell(item, { activityId: activity.id, advantage, spec, rollMode });
+    else await this.actor.useActivity(item, activity.id, { advantage, spec, rollMode });
   }
 
   /**
@@ -320,7 +338,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     if (!names.length) return { spec: null, basis: "general" };
     const levelOfSpec = name => integer(entry.specs[name]);
     const chooser = spec ? "" : `<label>Especialização que sobe <select name="spec">${names.map(name => `<option value="${esc(name)}">${esc(name)} (nível ${levelOfSpec(name)})</option>`).join("")}</select></label>`;
-    const basisBlock = difficulty ? `<label>Dificuldade calculada com <select name="basis"><option value="general">Nível geral (${duraLevel(entry)})</option><option value="spec">Nível da especialização${spec ? ` ${esc(spec)} (${levelOfSpec(spec)})` : " escolhida"}</option></select></label>` : "";
+    const basisBlock = difficulty ? `<label>Dificuldade calculada com <select name="basis"><option value="general">Nível da dura-mater (${duraLevel(entry)})</option><option value="spec">Nível da especialização${spec ? ` ${esc(spec)} (${levelOfSpec(spec)})` : " escolhida"}</option></select></label>` : "";
     const result = await selectDialog({
       title, defaultButton: "ok",
       content: `<div class="zero-dialog">${chooser}${basisBlock}</div>`,
@@ -365,7 +383,21 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     await this.actor.storeItem(item.id, String(result.data.get("container") ?? ""));
   }
 
-  async op_toggleEdit() { this.#editMode = !this.#editMode; await this.render(); }
+  /** Abre a ficha do contêiner (grade de slots e conteúdo). */
+  async op_openContainer(target) { this._item(target)?.sheet.render(true); }
+
+  /** Guarda no contêiner um item arrastado do inventário. */
+  async storeDropped(containerId, data) {
+    if (data?.type !== "Item") return false;
+    const dropped = await fromUuid(data.uuid);
+    if (!dropped || dropped.parent !== this.actor) return false;
+    return this.actor.storeItem(dropped.id, containerId);
+  }
+
+  async op_toggleEdit() {
+    if (!game.user.isGM) { ui.notifications.warn("Somente o mestre pode ligar o modo de edição."); return; }
+    this.#editMode = !this.#editMode; await this.render();
+  }
 
   async op_editItem(target) { this._item(target)?.sheet.render(true); }
   async op_deleteItem(target) {
@@ -416,6 +448,14 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
   async op_grantItem(target) { await this.actor.learnItem(this._item(target), { force: true }); }
   async op_buyUpgrade(target) { await this.actor.buyUpgrade(this._item(target), integer(target.dataset.index)); }
 
+  /** Clicar no nome do item: mostra TODAS as atividades dele (ataque, recarga, uso…) para escolher. */
+  async op_useItem(target) {
+    const item = this._item(target);
+    if (!item) return;
+    const activity = await this.#chooseActivity(item, { title: item.name });
+    if (activity) await this.#useActivity(item, activity);
+  }
+
   /** Ataque de arma/equipamento: usa a atividade de ataque (ou pergunta qual, se houver mais de uma). */
   async op_attack(target) {
     const item = this._item(target);
@@ -442,14 +482,24 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   async op_rollAttribute(target) {
     const asked = await this.askAdvantages(`Teste de ${target.dataset.label ?? "atributo"}`, { senses: this.#impairedSenses() });
-    if (asked) await this.actor.rollAttribute(target.dataset.attribute, { advantage: asked.advantage, sense: asked.sense });
+    if (asked) await this.actor.rollAttribute(target.dataset.attribute, { advantage: asked.advantage, sense: asked.sense, rollMode: asked.rollMode });
   }
 
   async op_rollDura(target) {
     const id = target.dataset.id, definition = TREE_INDEX.duras[id];
     const ara = getTree(this.actor.system.skillTree).aracnoids[definition.araId];
     const asked = await this.askAdvantages(`Teste: ${definition.name}`, { web: { uses: integer(ara.webUses), name: TREE_INDEX.aracnoids[definition.araId].name }, senses: this.#impairedSenses(), specs: { choices: this.actor.specChoices(id, { owned: true }), selected: null, general: true } });
-    if (asked) await this.actor.rollDura(id, { advantage: asked.advantage, web: asked.web, sense: asked.sense, spec: asked.spec });
+    if (!asked) return;
+    // Itens ligados a esta dura-mater (kits): pergunta se vai usá-los junto com o teste
+    for (const kit of [...this.actor.items].filter(entry => entry.system?.linkedDura === id && Object.keys(entry.system.activities ?? {}).length)) {
+      const use = await confirmDialog({ title: `Teste: ${definition.name}`, yes: "Usar o item", no: "Sem o item", defaultYes: true, content: `<div class="zero-dialog"><p>Usar <b>${esc(kit.name)}</b> neste teste?</p></div>` });
+      if (!use) continue;
+      const activity = await this.#chooseActivity(kit, { title: kit.name });
+      if (activity === null || activity === undefined) return;
+      const used = await this.actor.useActivity(kit, activity.id ?? activity, { skipLink: true });
+      if (!used) return; // o item não pôde ser usado (sem usos…): nada é rolado
+    }
+    await this.actor.rollDura(id, { advantage: asked.advantage, web: asked.web, sense: asked.sense, spec: asked.spec, rollMode: asked.rollMode });
   }
 
   /** Clicar no nome da dura-mater: menu com o que dá para fazer agora. */

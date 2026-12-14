@@ -1,6 +1,7 @@
 /**
  * Ator do sistema Zero: derivados, criação, árvore de perícias, magia, combate, aspectos e tempo.
  */
+import { consumableState } from "../rules/activities.mjs";
 import { canStore, carriedWeight, carryCapacity, carryView, containerSummaries } from "../rules/carry.mjs";
 import { ASPECT_MAX_KEYS, ATTRIBUTES, CLASS_VALUE_FALLBACK, COUNTER_DEFINITIONS, DEFAULT_ASPECT_MAX, SPELL_COSTS, TREE_INDEX, BLOOD_REGEN, ZERO_ID, defaultCounters, defaultSkillTree } from "../data/zero-data.mjs";
 import { n, integer, clamp, clone, esc, signed, slug, mergeDefaults, modifier as attrModifier, objectUpdate, parseAdjust, specKey } from "../util.mjs";
@@ -335,7 +336,7 @@ export class ZeroActor extends ActorBase() {
   }
 
   /** Teste simples de atributo: 1d20 + modificador. Só se informam as vantagens líquidas. */
-  async rollAttribute(key, { advantage = 0, sense = null } = {}) {
+  async rollAttribute(key, { advantage = 0, sense = null, rollMode = null } = {}) {
     if (!this.checkActionAllowed()) return null;
     const label = ATTRIBUTES.find(([attribute]) => attribute === key)?.[1];
     if (!label) return null;
@@ -345,7 +346,7 @@ export class ZeroActor extends ActorBase() {
     const forced = this.system.fx.autoFail.has(key) || Boolean(sense && this.system.fx.autoFail.has(sense));
     const evaluated = await evaluateTest({ count: 1 + Math.abs(net), parts: [{ label: "mod", value: this.attributeModifier(key) }], dc: 1, mode: net < 0 ? "disadvantage" : net > 0 ? "advantage" : "normal", forcedFailure: forced });
     evaluated.result.hideDc = true;
-    await postTest(this, `Teste de ${label}`, evaluated, { notes: forced ? ["Falha automática por condição."] : [] });
+    await postTest(this, `Teste de ${label}`, evaluated, { notes: forced ? ["Falha automática por condição."] : [], rollMode });
     return evaluated.result;
   }
 
@@ -356,7 +357,7 @@ export class ZeroActor extends ActorBase() {
    */
   async rollDura(duraId, {
     advantage = 0, web = { type: "none", amount: 0 }, postToChat = true, allowPassive = false, attack = false,
-    attributeMod = null, attributeLabel = "", bonus = 0, bonusLabel = "bônus", confirm = true, dc = null, confirmLabel = "", sense = null, spec = null
+    attributeMod = null, attributeLabel = "", bonus = 0, bonusLabel = "bônus", confirm = true, dc = null, confirmLabel = "", sense = null, spec = null, rollMode = null
   } = {}) {
     if (!this.checkActionAllowed()) return null;
     const blocked = this.playBlockedReason();
@@ -376,7 +377,7 @@ export class ZeroActor extends ActorBase() {
     const net = this._netAdvantage(advantage - (rule.disadvantaged ? 1 : 0), { attribute: definition.attribute, attack, concentration: duraId === "concentracao_magica" });
     const forcedFailure = rule.automaticFailure || fx.autoFail.has(definition.attribute) || Boolean(sense && fx.autoFail.has(sense)) || (duraId === "concentracao_magica" && fx.concentrationImpossible);
     // Com especializações, o teste soma o nível de UMA delas (a escolhida; no acerto, a de maior nível se nenhuma foi informada)
-    // e não a soma de todas. Sem escolha e fora de um acerto, vale o nível geral.
+    // e não a soma de todas. Sem escolha e fora de um acerto, vale o nível da dura-mater (a soma).
     const ownedSpecs = Object.keys(dura.specs ?? {});
     const usedSpec = spec && (ownedSpecs.includes(spec) || definition.specs.includes(spec)) ? spec : (attack && ownedSpecs.length ? bestSpec(dura) : null);
     const level = levelForSpec(dura, usedSpec) + n(raceChoiceBonuses(this.system.details?.race, this.system.details?.raceChoices, this.system.details?.raceChoiceEffects).skills[duraId]), stress = stressFor(dura);
@@ -419,13 +420,13 @@ export class ZeroActor extends ActorBase() {
     if (forcedFailure) notes.push("Falha automática por condição ou aspecto.");
     if (spent) notes.push(`Teia usada: ${spent}`);
     const extraHtml = confirmationId
-      ? `<div class="zero-chat-actions">${chatButton({ attr: "zero-success", value: confirmationId, actorUuid: this.uuid, label: confirmLabel || `Confirmar sucesso: ${definition.name}` })}</div>` : "";
-    if (postToChat) await postTest(this, definition.name, evaluated, { notes, extraHtml });
+      ? `<div class="zero-chat-actions">${chatButton({ attr: "zero-success", value: confirmationId, actorUuid: this.uuid, extra: 'data-gm-only="true"', label: confirmLabel || `Confirmar sucesso: ${definition.name}` })}</div>` : "";
+    if (postToChat) await postTest(this, definition.name, evaluated, { notes, extraHtml, rollMode });
     return { ...result, spec: usedSpec, confirmationId, roll: evaluated.roll, parts: evaluated.parts, notes, extraHtml, label: definition.name };
   }
 
   async confirmDuraSuccess(confirmationId) {
-    if (!this.isOwner) return warn("Você não tem permissão para confirmar sucessos desta ficha.");
+    if (!game.user.isGM) return warn("Somente o mestre pode confirmar acertos e sucessos.");
     const tree = getTree(this.system.skillTree);
     const pending = tree.pendingSuccesses.find(entry => entry.id === confirmationId);
     if (!pending) return warn("Este sucesso já foi confirmado ou não está mais disponível.");
@@ -502,8 +503,9 @@ export class ZeroActor extends ActorBase() {
   specChoices(duraId, { owned = false } = {}) {
     const definition = TREE_INDEX.duras[duraId], dura = getTree(this.system.skillTree).duras[duraId];
     if (!definition || !dura) return [];
-    if (owned && !Object.keys(dura.specs ?? {}).length) return [];
-    return specNames(definition, dura).map(name => ({ name, level: levelForSpec(dura, name) }));
+    // `owned`: só as que o personagem tem (testes); sem isso, todas as que existem (evoluir/aprender)
+    const names = owned ? Object.keys(dura.specs ?? {}) : specNames(definition, dura);
+    return names.map(name => ({ name, level: levelForSpec(dura, name) }));
   }
 
   /** Sobe 1 nível na dura-mater (ou na especialização escolhida) e registra o histórico. */
@@ -555,7 +557,7 @@ export class ZeroActor extends ActorBase() {
       this._applyLevelGain(current, spec, { pointCost: 0, successPointsUsed: integer(current.successPoints), attemptsUsed: integer(currentAra.attempts) });
       current.upgradeInvestment = 0; current.successPoints = 0; current.stress = 0; currentAra.attempts = 0;
     });
-    await chat(this, `${definition.name}: evolução`, `<p>${results.join(" + ")} = <b>${total}</b> (necessário ${target}${spec ? ` · dificuldade pelo ${basis === "spec" ? `nível de ${esc(spec)}` : "nível geral"}` : ""}).</p><p><b>${success ? `Nível aumentado${spec ? ` em ${esc(spec)}` : ""}.` : "Falhou."}</b>${great ? " Grande sucesso usado." : ""}</p>`, { rolls: [roll] });
+    await chat(this, `${definition.name}: evolução`, `<p>${results.join(" + ")} = <b>${total}</b> (necessário ${target}${spec ? ` · dificuldade pelo ${basis === "spec" ? `nível de ${esc(spec)}` : "nível da dura-mater"}` : ""}).</p><p><b>${success ? `Nível aumentado${spec ? ` em ${esc(spec)}` : ""}.` : "Falhou."}</b>${great ? " Grande sucesso usado." : ""}</p>`, { rolls: [roll] });
     return success;
   }
 
@@ -745,13 +747,17 @@ export class ZeroActor extends ActorBase() {
   /** Compatibilidade com macros antigas: um clique de cada recuperação. */
   async recoverMagic() { return { essence: await this.recoverEssence(), overload: await this.recoverOverload() }; }
 
-  overloadExhaustion(spellLevel) { return overloadExhaustion(this.system.magic?.overload, spellLevel, SPELL_COSTS); }
+  /**
+   * Exaustão por sobrecarga ao conjurar uma magia de nível `spellLevel`: +1 para cada limiar (nível 9 = 17 … nível 1 = 40) de nível
+   * até o da magia que a sobrecarga TOTAL (já com a gerada pela própria magia) alcança. Magias fundamentais (nível 0) não geram.
+   */
+  overloadExhaustion(spellLevel, total = this.system.magic?.overload) { return overloadExhaustion(total, spellLevel, SPELL_COSTS); }
 
   /**
    * Conjura uma magia: paga essência, sobrecarga e exaustão e, em seguida, usa a atividade escolhida
    * (ou a única que a magia tiver).
    */
-  async castZeroSpell(item, { activityId = null, advantage = 0, spec = null, attackChoices = null } = {}) {
+  async castZeroSpell(item, { activityId = null, advantage = 0, spec = null, attackChoices = null, rollMode = null } = {}) {
     if (!item || item.type !== "spell") return warn("A magia selecionada não existe mais.");
     if (!this.checkActionAllowed()) return null;
     const blocked = this.playBlockedReason();
@@ -765,10 +771,10 @@ export class ZeroActor extends ActorBase() {
     const efficiencyPercent = cumulativeTrainingPercent(efficiencyLevel);
     const baseCost = Number.isFinite(Number(item.system.essenceCost)) ? n(item.system.essenceCost) : (table?.essence ?? 0);
     const essenceCost = reducedEssenceCost(baseCost, efficiencyLevel);
-    const overload = table ? table.overload : Math.max(0, n(item.system.overload));
+    const overload = table ? table.overload : 0; // fundamental (nível 0): nunca gera sobrecarga
     if (essence < essenceCost) return warn("Essência insuficiente para conjurar esta magia.");
     if (item.system.channelizerRequired && !magic.hasChannelizer) return warn("Esta magia requer um canalizador equipado.");
-    const exhaustion = level >= 1 ? this.overloadExhaustion(level) : 0;
+    const exhaustion = level >= 1 ? this.overloadExhaustion(level, n(magic.overload) + overload) : 0;
     // A atividade é validada e perguntada ANTES de cobrar a essência: carga consumível, multi-ataque e cancelamentos não custam nada.
     const activityIds = Object.keys(item.system.activities ?? {});
     const chosen = activityId ?? (activityIds.length === 1 ? activityIds[0] : null);
@@ -787,7 +793,7 @@ export class ZeroActor extends ActorBase() {
     await chat(this, `Conjuração: ${item.name}`,
       `<ul><li>${level === 0 ? "Magia fundamental" : `Magia nível ${level}`}</li><li>Essência: ${essence} → ${essence - essenceCost} (custo ${essenceCost}${efficiencyPercent ? `; redução de ${efficiencyPercent}%` : ""})</li><li>Sobrecarga: +${overload}</li>${exhaustion ? `<li><b>Exaustão: +${exhaustion}</b></li>` : ""}${info ? `<li>${info}</li>` : ""}</ul>${item.system.description ?? ""}`,
       { kind: "spell" });
-    if (chosen) await this.useActivity(item, chosen, { advantage, spec, baseCostPaid: "essence", prepared });
+    if (chosen) await this.useActivity(item, chosen, { advantage, spec, rollMode, baseCostPaid: "essence", prepared });
     return { level, essenceCost, overload, efficiencyPercent, exhaustion };
   }
 
@@ -874,7 +880,7 @@ export class ZeroActor extends ActorBase() {
     if (!waived && cost > n(this.system.points.available)) return warn(`Pontos insuficientes: o upgrade custa ${cost}.`);
     await item.update({ "system.upgradesBought": [...bought, index] });
     if (!waived && cost) await this.update({ "system.points.spent": n(this.system.points.spent) + cost });
-    await chat(this, `${item.name}: ${upgrade.name}`, `<p>Upgrade adquirido${waived ? " (concedido pelo mestre)" : ` por ${cost} ponto(s)`}.</p>`);
+    await chat(this, `${item.name}: ${upgrade.name}`, `<p>Upgrade adquirido${waived ? " (concedido pelo mestre)" : ` por ${cost} ponto(s)`}.</p>`, { gmOnly: true });
     return true;
   }
 
@@ -1208,7 +1214,19 @@ export class ZeroActor extends ActorBase() {
         ara.lastWebRecovery = now;
       }
     });
-    await chat(this, long ? "Descanso longo" : "Descanso curto", `<p>Ferimentos curados: <b>${healing.healed}</b>.</p>${magicRecoveryLines(recovery, n(magic.baseEssence))}`);
+    // atividades consumíveis que reabastecem no descanso (ex.: habilidades "uma vez por descanso longo")
+    const refilled = [];
+    for (const item of this.items) {
+      const itemUpdates = {};
+      for (const [id, activity] of Object.entries(item.system.activities ?? {})) {
+        const store = consumableState(activity);
+        if (!store || !store.max || store.value >= store.max || !(store.rest === "short" || (store.rest === "long" && long))) continue;
+        itemUpdates[`system.activities.${id}.consumable.value`] = store.max;
+        refilled.push(`${item.name}: ${activity.name}`);
+      }
+      if (Object.keys(itemUpdates).length) await item.update(itemUpdates);
+    }
+    await chat(this, long ? "Descanso longo" : "Descanso curto", `<p>Ferimentos curados: <b>${healing.healed}</b>.</p>${magicRecoveryLines(recovery, n(magic.baseEssence))}${refilled.length ? `<p>Reabastecido: ${refilled.map(esc).join(" · ")}</p>` : ""}`);
     return { healed: healing.healed, essenceRecovered, overloadRecovered };
   }
 

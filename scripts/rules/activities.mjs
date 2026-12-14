@@ -42,7 +42,7 @@ export const MAX_MULTI_ATTACKS = 10;
 export function consumableState(activity) {
   const store = activity?.consumable;
   if (!store?.enabled) return null;
-  return { amount: Math.max(0, n(store.amount, 1)), value: Math.max(0, n(store.value)), max: Math.max(0, n(store.max)), prompt: Boolean(store.prompt), reloadItem: String(store.reloadItem ?? "") };
+  return { amount: Math.max(0, n(store.amount, 1)), value: Math.max(0, n(store.value)), max: Math.max(0, n(store.max)), prompt: Boolean(store.prompt), reloadItem: String(store.reloadItem ?? ""), rest: String(store.rest ?? "") };
 }
 
 /**
@@ -70,6 +70,14 @@ export function reloadPlan(store, reload = {}) {
   if (room <= 0) return { error: "Já está cheio." };
   if (reload.full) return store.max > 0 ? { amount: room } : { error: "Defina o máximo da atividade consumível para recarregar tudo." };
   return { amount: Math.min(Math.max(1, Math.trunc(n(reload.amount, 1))), room) };
+}
+
+/** A atividade só existe depois de a melhoria que a libera ser adquirida (`upgrade` = índice da melhoria). */
+export function activityLocked(system, activity) {
+  const raw = activity?.upgrade;
+  if (raw === undefined || raw === null || raw === "" || raw === -1 || raw === "-1") return false;
+  const index = Number(raw);
+  return Number.isInteger(index) && index >= 0 && !(system?.upgradesBought ?? []).map(Number).includes(index);
 }
 
 /** Atividades que não são ataque mas podem exigir acerto. */

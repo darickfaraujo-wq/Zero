@@ -11,11 +11,11 @@ import { orderedEntries, ACTIVITY_TYPES, CONFIRM_DURA } from "../data/activities
 import { TREE_INDEX, ATTRIBUTE_ABBR, COUNTER_DEFINITIONS } from "../data/zero-data.mjs";
 import { CONDITIONS } from "../data/conditions.mjs";
 import { damageRollData, weaponModifier } from "../rules/items.mjs";
-import { resolveDamage, attackResult, saveMultiplier, damageTargets, effectDelta, woundOptions, activityResourceCost, activityRollsHit, inheritedAttack, targetConditionOnAttack, consumableState, multiAttackPlan, reloadPlan } from "../rules/activities.mjs";
+import { resolveDamage, attackResult, saveMultiplier, damageTargets, effectDelta, woundOptions, activityResourceCost, activityRollsHit, inheritedAttack, targetConditionOnAttack, activityLocked, consumableState, multiAttackPlan, reloadPlan } from "../rules/activities.mjs";
 import { levelOf } from "../rules/tree.mjs";
 import { damageTypeName, isPhysicalDamage } from "./damage-types.mjs";
-import { selectDialog, askConsume, askAdvantages } from "../apps/dialogs.mjs";
-import { exhaustsItem, planStock, stockAvailable } from "../rules/carry.mjs";
+import { selectDialog, askConsume, askAdvantages, confirmDialog } from "../apps/dialogs.mjs";
+import { exhaustsItem, findStock, planStock, stockAvailable } from "../rules/carry.mjs";
 import { requestGM, registerSocketHandler } from "../socket/socket.mjs";
 
 const warn = message => { ui.notifications.warn(message); return false; };
@@ -34,9 +34,10 @@ async function evalFormula(formula, data) {
   }
 }
 
-export const activitiesOf = item => orderedEntries(item?.system?.activities).map(activity => ({
-  ...activity, id: activity.id, icon: ACTIVITY_TYPES[activity.type] ? activity.type : "utility"
-}));
+/** Atividades usáveis do item (as liberadas por uma melhoria ainda não adquirida ficam de fora; `all` traz todas). */
+export const activitiesOf = (item, { all = false } = {}) => orderedEntries(item?.system?.activities)
+  .filter(activity => all || !activityLocked(item.system, activity))
+  .map(activity => ({ ...activity, id: activity.id, icon: ACTIVITY_TYPES[activity.type] ? activity.type : "utility" }));
 
 function attributeFor(item, activity) {
   const chosen = activity.attack?.attribute ?? "item";
@@ -141,15 +142,21 @@ export async function prepareActivityUse(actor, item, activity, { consumeChoice 
   const out = { consume: null, multi: null, reload: null };
   const store = consumableState(activity);
   if (store && store.amount > 0) {
-    let choice = consumeChoice ?? "consume";
+    let choice = consumeChoice ?? "consume", spend = store.amount;
     if (!consumeChoice && store.prompt) {
-      choice = await askConsume({ title: `${item.name}: ${activity.name}`, amount: store.amount, value: store.value, max: store.max });
-      if (!choice) return null;
+      const asked = await askConsume({ title: `${item.name}: ${activity.name}`, amount: store.amount, value: store.value, max: store.max });
+      if (!asked) return null;
+      choice = asked.key; spend = asked.amount;
     }
-    if (choice === "consume" && store.value < store.amount) return { error: `Sem carga: ${activity.name} tem ${fmtNumber(store.value)} e cada uso gasta ${fmtNumber(store.amount)}. Recarregue ou reabasteça pelo chat.` };
-    out.consume = choice;
+    if (choice === "consume" && store.value < spend) return { error: `Sem carga: ${activity.name} tem ${fmtNumber(store.value)} e este uso gasta ${fmtNumber(spend)}. Recarregue ou reabasteça pelo chat.` };
+    out.consume = choice; out.amount = spend;
   }
-  if (activity.cost?.resource === "item" && n(activity.cost.amount) > 0) {
+  if (activity.cost?.resource === "item" && n(activity.cost.amount) > 0 && activity.cost.ask) {
+    // "Perguntar antes de gastar" (ativo por padrão nas marcas): pode seguir sem usar o item
+    const use = await confirmDialog({ title: `${item.name}: ${activity.name}`, yes: "Usar", no: "Não usar", defaultYes: true, content: `<div class="zero-dialog"><p>Usar <b>${esc(activity.cost.item)}</b> (gasta ${fmtNumber(activity.cost.amount)})?</p></div>` });
+    out.skipItemCost = !use;
+  }
+  if (activity.cost?.resource === "item" && n(activity.cost.amount) > 0 && !out.skipItemCost) {
     const need = n(activity.cost.amount), key = String(activity.cost.item ?? "");
     if (stockAvailable(actor.items, key) < need) return { error: `Sem ${key || "item"}: ${activity.name} precisa de ${fmtNumber(need)} e só há ${fmtNumber(stockAvailable(actor.items, key))}.` };
   }
@@ -160,7 +167,8 @@ export async function prepareActivityUse(actor, item, activity, { consumeChoice 
     out.multi = multi;
   }
   if (activity.type === "reload") {
-    out.reload = prepareReload(actor, item, activity);
+    out.reload = await prepareReload(actor, item, activity);
+    if (out.reload.cancelled) return null;
     if (out.reload.error) return out.reload;
   }
   return out;
@@ -168,6 +176,7 @@ export async function prepareActivityUse(actor, item, activity, { consumeChoice 
 
 /** Multi-ataque: valida os ataques, confere as cargas de todos e pergunta (uma vez por ataque) vantagens, especialização e consumo. */
 async function prepareMultiAttack(actor, item, activity, attackChoices) {
+  let rollMode = null;
   const plan = multiAttackPlan(activity, item.system.activities);
   if (plan.error) return plan;
   const uses = Object.fromEntries(plan.distinct.map(id => [id, plan.ids.filter(entry => entry === id).length]));
@@ -177,23 +186,22 @@ async function prepareMultiAttack(actor, item, activity, attackChoices) {
     let consume = given?.consume ?? "consume";
     if (store && store.amount > 0) {
       if (store.prompt && !given?.consume) {
-        consume = await askConsume({ title: `${item.name}: ${inner.name}${count > 1 ? ` ×${count}` : ""}`, amount: store.amount * count, value: store.value, max: store.max });
-        if (!consume) return null;
+        const asked = await askConsume({ title: `${item.name}: ${inner.name}${count > 1 ? ` ×${count}` : ""}`, amount: store.amount * count, value: store.value, max: store.max });
+        if (!asked) return null;
+        consume = asked.key;
       }
       if (consume === "consume" && store.value < store.amount * count) return { error: `Sem carga: ${inner.name} tem ${fmtNumber(store.value)} e ${count} ataque(s) gastam ${fmtNumber(store.amount * count)}. Recarregue ou reabasteça pelo chat.` };
     }
     let asked = given && given.advantage !== undefined ? given : null;
     if (!asked) {
-      const skill = inner.attack?.skill || (item.type === "spell" ? CONFIRM_DURA.spell : CONFIRM_DURA.weapon);
-      const specChoices = actor.specChoices(skill, { owned: true });
-      const preferred = specChoices.find(choice => choice.name === inner.attack?.spec)?.name ?? [...specChoices].sort((a, b) => b.level - a.level)[0]?.name;
-      const result = await askAdvantages(`${item.name}: ${inner.name}${count > 1 ? ` ×${count}` : ""}`, { specs: { choices: specChoices, selected: preferred, general: false } });
+      const result = await askAdvantages(`${item.name}: ${inner.name}${count > 1 ? ` ×${count}` : ""}`);
       if (!result) return null;
-      asked = { advantage: result.advantage, spec: result.spec };
+      asked = { advantage: result.advantage, spec: null, rollMode: result.rollMode }; // a especialização é a configurada em cada ataque
+      rollMode ??= result.rollMode;
     }
     choices[id] = { advantage: n(asked.advantage), spec: asked.spec ?? null, consume };
   }
-  return { ...plan, uses, choices };
+  return { ...plan, uses, choices, rollMode };
 }
 
 /** Executa os ataques de um multi-ataque de uma vez: o custo e a ação são cobrados uma vez; cada ataque só gasta o próprio custo. */
@@ -205,7 +213,7 @@ async function runMultiAttack(actor, item, activity, multi, { store, remaining }
   const results = [];
   for (let index = 0; index < multi.ids.length; index++) {
     const id = multi.ids[index], choice = multi.choices[id];
-    const result = await useActivity(actor, item, id, { advantage: choice.advantage, spec: choice.spec, called: true, consumeChoice: choice.consume, label: `${index + 1}/${multi.ids.length}` });
+    const result = await useActivity(actor, item, id, { advantage: choice.advantage, spec: choice.spec, called: true, consumeChoice: choice.consume, rollMode: multi.rollMode, label: `${index + 1}/${multi.ids.length}` });
     if (!result) { warn(`Multi-ataque interrompido no ataque ${index + 1} de ${multi.ids.length}.`); break; }
     results.push(result);
   }
@@ -213,7 +221,7 @@ async function runMultiAttack(actor, item, activity, multi, { store, remaining }
 }
 
 /** Recarga: encontra a atividade consumível alvo e quanto devolver (nada é cobrado nem alterado aqui). */
-function prepareReload(actor, item, activity) {
+async function prepareReload(actor, item, activity) {
   const reload = activity.reload ?? {};
   const targetItem = reload.itemId ? actor.items.get(reload.itemId) : item;
   if (!targetItem) return { error: "O item a recarregar não existe mais." };
@@ -222,10 +230,15 @@ function prepareReload(actor, item, activity) {
   const store = consumableState(found?.[1]);
   if (!found || !store) return { error: "Escolha uma atividade consumível para recarregar." };
   if (store.reloadItem && store.reloadItem !== item.id) return { error: `${found[1].name} só pode ser recarregada por outro item.` };
+  const source = String(reload.sourceItem ?? "").trim();
+  // Arma que aceita pente + estoque marcado como pente: 1 unidade do estoque é o pente inteiro (vale a capacidade da arma)
+  if (source && targetItem.system.magazine) {
+    const magazine = findStock(actor.items, source).find(entry => entry.item.system.magazine);
+    if (magazine) return prepareMagazineReload(targetItem, found, store, magazine);
+  }
   const plan = reloadPlan(store, reload);
   if (plan.error) return { error: `${found[1].name}: ${plan.error}` };
   let amount = plan.amount;
-  const source = String(reload.sourceItem ?? "").trim();
   if (source) {
     const available = Math.floor(stockAvailable(actor.items, source));
     if (available <= 0) return { error: `Sem ${source} para recarregar ${found[1].name}.` };
@@ -234,7 +247,50 @@ function prepareReload(actor, item, activity) {
   return { targetItem, key: found[0], activity: found[1], store, amount, source };
 }
 
+/**
+ * Recarga por pente: o pente do estoque entra inteiro (até a capacidade da arma); o que sobrar vira munição solta (sem a função
+ * pente); as munições que já estavam na arma voltam para um pente novo da mesma munição. Pergunta antes se os valores diferem.
+ */
+async function prepareMagazineReload(targetItem, found, store, magazine) {
+  const capacity = store.max, loaded = store.value, inside = magazine.value, fmt = number => Math.round(number * 100) / 100;
+  if (capacity <= 0) return { error: `${found[1].name}: defina a capacidade para usar pentes.` };
+  if (loaded >= capacity && inside <= loaded) return { error: `${found[1].name}: já está cheio.` };
+  const newLoaded = Math.min(capacity, inside), remainder = Math.max(0, inside - capacity);
+  if (inside !== capacity) {
+    const ok = await confirmDialog({
+      title: "Pente diferente da arma", yes: "Carregar",
+      content: `<div class="zero-dialog"><p>O pente tem <b>${fmt(inside)}</b> e ${esc(found[1].name)} comporta <b>${fmt(capacity)}</b>.</p><p>Carregar <b>${fmt(newLoaded)}</b>${remainder ? ` e manter <b>${fmt(remainder)}</b> como munição solta (sem a função pente)` : ""}?</p></div>`
+    });
+    if (!ok) return { cancelled: true };
+  }
+  return { mode: "magazine", targetItem, key: found[0], activity: found[1], store, amount: newLoaded, magazineItem: magazine.item, magazineActivityId: magazine.activityId, newLoaded, remainder, returned: loaded };
+}
+
+/** Cópia de um item (sem id) para criar o pente devolvido. */
+const itemCopy = item => {
+  const data = item.toObject?.() ?? { name: item.name, type: item.type, img: item.img, system: JSON.parse(JSON.stringify(item.system)) };
+  delete data._id; return data;
+};
+
+async function applyMagazineReload(actor, item, activity, reloading) {
+  const { targetItem, key, magazineItem, magazineActivityId, newLoaded, remainder, returned } = reloading;
+  const round = value => Math.round(value * 1e6) / 1e6;
+  await targetItem.update({ [`system.activities.${key}.consumable.value`]: round(newLoaded) });
+  if (remainder > 0) await magazineItem.update({ "system.magazine": false, [`system.activities.${magazineActivityId}.consumable.value`]: round(remainder) });
+  else { await magazineItem.update({ [`system.activities.${magazineActivityId}.consumable.value`]: 0 }); markExhausted(magazineItem, magazineActivityId); }
+  if (returned > 0) {
+    const copy = itemCopy(magazineItem);
+    copy.system.magazine = true; copy.system.quantity = 1; copy.system.containerId = "";
+    copy.system.activities[magazineActivityId].consumable.value = round(returned);
+    await actor.createEmbeddedDocuments("Item", [copy]);
+  }
+  const fmt = number => Math.round(number * 100) / 100;
+  await chat(actor, `${item.name}: ${activity.name}`, `<p>${esc(reloading.activity.name)}: pente de <b>${fmt(newLoaded)}</b> carregado${remainder ? ` · ${fmt(remainder)} ficaram soltas` : ""}${returned ? ` · ${fmt(returned)} voltaram para um pente` : ""}</p>`, { kind: "activity" });
+  return { reload: true, magazine: true, amount: newLoaded, value: newLoaded };
+}
+
 async function applyReload(actor, item, activity, reloading) {
+  if (reloading.mode === "magazine") return applyMagazineReload(actor, item, activity, reloading);
   if (reloading.source) await consumeStock(actor, reloading.source, reloading.amount);
   const after = Math.round((reloading.store.value + reloading.amount) * 1e6) / 1e6;
   await reloading.targetItem.update({ [`system.activities.${reloading.key}.consumable.value`]: after });
@@ -244,8 +300,12 @@ async function applyReload(actor, item, activity, reloading) {
 }
 
 export async function useActivity(actor, item, activityId, options = {}) {
+  // Item ligado a uma dura-mater (kit): pergunta se também fará o teste dela (a menos que o teste já tenha chamado o item)
+  const linked = !options.called && !options.skipLink ? String(item.system?.linkedDura ?? "") : "";
+  const wantsTest = linked && TREE_INDEX.duras[linked] ? await confirmDialog({ title: `${item.name}: ${item.system.activities?.[activityId]?.name ?? ""}`, yes: "Fazer o teste", no: "Só usar o item", defaultYes: true, content: `<div class="zero-dialog"><p>Fazer também um teste de <b>${esc(TREE_INDEX.duras[linked].name)}</b>?</p></div>` }) : false;
   const result = await runActivity(actor, item, activityId, options);
   if (!options.called) await settleExhaustedItems(actor);
+  if (wantsTest && result) await actor.rollDura(linked, { postToChat: true });
   return result;
 }
 
@@ -260,9 +320,10 @@ export async function useActivity(actor, item, activityId, options = {}) {
  * @param attackChoices { [idDoAtaque]: { advantage, spec, consume } } respostas já dadas ao multi-ataque (sem perguntar)
  * @param prepared resultado de prepareActivityUse (a conjuração prepara antes de cobrar a essência)
  */
-async function runActivity(actor, item, activityId, { advantage = 0, baseCostPaid = false, called = false, parentPendingId = null, spec = null, label = "", consumeChoice = null, attackChoices = null, prepared = null } = {}) {
+async function runActivity(actor, item, activityId, { advantage = 0, baseCostPaid = false, called = false, parentPendingId = null, spec = null, label = "", consumeChoice = null, attackChoices = null, prepared = null, rollMode = null } = {}) {
   const activity = item?.system?.activities?.[activityId];
   if (!activity) return warn("A atividade selecionada não existe mais.");
+  if (activityLocked(item.system, activity)) return warn(`${activity.name}: libere antes a melhoria «${item.system.upgrades?.[Number(activity.upgrade)]?.name ?? activity.upgrade}».`);
   if (!actor.checkActionAllowed()) return null;
   const blocked = actor.playBlockedReason();
   if (blocked) return warn(blocked);
@@ -286,7 +347,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
     if (!prep) return null;
     if (prep.error) return warn(prep.error);
   }
-  const consumed = store && store.amount > 0 && prep.consume === "consume" ? store.amount : 0;
+  const consumed = store && store.amount > 0 && prep.consume === "consume" ? n(prep.amount, store.amount) : 0;
   const multi = prep.multi ?? null, reloading = prep.reload ?? null;
   const attribute = attributeFor(item, activity);
   const data = rollDataFor(actor, item, attribute);
@@ -298,7 +359,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
     await actor.update({ "system.resources.stamina.value": n(actor.system.resources.stamina.value) - totalCost });
   }
   if (consumed) { await item.update({ [`system.activities.${activityId}.consumable.value`]: Math.round((store.value - consumed) * 1e6) / 1e6 }); markExhausted(item, activityId); }
-  if (activity.cost?.resource === "item" && n(activity.cost.amount) > 0) await consumeStock(actor, String(activity.cost.item ?? ""), n(activity.cost.amount));
+  if (activity.cost?.resource === "item" && n(activity.cost.amount) > 0 && !prep.skipItemCost) await consumeStock(actor, String(activity.cost.item ?? ""), n(activity.cost.amount));
   const remaining = store ? Math.round((store.value - consumed) * 1e6) / 1e6 : null;
   if (type === "multiattack") return runMultiAttack(actor, item, activity, multi, { store, remaining });
   if (type === "reload") return applyReload(actor, item, activity, reloading);
@@ -357,7 +418,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   if (activity.description) body += `<div class="zero-rich">${activity.description}</div>`;
   if (store) body += consumableLine(activity, store, remaining);
   const buttons = [];
-  if (confirmationId) buttons.push(chatButton({ attr: "zero-success", value: confirmationId, actorUuid: actor.uuid, label: `Confirmar ${attack ? "acerto" : "uso"}: ${TREE_INDEX.duras[confirmDura]?.name ?? "dura-mater"}` }));
+  if (confirmationId) buttons.push(chatButton({ attr: "zero-success", value: confirmationId, actorUuid: actor.uuid, extra: 'data-gm-only="true"', label: `Confirmar ${attack ? "acerto" : "uso"}: ${TREE_INDEX.duras[confirmDura]?.name ?? "dura-mater"}` }));
   if (needsApply && !(selfTarget && ["heal", "effect"].includes(type))) {
     const label = { attack: "Aplicar dano", damage: "Aplicar dano", save: "Aplicar", heal: "Aplicar cura", effect: "Aplicar efeito" }[type];
     buttons.push(chatButton({ attr: "zero-apply", value: pending.id, actorUuid: actor.uuid, label }));
@@ -369,7 +430,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   }
   if (store) buttons.push(refillButton(actor, item, activityId));
   if (buttons.length) body += `<div class="zero-chat-actions">${buttons.join("")}</div>`;
-  await chat(actor, `${item.name}: ${activity.name}${label ? ` (${label})` : ""}`, body || "<p>Atividade usada.</p>", { rolls, kind: type === "attack" ? "attack" : "activity" });
+  await chat(actor, `${item.name}: ${activity.name}${label ? ` (${label})` : ""}`, body || "<p>Atividade usada.</p>", { rolls, kind: type === "attack" ? "attack" : "activity", rollMode });
 
   if (selfTarget && ["heal", "effect"].includes(type)) await performApplication({ attacker: actor, pending, target: actor, decision: { woundIndex: -1 } });
   return { pending, attack, damage };

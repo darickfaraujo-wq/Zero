@@ -123,7 +123,7 @@ assert.equal(plan.creates.length, 132, "78 talentos + 38 magias + 16 equipamento
 assert.equal(count("talent"), 78); assert.equal(count("spell"), 38); assert.equal(count("weapon") + count("equipment"), 16);
 assert.equal(count("weapon"), 9, "o Catalizador deixou de ser arma");
 assert.equal(plan.conflicts.length, 0, "talento e magia com o mesmo nome não são conflito");
-assert.ok(plan.warnings.some(w => /Fundamental/.test(w)), "aviso sobre magias Fundamentais");
+assert.ok(!plan.warnings.some(text => /Fundamental/.test(text)), "magias fundamentais: regra do sistema (sem sobrecarga nem exaustão), não é mais um aviso");
 assert.ok(plan.warnings.some(w => /Nomes repetidos/.test(w)), "aviso sobre nomes repetidos no JSON");
 const find = name => plan.creates.find(item => item.name === name);
 

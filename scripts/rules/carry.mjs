@@ -88,7 +88,7 @@ export function containerSummaries(items) {
   return list.filter(item => isContainer(item.system)).map(container => {
     const load = containerLoad(list, container), slotsMax = Math.max(0, n(container.system.container.slots)), kgMax = Math.max(0, n(container.system.container.capacityKg));
     return {
-      id: container.id, name: container.name, slotsUsed: load.slots, slotsMax, kgUsed: round2(load.weight), kgMax,
+      id: container.id, name: container.name, slotsUsed: load.slots, slotsMax, kgUsed: round2(load.weight), kgMax, retrieval: String(container.system.container.retrieval ?? ""),
       over: (slotsMax > 0 && load.slots > slotsMax) || (kgMax > 0 && load.weight > kgMax),
       items: storedIn(list, container.id).map(item => item.id)
     };
@@ -111,6 +111,8 @@ export function canStore(items, itemId, containerId, { quantity = null } = {}) {
     if (cursor.id === item.id) return { ok: false, reason: "Isso criaria um contêiner dentro de si mesmo." };
     cursor = list.find(entry => entry.id === cursor.system?.containerId);
   }
+  const accepted = String(container.system.container.accepts ?? "").split(",").map(slug).filter(Boolean);
+  if (accepted.length && !accepted.includes(slug(item.name)) && !(item.system.tags ?? []).some(tag => accepted.includes(slug(tag)))) return { ok: false, reason: `${container.name} só guarda: ${container.system.container.accepts}.` };
   const qty = Math.max(0, n(quantity ?? item.system.quantity, 1));
   const others = list.filter(entry => entry.id !== item.id);
   const load = containerLoad(others.concat([{ id: item.id, system: { ...item.system, containerId: container.id, quantity: qty } }]), container);
@@ -151,4 +153,26 @@ export function planStock(items, key, amount) {
     left -= take;
   }
   return { takes, missing: Math.max(0, round3(left)) };
+}
+
+/**
+ * Layout do conteúdo de um contêiner (ficha do contêiner): cada item guardado ocupa blocos de slots (tamanho × quantidade),
+ * como a maleta do Resident Evil 4 / os contêineres do D&D. `cells` é a grade de slots, na ordem; células sobrando ficam vazias.
+ */
+export function containerLayout(items, container) {
+  const list = [...items], load = containerLoad(list, container);
+  const slotsMax = Math.max(0, n(container.system?.container?.slots)), kgMax = Math.max(0, n(container.system?.container?.capacityKg));
+  const entries = list.filter(item => item.system?.containerId === container.id).map((item, index) => ({
+    id: item.id, name: item.name, img: item.img ?? "", quantity: Math.max(0, n(item.system.quantity, 1)), slots: slotCost(item.system) * Math.max(0, n(item.system.quantity, 1)),
+    kg: itemWeight(item.system), tone: index % 6, isContainer: isContainer(item.system), sizeCode: item.system.sizeCode ?? ""
+  }));
+  const cells = [];
+  for (const entry of entries) for (let i = 0; i < entry.slots; i++) cells.push({ itemId: entry.id, name: entry.name, first: i === 0, tone: entry.tone, filled: true });
+  while (cells.length < slotsMax) cells.push({ itemId: "", name: "", first: false, tone: 0, filled: false });
+  const used = load.slots;
+  return {
+    id: container.id, name: container.name, slotsUsed: used, slotsMax, kgUsed: round2(load.weight), kgMax, over: (slotsMax > 0 && used > slotsMax) || (kgMax > 0 && load.weight > kgMax),
+    slotsPct: slotsMax > 0 ? Math.min(100, Math.round(used / slotsMax * 100)) : 0, kgPct: kgMax > 0 ? Math.min(100, Math.round(load.weight / kgMax * 100)) : 0,
+    accepts: String(container.system?.container?.accepts ?? ""), retrieval: String(container.system?.container?.retrieval ?? ""), entries, cells, columns: Math.min(Math.max(slotsMax, 1), 8)
+  };
 }

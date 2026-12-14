@@ -22,12 +22,12 @@ export function newActivity(type, overrides = {}) {
     id, type, name: ACTIVITY_TYPES[type] ?? "Atividade", sort: 0, activation: type === "utility" ? "" : "action",
     target: { type: "creature", count: 1 }, range: "", description: "",
     cost: { resource: "none", mode: "item", amount: 0, item: "" },
-    calls: {}, requiresHit: false,
+    calls: {}, requiresHit: false, upgrade: "", // upgrade: índice da melhoria que libera esta atividade ("" = sempre disponível)
     // Multi-ataque: até dois ataques (atividades de ataque deste item) usados de uma vez; cada um pode se repetir `count` vezes.
     multi: { first: "", firstCount: 1, second: "", secondCount: 1 },
     // Consumível: a atividade gasta `amount` do próprio valor (`value` de `max`) a cada uso; `prompt` pergunta antes de consumir;
     // `reloadItem` limita qual item (id) pode recarregá-la (vazio = qualquer atividade de recarga que a aponte).
-    consumable: { enabled: false, value: 0, max: 0, amount: 1, prompt: false, reloadItem: "" },
+    consumable: { enabled: false, value: 0, max: 0, amount: 1, prompt: false, reloadItem: "", rest: "" },
     // Recarga: devolve `amount` (ou o máximo, com `full`) ao valor de uma atividade consumível do item `itemId` (vazio = este item).
     reload: { itemId: "", activityId: "", amount: 1, full: false, sourceItem: "" },
     attack: { skill: "acerto_armado", spec: "", attribute: "item", bonus: 0, melee: false },

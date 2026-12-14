@@ -149,14 +149,14 @@ export function createItemModels() {
     weapon: make(() => ({
       attackAttribute: str("forca", { choices: ["forca", "destreza", "acuidade", "conjuracao"] }),
       category: str(), properties: str(), quantity: int(1, { min: 0 }), weight: num(0, { min: 0 }), price: str(), equipped: bool(false),
-      sizeCode: str(), containerId: str(), weightActivity: str(), boxed: bool(false),
-      container: schema({ enabled: bool(false), capacityKg: num(0, { min: 0 }), slots: int(0, { min: 0 }) }),
+      sizeCode: str(), containerId: str(), weightActivity: str(), boxed: bool(false), magazine: bool(false), linkedDura: str(),
+      container: schema({ enabled: bool(false), capacityKg: num(0, { min: 0 }), slots: int(0, { min: 0 }), accepts: str(), retrieval: str() }),
       size: str(), range: str(), ammo: str(), slots: int(0, { min: 0 }), bonus: str(), channeler: bool(false)
     }), "ZeroWeaponData", "weapon"),
     equipment: make(() => ({
       quantity: int(1, { min: 0 }), weight: num(0, { min: 0 }), price: str(), category: str(), properties: str(), equipped: bool(false),
-      sizeCode: str(), containerId: str(), weightActivity: str(), boxed: bool(false),
-      container: schema({ enabled: bool(false), capacityKg: num(0, { min: 0 }), slots: int(0, { min: 0 }) }),
+      sizeCode: str(), containerId: str(), weightActivity: str(), boxed: bool(false), magazine: bool(false), linkedDura: str(),
+      container: schema({ enabled: bool(false), capacityKg: num(0, { min: 0 }), slots: int(0, { min: 0 }), accepts: str(), retrieval: str() }),
       armorClassBonus: int(0), armorDexMax: int(0, { min: 0 }), damageReduction: num(0, { min: 0 }), durability: int(0, { min: 0 }), durabilityMax: int(0, { min: 0 }), armorBase: int(0, { min: 0 }), armorAddsDex: bool(true), attackAttribute: str("forca"),
       size: str(), range: str(), ammo: str(), slots: int(0, { min: 0 }), bonus: str(), channeler: bool(false)
     }), "ZeroEquipmentData", "equipment"),

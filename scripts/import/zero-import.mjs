@@ -189,7 +189,6 @@ export function planItemImport(payload, existingItems = []) {
   }
   const repeated = [...seenNames.values()].filter(list => list.length > 1).map(list => list[0]);
   if (repeated.length) ctx.warnings.push(`Nomes repetidos no JSON (registros diferentes do mesmo tipo, todos importados): ${[...new Set(repeated)].join(", ")}.`);
-  if (ctx.fundamental.length) ctx.warnings.push(`${ctx.fundamental.length} magia(s) "Fundamental" foram importadas como nível 0, com sobrecarga 0 (o grimório não informa a sobrecarga; edite no item se necessário).`);
   if (ctx.shields.length) ctx.warnings.push(`${ctx.shields.length} escudo(s) foram importados com bônus de CA 0, pois o grimório não informa o valor (edite no item).`);
 
   const creates = [], updates = [], unchanged = [];

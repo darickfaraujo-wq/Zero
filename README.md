@@ -53,6 +53,7 @@ fichas em ApplicationV2; `template.json` removido; código dividido em módulos;
 - **Compêndios oficiais:** ao abrir o mundo como mestre, o sistema popula "Zero | Grimório" com os talentos, magias e equipamentos oficiais (e os contêineres), já com atividades, consumíveis, recargas e marcas. Para ressincronizar: `game.zero.api.syncOfficialCompendia()`.
 - **Slots e contêineres:** cada item tem tamanho (P=1 … E=5 slots) e peso em kg; contêineres limitam slots e kg; use o botão de caixa na linha do item para guardar/tirar. Itens em lote pesam menos conforme são usados e somem ao zerar, exceto se marcados "em caixa".
 - **Marcas no corpo:** aba de aspectos; magias de Desenhos gastam 1 uso do Instrumento de Marcação.
+- **Esta rodada:** grimório de 2026-12-06 (contêineres do arquivo), sobrecarga correta e barra invertida, dura-maters sem "nível geral" (especializações escolhidas nas configurações), pentes, kits ligados a perícias, contêineres com grade de slots, melhorias que liberam atividades, descrições sem Markdown, talentos com atividades, mensagens só para mestres, rolagens privadas/cegas, confirmar acerto só para mestre, edição só para mestre e interface para celular.
 - **Pendente:** Respiração/fôlego.
 
 ### Ajustes da 0.8.3
@@ -176,7 +177,9 @@ renderizador Handlebars mínimo e confere que nenhum campo do template está ind
 19. **Consumível e multi-ataque:** crie um ataque consumível (6/6), use até acabar (deve recusar), reabasteça pelo chat, crie uma recarga e um multi-ataque ×3 e confira: uma ação, três cartões, três botões *Aplicar* (aplique em alvos diferentes) e o valor caindo 3. Repita com uma magia (a essência é cobrada uma vez).
 20. **Vida temporária e carga:** conceda vida temporária (+ na barra), aplique dano maior que ela e confira que só o resto reduz a Vida; no modo de edição altere o valor. Dê peso e quantidade a armas/equipamentos e confira a Carga na aba de equipamento (e o excesso ao passar da capacidade).
 21. **Compêndios oficiais:** abra o mundo como mestre e confira "Zero | Grimório" (talentos, magias, equipamentos). Arraste uma Arma de Fogo Curta e uma Munição .45 para um personagem: dispare (o pente cai), recarregue (a munição cai) e use a Rajada. Arraste um Instrumento de Marcação e uma magia de Desenhos: conjure, aplique em um alvo e veja a marca no painel "Marcas no corpo". Guarde itens em uma Bolsa de Cinto (3 slots).
-22. **Migração:** abra um mundo criado com o zero antigo; confirme a notificação de fichas migradas e que *Antecipação* virou especialização de Leitura.
+22. **Pente e kits:** marque uma Munição .45 e uma Arma de Fogo como "Pente" (a munição com 10 e a arma com capacidade 10): recarregue e veja que puxa o pente inteiro; com valores diferentes ele pergunta. Ligue um Kit a uma perícia e use o kit (pergunta o teste) e teste a perícia (pergunta o kit).
+23. **Contêineres:** abra uma Maleta de Ferramentas (grade de 6 slots), arraste itens do inventário para ela e use "tirar". **Mensagens:** como jogador confira que não aparecem avisos de evolução/status e que o botão "Confirmar sucesso" some; faça uma rolagem cega e uma privada. **Celular:** abra a ficha em uma janela estreita e confira as abas e os botões.
+24. **Migração:** abra um mundo criado com o zero antigo; confirme a notificação de fichas migradas e que *Antecipação* virou especialização de Leitura.
 
 ## Limitações conhecidas
 - Efeitos de raça que dependem de escolha variável ou adjudicação (distribuição de atributos, resistência, dano de Arraia, terreno, ordens, etc.) são sinalizados para aplicação manual; os bônus determinísticos implementados são reversíveis e não alteram valores-base.

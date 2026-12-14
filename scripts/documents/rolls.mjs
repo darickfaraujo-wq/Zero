@@ -34,9 +34,9 @@ export function testTitle(label, result) {
   return `${label}: ${RESULT_LABELS[result.classification] ?? ""}`;
 }
 
-export async function postTest(actor, label, evaluated, { notes = [], extraHtml = "", kind = "test" } = {}) {
+export async function postTest(actor, label, evaluated, { notes = [], extraHtml = "", kind = "test", rollMode = null } = {}) {
   const { result, roll, parts } = evaluated;
-  return chat(actor, testTitle(label, result), testCard({ result, parts, notes, extraHtml }), { rolls: [roll], kind });
+  return chat(actor, testTitle(label, result), testCard({ result, parts, notes, extraHtml }), { rolls: [roll], kind, rollMode });
 }
 
 export { TEST_CLASSIFICATION };

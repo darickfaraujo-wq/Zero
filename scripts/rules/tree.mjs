@@ -1,16 +1,13 @@
 /**
  * Árvore de perícias (Pia-mater › Aracnoide › Dura-mater): lógica pura.
  * Dura-mater SEM especialização: o nível é o `level` (upável).
- * Dura-mater COM especialização: o nível geral é obrigatoriamente a SOMA dos níveis das especializações e não sobe sozinho;
- * `level` fica sempre em 0 (normalizeTree move qualquer nível geral antigo para a especialização "Geral").
+ * Dura-mater COM especialização (que o personagem já tem): o nível da dura-mater é obrigatoriamente a SOMA dos níveis das
+ * especializações e não sobe sozinho; `level` fica em 0 (normalizeTree move um nível antigo para a especialização de maior nível).
  */
 import { TREE_INDEX, defaultSkillTree } from "../data/zero-data.mjs";
 import { n, integer, clamp, mergeDefaults, specKey } from "../util.mjs";
 
-/** Especialização que recebe o nível geral antigo de fichas anteriores à regra "geral = soma das especializações". */
-export const GENERAL_SPEC = "Geral";
-
-/** Nível geral (soma das especializações quando existem) — `level` é 0 nas durais com especialização. */
+/** Nível da dura-mater: a soma das especializações quando existem (`level` é 0 nelas); senão, o próprio `level`. */
 export const duraLevel = entry => integer(entry?.level) + Object.values(entry?.specs ?? {}).reduce((sum, value) => sum + Math.max(0, integer(value)), 0);
 
 /** Nomes das especializações de uma dura-mater: as da definição e as que a ficha já tem (personalizadas ou não). */
@@ -26,8 +23,8 @@ export function bestSpec(entry) {
   return best;
 }
 
-/** Ficha anterior à regra "geral = soma das especializações": tem nível geral gravado em uma dura-mater com especialização. */
-export const hasLegacyGeneralLevel = tree => Object.entries(tree?.duras ?? {}).some(([id, entry]) => integer(entry?.level) > 0 && TREE_INDEX.duras[id] && specNames(TREE_INDEX.duras[id], entry).length > 0);
+/** Ficha antiga: nível próprio gravado em uma dura-mater que já tem especializações (deve virar nível de uma delas). */
+export const hasLegacyGeneralLevel = tree => Object.entries(tree?.duras ?? {}).some(([id, entry]) => integer(entry?.level) > 0 && TREE_INDEX.duras[id] && Object.keys(entry?.specs ?? {}).length > 0);
 
 /** Estresse: pontos de sucesso acima do dobro do nível efetivo (mínimo 2). */
 export function stressFor(entry) {
@@ -60,7 +57,7 @@ export function getTree(raw) {
 }
 
 /**
- * `foldSpecs` (padrão): dura-mater com especialização não tem nível geral próprio; o nível geral antigo vira a especialização "Geral"
+ * `foldSpecs` (padrão): dura-mater com especialização não tem nível próprio; o nível antigo soma na especialização de maior nível
  * (o nível total não muda). Criaturas não têm especializações na ficha e ficam de fora.
  */
 export function normalizeTree(tree, { foldSpecs = true } = {}) {
@@ -74,8 +71,9 @@ export function normalizeTree(tree, { foldSpecs = true } = {}) {
       if (key) cleaned[key] = Math.max(0, integer(value));
     }
     entry.specs = cleaned;
-    if (foldSpecs && entry.level > 0 && specNames(TREE_INDEX.duras[id], entry).length > 0) {
-      entry.specs[GENERAL_SPEC] = Math.max(0, integer(entry.specs[GENERAL_SPEC])) + entry.level;
+    if (foldSpecs && entry.level > 0 && Object.keys(entry.specs).length > 0) {
+      const target = bestSpec(entry); // o nível antigo não se perde: soma na especialização de maior nível
+      entry.specs[target] = Math.max(0, integer(entry.specs[target])) + entry.level;
       entry.level = 0;
     }
     entry.stress = stressFor(entry);

@@ -131,7 +131,7 @@ export const SKILL_TREE = [
     a("social_2", "Social II", [d("atuacao", "Atuação", "carisma", "", []), d("autocontrole", "Autocontrole", "vontade", "", []), d("blefe", "Blefe", "carisma", "", []), d("disfarce", "Disfarce", "carisma", "", []), d("dissimulacao", "Dissimulação", "carisma", "", [])])
   ]),
   p("guerra", "Caminho da Guerra", [
-    a("combatente", "Combatente", [d("acerto_armado", "Acerto Armado", "destreza", "cn", []), d("desarmado", "Desarmado", "destreza", "c", ["Grappling","Peso"]), d("desarme", "Desarme", "destreza", "", []), d("fintas", "Fintas", "destreza", "", []), d("improvisado", "Improvisado", "destreza", "", [])]),
+    a("combatente", "Combatente", [d("acerto_armado", "Acerto Armado", "destreza", "cn", ["Arma Curta","Arma Média","Arma Grande","Arma de Arremesso","Disparo Manual","Disparo Mecânico","Arma de Fogo Curta","Arma de Fogo Média","Arma de Fogo de Precisão","Catalizador"]), d("desarmado", "Desarmado", "destreza", "c", ["Grappling","Peso"]), d("desarme", "Desarme", "destreza", "", []), d("fintas", "Fintas", "destreza", "", []), d("improvisado", "Improvisado", "destreza", "", [])]),
     a("resistencia", "Resistência", [d("condicionamento", "Condicionamento", null, "n", []), d("constituicao", "Constituição", "constituicao", "Tn", ["Física","Interna"]), d("defesa", "Defesa", "forca", "Tn", []), d("evasao", "Evasão", "destreza", "n", []), d("resistencia_magica", "Resistência mágica", "constituicao", "Tcn", [])])
   ]),
   p("genio", "Caminho do Gênio", [

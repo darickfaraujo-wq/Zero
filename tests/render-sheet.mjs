@@ -68,7 +68,7 @@ console.log("caminhos indefinidos no template da ficha:", real.length ? real.map
   const open = renderTemplate(template, await sheet._prepareContext({})).html;
   assert.ok(open.includes('data-op="upgradeDura"') && open.includes('data-op="deleteItem"') && open.includes('data-op="counterSet"'), "edição ligada: alterações liberadas");
   assert.ok(open.includes('data-spec="Visual"'), "especialização com botão próprio de evoluir");
-  assert.ok(/name="system\.skillTree\.duras\.percepcao\.specs\.Visual" value="2"/.test(open) && /Total <b>/.test(open), "especialização editável mostra o nível próprio e o total (soma)");
+  assert.ok(/name="system\.skillTree\.duras\.percepcao\.specs\.Visual" value="2"/.test(open) && !/Total <b>/.test(open), "especialização editável mostra o nível próprio (sem um 'nível geral' separado)");
   assert.ok(!open.includes('name="system.skillTree.duras.percepcao.level"'), "dura-mater com especialização não tem nível geral editável");
   assert.ok(locked.includes('data-op="duraMenu"'), "o nome da dura-mater abre o menu");
   assert.ok(open.includes("Tentativas 2"), "tentativas aparecem na aracnoide");

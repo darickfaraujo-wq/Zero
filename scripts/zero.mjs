@@ -114,7 +114,7 @@ async function migrateWorld() {
     let migrated = false;
     if (Object.keys(update).length) { await actor.update(update); migrated = true; }
     if (actor.hasLegacyCounterMax && await actor.migrateAspectMax()) migrated = true; // máximo dos aspectos: escala 100 → 10 (uma única vez por ficha)
-    // nível geral antigo de dura-mater com especialização → especialização "Geral" (o nível total não muda)
+    // nível antigo de dura-mater que já tem especializações → soma na especialização de maior nível (o total não muda)
     if (!actor.isCreature && hasLegacyGeneralLevel(actor._source.system.skillTree)) { await actor.updateTree(() => {}); migrated = true; }
     if (migrated) count += 1;
   }

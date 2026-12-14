@@ -12,12 +12,70 @@ import { enhanceOfficial } from "./official-items.mjs";
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const text = value => typeof value === "string" ? value.trim() : value == null ? "" : String(value).trim();
 
-/** Texto simples do grimório → HTML seguro (parágrafos e quebras de linha). */
+const inlineMd = value => esc(value)
+  .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/__([^_\n]+)__/g, "<strong>$1</strong>")
+  .replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=$|[\s).,;:!?])/g, "$1<em>$2</em>").replace(/(^|[\s(])_([^_\s][^_\n]*?)_(?=$|[\s).,;:!?])/g, "$1<em>$2</em>")
+  .replace(/`([^`\n]+)`/g, "<code>$1</code>");
+
+const tableCells = line => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(cell => cell.trim());
+
+/**
+ * Texto do grimório (que pode vir em Markdown) → HTML do sistema: parágrafos, títulos, listas, tabelas, negrito e itálico.
+ * O sistema não renderiza Markdown, então nada dele pode sobrar no texto.
+ */
 export function plainToHtml(value) {
   const raw = text(value);
   if (!raw) return "";
-  if (/<\/?(p|br|ul|ol|li|h\d|strong|em|b|i|div|span)\b/i.test(raw)) return raw;
-  return raw.split(/\n{2,}/).map(block => `<p>${esc(block).replace(/\n/g, "<br>")}</p>`).join("");
+  if (/<\/?(p|br|ul|ol|li|h\d|strong|em|b|i|div|span|table)\b/i.test(raw)) return raw;
+  const lines = raw.replace(/\r\n?/g, "\n").split("\n"), out = [];
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i];
+    if (!line.trim()) { i += 1; continue; }
+    if (/^\s*\|.*\|\s*$/.test(line)) { // tabela
+      const block = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) block.push(lines[i++]);
+      const separator = block.findIndex(row => /^\s*\|?[\s:|-]+\|?\s*$/.test(row) && row.includes("-"));
+      const head = separator > 0 ? block.slice(0, separator) : [], body = block.filter((row, index) => index !== separator && !head.includes(row));
+      const row = (cells, tag) => `<tr>${tableCells(cells).map(cell => `<${tag}>${inlineMd(cell)}</${tag}>`).join("")}</tr>`;
+      out.push(`<table class="zero-table">${head.length ? `<thead>${head.map(r => row(r, "th")).join("")}</thead>` : ""}<tbody>${body.map(r => row(r, "td")).join("")}</tbody></table>`);
+      continue;
+    }
+    const heading = line.match(/^\s*#{1,6}\s+(.*)$/);
+    if (heading) { out.push(`<h4>${inlineMd(heading[1])}</h4>`); i += 1; continue; }
+    if (/^\s*[-*•]\s+/.test(line)) { // lista
+      const items = [];
+      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*•]\s+/, ""));
+      out.push(`<ul>${items.map(item => `<li>${inlineMd(item)}</li>`).join("")}</ul>`); continue;
+    }
+    if (/^\s*\d+[.)]\s+/.test(line)) { // lista numerada
+      const items = [];
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
+      out.push(`<ol>${items.map(item => `<li>${inlineMd(item)}</li>`).join("")}</ol>`); continue;
+    }
+    const paragraph = [];
+    while (i < lines.length && lines[i].trim() && !/^\s*(\||#{1,6}\s|[-*•]\s|\d+[.)]\s)/.test(lines[i])) paragraph.push(lines[i++]);
+    if (!paragraph.length) { paragraph.push(lines[i++]); }
+    const only = paragraph.length === 1 && paragraph[0].trim().length <= 60 && /:\s*$/.test(paragraph[0]);
+    out.push(only ? `<p><strong>${inlineMd(paragraph[0].trim())}</strong></p>` : `<p>${paragraph.map(inlineMd).join("<br>")}</p>`);
+  }
+  return out.join("");
+}
+
+/**
+ * Tira da descrição o texto de melhorias que o grimório repetiu nela (as melhorias já aparecem em uma seção própria).
+ * Só remove quando a descrição da melhoria aparece idêntica (ignorando espaços) e leva junto o rótulo "Nome:" logo antes.
+ */
+export function stripUpgradeText(description, upgrades = []) {
+  let result = text(description);
+  for (const upgrade of upgrades ?? []) {
+    const body = text(upgrade?.descricao).replace(/\s+/g, " ");
+    if (body.length < 12) continue;
+    const words = body.split(" ").map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+    const label = text(upgrade?.nome).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(`(?:^|\\n)[ \\t]*(?:${label}\\s*:?\\s*)?${words}[ \\t]*`, "i");
+    result = result.replace(pattern, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  return result;
 }
 
 export function isGrimorioRecord(record) {
@@ -35,7 +93,7 @@ const upgradeList = upgrades => (Array.isArray(upgrades) ? upgrades : []).filter
 
 function commonSystem(record) {
   return {
-    description: plainToHtml(record.descricao),
+    description: plainToHtml(stripUpgradeText(record.descricao, record.upgrades)),
     sourceId: text(record.id),
     sourceJSON: "",
     tags: (Array.isArray(record.tags) ? record.tags : []).map(text).filter(Boolean),
@@ -161,7 +219,7 @@ export function normalizeGrimorioRecord(record, group, ctx) {
   if (!name) throw new TypeError("Um item importado está sem nome.");
   const kind = slug(group);
   if (["magias", "magia", "spells", "spell"].includes(kind)) return enhanceOfficial("magias", record, { name, type: "spell", system: normalizeSpell(record, ctx) }, ctx);
-  if (["talentos", "talento", "talents", "talent"].includes(kind)) return { name, type: "talent", system: normalizeTalent(record) };
+  if (["talentos", "talento", "talents", "talent"].includes(kind)) return enhanceOfficial("talentos", record, { name, type: "talent", system: normalizeTalent(record) }, ctx);
   if (["equipamentos", "equipamento", "equipment"].includes(kind)) {
     const { type, system } = normalizeEquipment(record, ctx);
     return enhanceOfficial("equipamentos", record, { name, type, system }, ctx);

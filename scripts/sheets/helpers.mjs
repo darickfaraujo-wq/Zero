@@ -1,7 +1,8 @@
 /**
  * Preparação de dados para as fichas (a parte "pura" do contexto).
  */
-import { itemWeight, WEIGHT_UNIT, SIZES, slotCost, isContainer, usageFraction } from "../rules/carry.mjs";
+import { itemWeight, WEIGHT_UNIT, SIZES, slotCost, isContainer, usageFraction, stockAvailable } from "../rules/carry.mjs";
+import { consumableState } from "../rules/activities.mjs";
 import { ATTRIBUTES, ATTRIBUTE_ABBR, MARK_LEGEND, TREE_INDEX, SKILL_TREE, COUNTER_DEFINITIONS, SPELL_COSTS } from "../data/zero-data.mjs";
 import { ASPECT_INFO } from "../data/aspects.mjs";
 import { DEITIES } from "../data/deities.mjs";
@@ -72,7 +73,7 @@ export function overloadView(overload, { showWhenZero = true } = {}) {
   const raw = Math.max(0, n(overload)), value = Math.round(raw * 10) / 10;
   return {
     value, scale: OVERLOAD_SCALE, pct: Math.round(Math.min(100, raw / OVERLOAD_SCALE * 100) * 10) / 10, over: raw > OVERLOAD_SCALE,
-    marks: OVERLOAD_THRESHOLDS.map(entry => ({ ...entry, left: Math.round(entry.threshold / OVERLOAD_SCALE * 1000) / 10, reached: raw >= entry.threshold })),
+    marks: OVERLOAD_THRESHOLDS.map(entry => ({ ...entry, left: Math.round((1 - entry.threshold / OVERLOAD_SCALE) * 1000) / 10, reached: raw >= entry.threshold })), // barra invertida: o valor 0 fica na direita
     tooltip: `Limiares de exaustão por nível de magia (9 a 1): ${OVERLOAD_THRESHOLDS.map(entry => entry.threshold).join(", ")}`,
     visible: showWhenZero || raw > 0
   };
@@ -120,7 +121,7 @@ export function treeRows(actor) {
           level, generalLevel: baseEffectiveLevel, baseLevel: integer(entry.level), raceBonus, stress, successPoints, passive: def.passive, practice: def.practice, learn: def.learn, custom: def.custom, table: def.table,
           tablePercent: def.table ? tableT(level) : null,
           learned, canRoll: created && Boolean(def.attribute) && !def.passive && learned, needsLearn: level < 1,
-          hasSpecs: specNames.length > 0, specs: specNames.map(name => ({ name, level: integer(entry.specs[name]) })),
+          hasSpecs: specNames.length > 0, hasOwnedSpecs: Object.keys(entry.specs).length > 0, specs: specNames.map(name => ({ name, level: integer(entry.specs[name]) })),
           specNames, hasLevelSpecs: Object.values(entry.specs).some(value => value > 0),
           targetRoll, chance: successPoints >= 1 ? Math.round(upgradeSuccessChance(successPoints, targetRoll) * 100) : 0,
           canUpgrade, canTrain: def.practice && baseEffectiveLevel >= 1 && successPoints >= 1,
@@ -180,6 +181,19 @@ export function injuryRows(actor) {
 export function deityInfo(id) { return DEITIES.find(deity => deity.id === id) ?? null; }
 export const deityOptions = selected => [{ id: "", name: "—", selected: !selected }, ...DEITIES.map(deity => ({ id: deity.id, name: deity.cipher ? `${deity.name} (cifrada)` : deity.name, selected: deity.id === selected }))];
 
+/**
+ * Munição de uma arma: o que está carregado (atividade de ataque consumível) e o estoque do calibre no inventário
+ * (a atividade de recarga aponta o item de origem). null se a arma não usa munição.
+ */
+function ammoOf(system, actor) {
+  const activities = Object.values(system.activities ?? {});
+  const gun = activities.find(activity => activity.type === "attack" && consumableState(activity));
+  if (!gun) return null;
+  const store = consumableState(gun), reload = activities.find(activity => activity.type === "reload" && activity.reload?.sourceItem);
+  const key = reload?.reload?.sourceItem ?? "";
+  return { loaded: Math.round(store.value * 100) / 100, max: Math.round(store.max * 100) / 100, key, stock: key && actor?.items ? Math.round(stockAvailable(actor.items, key) * 100) / 100 : null, empty: store.value <= 0 };
+}
+
 export function itemRows(items, actor, { learnable = false } = {}) {
   return items.map(item => {
     const system = item.system;
@@ -189,6 +203,8 @@ export function itemRows(items, actor, { learnable = false } = {}) {
       id: item.id, uuid: item.uuid, name: item.name, img: item.img, type: item.type, system,
       quantity: n(system.quantity, 1), weight: n(system.weight), totalWeight: itemWeight(system), weightUnit: WEIGHT_UNIT,
       sizeCode: system.sizeCode ?? "", sizeLabel: SIZES[system.sizeCode]?.label ?? "", slots: slotCost(system) * n(system.quantity, 1), isContainer: isContainer(system),
+      pools: Object.values(system.activities ?? {}).map(activity => ({ activity, store: consumableState(activity) })).filter(entry => entry.store).map(({ activity, store }) => ({ name: activity.name, value: Math.round(store.value * 100) / 100, max: Math.round(store.max * 100) / 100, low: store.max > 0 && store.value / store.max <= 0.25 })),
+      ammo: ammoOf(system, actor),
       containerName: system.containerId ? (actor?.items?.get?.(system.containerId)?.name ?? "") : "", usePct: Math.round(usageFraction(system) * 100), hasUses: Boolean(system.weightActivity),
       activities: orderedEntries(system.activities).map(activity => ({ id: activity.id, name: activity.name, type: activity.type, icon: ACTIVITY_ICONS[activity.type] ?? "fa-circle", damage: orderedEntries(activity.damage?.parts).map(part => `${part.formula}${part.type ? ` ${damageTypeName(part.type)}` : ""}`).join(" + ") })),
       cost: n(system.cost), learned: Boolean(system.learned) || n(system.cost) === 0, needsLearning: n(system.cost) > 0 && !system.learned,
@@ -198,7 +214,8 @@ export function itemRows(items, actor, { learnable = false } = {}) {
       upgrades: (system.upgrades ?? []).map((upgrade, index) => {
         const requirement = learnable ? actor.checkItemPrerequisites(item, upgrade) : { met: true, missing: [] };
         const cost = system.upgradeCostMode === "unico" ? (bought.size ? 0 : n(system.upgradeCostSingle)) : n(upgrade.cost);
-        return { index, name: upgrade.name, description: upgrade.description, cost, bought: bought.has(index), met: requirement.met, missing: requirement.missing };
+        const unlocks = Object.values(system.activities ?? {}).filter(activity => String(activity.upgrade ?? "") !== "" && Number(activity.upgrade) === index).map(activity => activity.name || "Atividade");
+        return { index, name: upgrade.name, description: upgrade.description, cost, bought: bought.has(index), met: requirement.met, missing: requirement.missing, unlocks };
       })
     };
   });

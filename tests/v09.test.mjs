@@ -15,7 +15,7 @@ import { askAdvantages } from "../scripts/apps/dialogs.mjs";
 import { consumableState, multiAttackPlan, reloadPlan } from "../scripts/rules/activities.mjs";
 import { refillConsumable } from "../scripts/documents/activities.mjs";
 import { itemWeight, carriedWeight, carryCapacity, carryView, CARRY_PER_STRENGTH, SIZES, slotCost, exhaustsItem, containerLoad, containerSummaries, canStore, findStock, stockAvailable, planStock } from "../scripts/rules/carry.mjs";
-import { normalizeTree, getTree, duraLevel, levelForSpec, bestSpec, specNames, hasLegacyGeneralLevel, GENERAL_SPEC } from "../scripts/rules/tree.mjs";
+import { normalizeTree, getTree, duraLevel, levelForSpec, bestSpec, specNames, hasLegacyGeneralLevel } from "../scripts/rules/tree.mjs";
 
 installFoundry();
 await import("../scripts/zero.mjs");
@@ -330,16 +330,24 @@ const VITAL_PATHS = ["system.resources.life.value", "system.resources.stamina.va
   assert.equal(valueOf(inputOf(html, "system.resources.life.value")), "500", "o campo mostra o bruto gravado");
 }
 {
-  // jogador dono (não-mestre) também edita
+  // só o mestre liga o modo de edição (jogador dono vê, mas não edita)
   const a = await caster();
   game.user.isGM = false;
   try {
     const sheet = new ZeroActorSheet({ document: a });
-    assert.equal((await sheet._prepareContext({})).canToggleEdit, true, "dono pode ligar a edição");
-    await sheet.op_toggleEdit();
-    const html = vitalsOf(renderTemplate(template("actor/sheet.hbs"), await sheet._prepareContext({})).html);
-    for (const path of VITAL_PATHS) assert.ok(inputOf(html, path), `jogador dono edita ${path}`);
+    assert.equal((await sheet._prepareContext({})).canToggleEdit, false, "jogador não pode ligar a edição");
+    log.warn.length = 0; await sheet.op_toggleEdit();
+    assert.match(log.warn.at(-1), /Somente o mestre/);
+    const ctx = await sheet._prepareContext({});
+    assert.equal(ctx.editable, false, "continua travada");
+    const html = vitalsOf(renderTemplate(template("actor/sheet.hbs"), ctx).html);
+    for (const path of VITAL_PATHS) assert.equal(inputOf(html, path), null, `jogador não edita ${path}`);
+    // criação do personagem continua com o dono
+    const fresh = new ZeroActor({ name: "N", type: "character", system: defaultsFromSchema(Character.defineSchema()) }); fresh.prepareDerivedData();
+    assert.equal((await new ZeroActorSheet({ document: fresh })._prepareContext({})).editable, true, "durante a criação o dono edita");
   } finally { game.user.isGM = true; }
+  const gmSheet = new ZeroActorSheet({ document: a });
+  assert.equal((await gmSheet._prepareContext({})).canToggleEdit, true, "o mestre pode"); await gmSheet.op_toggleEdit(); assert.equal((await gmSheet._prepareContext({})).editable, true);
 }
 {
   // criatura
@@ -903,18 +911,19 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   assert.equal(bestSpec({ specs: { Espadas: 3, Arcos: 1, Lanças: 3 } }), "Espadas", "maior nível (empate: a primeira)"); assert.equal(bestSpec({ specs: {} }), null);
   assert.deepEqual(specNames({ specs: ["A", "B"] }, { specs: { B: 1, C: 2 } }), ["A", "B", "C"]);
 
-  // nível geral antigo vira a especialização "Geral" (o total não muda) e deixa de ser upável
+  // nível antigo de quem já tem especializações soma na de maior nível (o total não muda); sem especializações, continua o nível da dura-mater
   const legacy = treeWith({ atletismo: { level: 3, specs: { Corrida: 2 } }, acerto_armado: { level: 2, specs: { Espadas: 1 } }, investigacao: { level: 4 }, percepcao: { level: 2 }, desarmado: { level: 0, specs: {} } });
   assert.equal(hasLegacyGeneralLevel(legacy), true);
   const before = ["atletismo", "acerto_armado", "investigacao", "percepcao"].map(id => duraLevel(legacy.duras[id]));
   normalizeTree(legacy);
   assert.deepEqual(["atletismo", "acerto_armado", "investigacao", "percepcao"].map(id => duraLevel(legacy.duras[id])), before, "o nível total não muda na conversão");
-  assert.deepEqual([legacy.duras.atletismo.level, legacy.duras.atletismo.specs[GENERAL_SPEC], legacy.duras.atletismo.specs.Corrida], [0, 3, 2], "o geral antigo vai para a especialização Geral");
-  assert.equal(legacy.duras.acerto_armado.level, 0, "acerto armado (personalizável) também"); assert.equal(legacy.duras.acerto_armado.specs[GENERAL_SPEC], 2);
+  assert.deepEqual([legacy.duras.atletismo.level, legacy.duras.atletismo.specs.Corrida], [0, 5], "o nível antigo soma na especialização de maior nível (sem criar uma especialização 'Geral')");
+  assert.ok(!("Geral" in legacy.duras.atletismo.specs));
+  assert.deepEqual([legacy.duras.acerto_armado.level, legacy.duras.acerto_armado.specs.Espadas], [0, 3], "acerto armado também");
   assert.equal(legacy.duras.investigacao.level, 4, "dura-mater sem especialização continua com nível próprio");
-  assert.equal(legacy.duras.percepcao.level, 0, "especializações definidas contam mesmo sem nível gravado"); assert.equal(legacy.duras.percepcao.specs[GENERAL_SPEC], 2);
-  assert.equal(hasLegacyGeneralLevel(legacy), false, "depois de convertida não há mais nível geral");
-  normalizeTree(legacy); assert.equal(legacy.duras.atletismo.specs[GENERAL_SPEC], 3, "converter de novo não soma outra vez");
+  assert.equal(legacy.duras.percepcao.level, 2, "sem especializações da ficha, o nível da dura-mater fica como está"); assert.deepEqual(legacy.duras.percepcao.specs, {});
+  assert.equal(hasLegacyGeneralLevel(legacy), false, "depois de convertida não sobra nível próprio");
+  normalizeTree(legacy); assert.equal(legacy.duras.atletismo.specs.Corrida, 5, "converter de novo não soma outra vez");
   const creatureTree = treeWith({ atletismo: { level: 3 } }); normalizeTree(creatureTree, { foldSpecs: false });
   assert.equal(creatureTree.duras.atletismo.level, 3, "criaturas não têm especializações na ficha e ficam de fora");
 }
@@ -929,7 +938,7 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   assert.equal(nivelDoTeste(await roll({})), 3, "no acerto sem escolha, vale a especialização de maior nível (nunca a soma)");
   assert.equal(nivelDoTeste(await roll({ spec: "Machados" })), 3, "especialização que a ficha não tem é ignorada (vale a de maior nível)");
   assert.equal(nivelDoTeste(await roll({ spec: "Machados", attack: false })), 4, "…e num teste comum, o geral");
-  assert.equal(nivelDoTeste(await roll({ attack: false })), 4, "teste comum sem escolha usa o nível geral (soma)");
+  assert.equal(nivelDoTeste(await roll({ attack: false })), 4, "teste comum sem escolha usa o nível da dura-mater (soma)");
   const plain = await caster(); await plain.update({ "system.skillTree.duras.acerto_armado.level": 5 });
   rollQueue.length = 0; rollQueue.push(12);
   assert.equal(nivelDoTeste(await plain.rollDura("acerto_armado", { postToChat: false, confirm: false, allowPassive: true, attack: true })), 5, "sem especializações o nível próprio continua valendo");
@@ -955,10 +964,10 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   const picked = await askAdvantages("Acerto", { specs: { choices, selected: "Espadas", general: false } });
   assert.equal(picked.spec, "Arcos");
   assert.ok(contents[0].includes('name="spec"') && contents[0].includes("Espadas (nível 3)") && contents[0].includes("Arcos (nível 1)"));
-  assert.ok(!contents[0].includes("Nível geral"), "no acerto não existe a opção de somar tudo");
+  assert.ok(!contents[0].includes("Nível da dura-mater"), "no acerto não existe a opção de somar tudo");
   assert.ok(/value="Espadas" selected/.test(contents[0]), "vem marcada a especialização preferida");
   await askAdvantages("Teste", { specs: { choices, selected: null, general: true } });
-  assert.ok(contents[1].includes("Nível geral"), "teste comum pode usar o nível geral");
+  assert.ok(contents[1].includes("Nível da dura-mater"), "teste comum pode usar o nível da dura-mater");
   await askAdvantages("Teste"); assert.ok(!contents[2].includes('name="spec"'), "sem especializações o diálogo não muda");
 
   // ataque chamado pelo botão do chat também pergunta a especialização
@@ -970,14 +979,14 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   a.rollDura = async (...args) => { const result = await realRoll(...args); usedLevels.push([args[1].spec, nivelDoTeste(result)]); return result; };
   await clickCall(a, chained, "atk2", first.pending.id);
   a.rollDura = realRoll;
-  assert.ok(contents[0].includes('name="spec"') && contents[0].includes("Arcos (nível 1)"), "ataque chamado pergunta qual especialização somar");
-  assert.deepEqual(usedLevels, [["Arcos", 1]], "e usa só a escolhida (Arcos, nível 1)");
+  assert.ok(!contents[0].includes('name="spec"'), "ataque chamado não pergunta o nome da especialização (vem da configuração da atividade)");
+  assert.deepEqual(usedLevels, [[null, 3]], "sem especialização configurada, usa a de maior nível (Espadas, 3) e nunca a soma");
 
   // pela ficha (teste de dura-mater): a especialização e o nível geral
   const sheet = new ZeroActorSheet({ document: a });
   contents.length = 0; rollQueue.length = 0; rollQueue.push(12);
   await sheet.op_rollDura({ dataset: { id: "acerto_armado" } });
-  assert.ok(contents[0].includes('name="spec"') && contents[0].includes("Nível geral"));
+  assert.ok(contents[0].includes('name="spec"') && contents[0].includes("Nível da dura-mater"));
   foundry.applications.api.DialogV2.wait = async () => null;
 }
 {
@@ -1012,7 +1021,7 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   await sheet.op_upgradeDura({ dataset: { id: "atletismo" } });
   assert.ok(contents[0].includes('name="spec"') && contents[0].includes("Corrida (nível 2)") && contents[0].includes("Salto (nível 1)"), "pergunta qual especialização sobe");
   assert.ok(!contents[0].includes("__base") && !/Nível geral \(3\)<\/option><option value="spec"/.test(contents[0].replace(/<option value="general">Nível geral \(3\)<\/option>/, "")), "o nível geral não é opção de quem sobe");
-  assert.ok(contents[0].includes('name="basis"') && contents[0].includes("Nível geral (3)") && contents[0].includes("Nível da especialização"), "pergunta se a dificuldade usa o geral ou a especialização");
+  assert.ok(contents[0].includes('name="basis"') && contents[0].includes("Nível da dura-mater (3)") && contents[0].includes("Nível da especialização"), "pergunta se a dificuldade usa o geral ou a especialização");
   assert.match(lastChat(), /necessário 12 · dificuldade pelo nível de Corrida/, "base = especialização (6 × 2)");
   let tree = a._source.system.skillTree.duras.atletismo;
   assert.deepEqual([tree.specs.Corrida, tree.specs.Salto, tree.level], [3, 1, 0], "só a especialização sobe; o geral continua sendo a soma");
@@ -1021,7 +1030,7 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   await prepare("atletismo", { Corrida: 2, Salto: 1 });
   answer({ spec: "Salto", basis: "general" }); contents.length = 0; rollQueue.length = 0; rollQueue.push(10, 10, 10);
   await sheet.op_upgradeDura({ dataset: { id: "atletismo" } });
-  assert.match(lastChat(), /necessário 18 · dificuldade pelo nível geral/, "base = geral (6 × 3)");
+  assert.match(lastChat(), /necessário 18 · dificuldade pelo nível da dura-mater/, "base = geral (6 × 3)");
   assert.equal(a._source.system.skillTree.duras.atletismo.specs.Salto, 2);
 
   // chip da própria especialização: já sabe qual sobe, só pergunta a base
@@ -1082,7 +1091,6 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   assert.ok(!html.includes('name="system.skillTree.duras.percepcao.specs.Visual"'), "travada: sem campos");
   await sheet.op_toggleEdit(); html = await render();
   assert.ok(/name="system\.skillTree\.duras\.percepcao\.specs\.Visual" value="2"/.test(html) && /name="system\.skillTree\.duras\.percepcao\.specs\.Tato" value="1"/.test(html), "as especializações são editáveis");
-  assert.ok(/Total <b>3<\/b>/.test(html), "o total é a soma das especializações");
   assert.ok(!html.includes('name="system.skillTree.duras.percepcao.level"') && !html.includes('name="system.skillTree.duras.acerto_armado.level"'));
   assert.ok(html.includes('name="system.skillTree.duras.investigacao.level"'), "…mas quem não tem especialização continua com nível editável");
   const treeRow = treeRows(a).flatMap(pia => pia.aracnoids.flatMap(ara => ara.duras)).find(row => row.id === "percepcao");
@@ -1090,19 +1098,20 @@ const withSpecs = async (specsByDura, { level = {} } = {}) => {
   // item: especialização do acerto na atividade
   const item = makeItem("weapon", { description: "", activities: { a1: activity("a1", "attack", { attack: { skill: "acerto_armado", spec: "Arcos", attribute: "item", bonus: 0, melee: false } }) } });
   const itemHtml = renderTemplate(template("item/sheet.hbs"), await new ZeroItemSheet({ document: item })._prepareContext({})).html;
-  assert.ok(/name="system\.activities\.a1\.attack\.spec" value="Arcos"/.test(itemHtml), "a atividade guarda a especialização do acerto");
+  assert.ok(/name="system\.activities\.a1\.attack\.spec"[\s\S]*?<option value="Arcos" selected>/.test(itemHtml), "a atividade guarda a especialização do acerto (select; a configurada nunca se perde)");
+  assert.ok(/name="system\.activities\.a1\.attack\.spec"[\s\S]*?<option value="Arma Grande"/.test(itemHtml) && itemHtml.includes("Disparo Mecânico"), "o select lista todas as especializações de Acerto Armado");
 }
 {
   // migração persistida e criatura
   const a = await caster();
   await a.update({ "system.skillTree.duras.atletismo.level": 3, "system.skillTree.duras.atletismo.specs": { Corrida: 2 } });
-  assert.equal(hasLegacyGeneralLevel(a._source.system.skillTree), true, "a fonte ainda tem o nível geral antigo");
+  assert.equal(hasLegacyGeneralLevel(a._source.system.skillTree), true, "a fonte ainda tem o nível próprio antigo");
   assert.equal(duraLevel(a.system.skillTree.duras.atletismo), 5, "na ficha já aparece convertido");
   await a.updateTree(() => {});
   const stored = a._source.system.skillTree.duras.atletismo;
-  assert.deepEqual([stored.level, stored.specs[GENERAL_SPEC], stored.specs.Corrida], [0, 3, 2], "a migração grava o nível geral na especialização Geral");
+  assert.deepEqual([stored.level, stored.specs.Corrida], [0, 5], "a migração soma o nível antigo na especialização de maior nível");
   assert.equal(hasLegacyGeneralLevel(a._source.system.skillTree), false);
-  await a.updateTree(() => {}); assert.equal(a._source.system.skillTree.duras.atletismo.specs[GENERAL_SPEC], 3, "uma única vez");
+  await a.updateTree(() => {}); assert.equal(a._source.system.skillTree.duras.atletismo.specs.Corrida, 5, "uma única vez");
   const creature = make("creature", Creature);
   await creature.update({ "system.skillTree.duras.atletismo.level": 3 });
   await creature.updateTree(() => {});
@@ -1127,7 +1136,7 @@ const sharp = async () => { const a = await caster(); await a.update({ "system.m
 {
   // regras puras
   assert.equal(consumableState({}), null); assert.equal(consumableState({ consumable: { enabled: false, value: 3 } }), null, "só vale ligado");
-  assert.deepEqual(consumableState({ consumable: cons(5, 6, { amount: 2, prompt: true }) }), { amount: 2, value: 5, max: 6, prompt: true, reloadItem: "" });
+  assert.deepEqual(consumableState({ consumable: cons(5, 6, { amount: 2, prompt: true }) }), { amount: 2, value: 5, max: 6, prompt: true, reloadItem: "", rest: "" });
   assert.equal(consumableState({ consumable: { enabled: true, value: -3, amount: -1 } }).value, 0, "nunca negativo");
   const acts = { a: activity("a", "attack"), b: activity("b", "attack"), d: activity("d", "damage") };
   assert.deepEqual(multiAttackPlan({ id: "m", multi: { first: "a", firstCount: 3, second: "", secondCount: 1 } }, acts).ids, ["a", "a", "a"], "ataque igual várias vezes");
@@ -1447,7 +1456,7 @@ const sharp = async () => { const a = await caster(); await a.update({ "system.m
   const bag = mk("bolsa", { sizeCode: "P", weight: 0.3, container: { enabled: true, capacityKg: 4, slots: 3 } });
   const items = [bag, mk("faca", { sizeCode: "P", weight: 0.5, containerId: "bolsa" }), mk("pedra", { sizeCode: "P", weight: 1, quantity: 2, containerId: "bolsa" }), mk("espada", { sizeCode: "G", weight: 1.5 })];
   assert.deepEqual(containerLoad(items, bag), { slots: 3, weight: 2.5 }, "slots = tamanho × quantidade; kg = pesos");
-  assert.deepEqual(containerSummaries(items)[0], { id: "bolsa", name: "bolsa", slotsUsed: 3, slotsMax: 3, kgUsed: 2.5, kgMax: 4, over: false, items: ["faca", "pedra"] });
+  assert.deepEqual(containerSummaries(items)[0], { id: "bolsa", name: "bolsa", slotsUsed: 3, slotsMax: 3, kgUsed: 2.5, kgMax: 4, retrieval: "", over: false, items: ["faca", "pedra"] });
   assert.equal(canStore(items, "espada", "bolsa").ok, false, "G (3 slots) não cabe: já está cheia"); assert.match(canStore(items, "espada", "bolsa").reason, /faltam slots/);
   const roomy = mk("saco", { sizeCode: "G", container: { enabled: true, capacityKg: 5, slots: 10 } });
   assert.equal(canStore([...items, roomy], "espada", "saco").ok, true);
@@ -1486,7 +1495,7 @@ const sharp = async () => { const a = await caster(); await a.update({ "system.m
   const mag = mun[0];
   log.warn.length = 0;
   assert.equal(await store(mag.id, bag.id), true); assert.equal(mag._source.system.containerId, bag.id, "guardou");
-  assert.deepEqual(a.system.carry.containers[0], { id: bag.id, name: "Bolsa de Cinto", slotsUsed: 1, slotsMax: 3, kgUsed: 0.25, kgMax: 4, over: false, items: [mag.id] });
+  assert.deepEqual(a.system.carry.containers[0], { id: bag.id, name: "Bolsa de Cinto", slotsUsed: 1, slotsMax: 3, kgUsed: 0.25, kgMax: 4, retrieval: "", over: false, items: [mag.id] });
   assert.equal(await store(sword[0].id, bag.id), false, "a espada (G × 2 = 6 slots) não cabe"); assert.match(log.warn.at(-1), /faltam slots/); assert.equal(sword[0]._source.system.containerId ?? "", "");
   assert.equal(await store(mag.id, ""), true); assert.equal(mag._source.system.containerId, "", "tirou");
   assert.equal(await store("nao-existe", bag.id), false);

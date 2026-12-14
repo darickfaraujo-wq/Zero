@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-const files = ["rules-smoke.mjs", "features.test.mjs", "load-smoke.mjs", "v07.test.mjs", "v08.test.mjs", "v09.test.mjs", "official.test.mjs", "render-sheet.mjs"];
+const files = ["rules-smoke.mjs", "features.test.mjs", "load-smoke.mjs", "v07.test.mjs", "v08.test.mjs", "v09.test.mjs", "official.test.mjs", "ux.test.mjs", "render-sheet.mjs"];
 let failed = 0;
 for (const file of files) {
   const result = spawnSync(process.execPath, [fileURLToPath(new URL(`./${file}`, import.meta.url))], { encoding: "utf8" });

@@ -31,6 +31,20 @@ export const OFFICIAL_USES = {
   "instrumento-de-marcacao": 10
 };
 
+/** Especialização de Acerto Armado de cada arma (o ataque soma só o nível dela). */
+export const WEAPON_SPECS = {
+  "arma-curta": "Arma Curta", "arma-media": "Arma Média", "arma-grande": "Arma Grande", "arma-de-arremesso": "Arma de Arremesso",
+  "disparo-manual": "Disparo Manual", "disparo-mecanico": "Disparo Mecânico", "arma-de-fogo-curta": "Arma de Fogo Curta",
+  "arma-de-fogo-media": "Arma de Fogo Média", "arma-de-fogo-de-precisao": "Arma de Fogo de Precisão", "catalizador": "Catalizador"
+};
+
+/** Itens ligados a uma dura-mater: usar o item pergunta se também faz o teste dela, e o teste pergunta se usa o item. */
+export const LINKED_DURAS = {
+  "kit-de-carpintaria": "carpintaria", "kit-de-costura": "costura", "kit-de-disfarce": "disfarce", "kit-de-eletronica": "eletronica", "kit-de-ferraria": "ferraria",
+  "kit-de-herbalismo": "herbalismo", "kit-de-mecanica": "mecanica", "kit-de-sobrevivencia": "sobrevivencia", "kit-cirurgico": "cirurgia",
+  "equipamento-medico": "primeiros_socorros", "bandagens": "primeiros_socorros", "ervas-medicinais": "primeiros_socorros"
+};
+
 /** Armaduras: redução fixa de dano, teto de Destreza na CA e durabilidade. */
 export const OFFICIAL_ARMOR = {
   "armadura-leve": { reduction: 1, dexMax: 0, durability: 10 },
@@ -50,13 +64,23 @@ export const OFFICIAL_CONTAINERS = [
 ];
 
 const SIZE_NAMES = { P: "Pequeno", M: "Médio", G: "Grande", GG: "Muito grande", E: "Enorme" };
+const SIZE_BY_SLOTS = { 1: "P", 2: "M", 3: "G", 4: "GG", 5: "E" };
+const SIZE_BY_NAME = { pequeno: "P", medio: "M", grande: "G", "muito grande": "GG", enorme: "E" };
+const plain = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-/** Registros (formato do grimório) dos contêineres, para entrarem no mesmo compêndio de equipamentos. */
-export function officialContainerRecords() {
-  return OFFICIAL_CONTAINERS.map(([nome, size, weight, capacityKg, slots, cost]) => ({
-    id: `oficial-conteiner-${slug(nome)}`, nome, descricao: `Contêiner de tamanho ${SIZE_NAMES[size]}. Guarda até ${capacityKg} kg e ${slots} slots de itens; pesa ${String(weight).replace(".", ",")} kg vazio.`,
-    tags: ["Contêiner"], custo_pontos: cost, tamanho: SIZE_NAMES[size], slots: 0, campos_extras: { peso: weight, __size: size, conteiner: { capacidade_kg: capacityKg, slots } }
-  }));
+/** Restrições e tempo de saque de cada contêiner (a descrição do grimório é a fonte; aqui só o que o sistema automatiza). */
+export const CONTAINER_RULES = {
+  "aljava": { accepts: "Flechas/Virotes" },
+  "bandoleira-de-municao": { accepts: ".45, 9mm, .50, .308" }
+};
+
+/** "Os itens podem ser sacados como ação livre" / "ação rápida" / "exige uma ação". */
+export function retrievalOf(description) {
+  const textValue = plain(description);
+  if (/acao livre/.test(textValue)) return "free";
+  if (/acao rapida/.test(textValue)) return "bonus";
+  if (/exige uma acao/.test(textValue)) return "action";
+  return "";
 }
 
 /* ------------------------------------------------------------------ */
@@ -73,10 +97,10 @@ const FIREARMS = {
 
 const piercing = (formula, note = "") => ({ applies: "both", parts: { p0: newDamagePart(formula, damageTypeId("perfurante"), note) } });
 
-function firearmActivities(spec, loose = false) {
+function firearmActivities(spec, loose = false, acerto = "") {
   const [damage, clip, shots, ammo] = spec;
   const list = [
-    newActivity("attack", { id: "disparo", name: "Disparo", activation: "action", damage: piercing(damage), attack: { skill: "acerto_armado", spec: "", attribute: "destreza", bonus: 0, melee: false }, consumable: { enabled: true, value: clip, max: clip, amount: 1, prompt: false, reloadItem: "" } })
+    newActivity("attack", { id: "disparo", name: "Disparo", activation: "action", damage: piercing(damage), attack: { skill: "acerto_armado", spec: acerto, attribute: "destreza", bonus: 0, melee: false }, consumable: { enabled: true, value: clip, max: clip, amount: 1, prompt: false, reloadItem: "" } })
   ];
   if (shots > 1) list.push(newActivity("multiattack", { id: "rajada", name: `Rajada (${shots} tiros)`, activation: "action", multi: { first: "disparo", firstCount: shots, second: "", secondCount: 1 } }));
   list.push(newActivity("reload", { id: "recarregar-pente", name: "Recarregar pente", activation: "action", reload: { itemId: "", activityId: "disparo", amount: clip, full: true, sourceItem: ammo } }));
@@ -104,12 +128,17 @@ function ammoKeyOf(record) {
 export function enhanceEquipment(record, item) {
   const id = slugName(record.nome);
   const system = item.system;
-  const sizeCode = OFFICIAL_SIZES[id] ?? record.campos_extras?.__size;
-  if (sizeCode) system.sizeCode = sizeCode;
+  // tamanho: os slots do grimório (campo `slots_ocupados`) mandam; o texto "tamanho" do grimório às vezes está desatualizado
+  const extra = record.campos_extras ?? {};
+  const sizeCode = SIZE_BY_SLOTS[n(extra.slots_ocupados)] ?? OFFICIAL_SIZES[id] ?? extra.__size ?? SIZE_BY_NAME[plain(record.tamanho)];
+  if (sizeCode) { system.sizeCode = sizeCode; system.size = SIZE_NAMES[sizeCode]; }
+  if (Number.isFinite(Number(extra.valor_medio)) && Number(extra.valor_medio) > 0) system.price = `R$ ${Number(extra.valor_medio).toLocaleString("pt-BR")}`;
   const weight = Number(record.campos_extras?.peso);
   if (Number.isFinite(weight) && weight >= 0) system.weight = weight;
-  const container = record.campos_extras?.conteiner;
-  if (container) system.container = { enabled: true, capacityKg: n(container.capacidade_kg), slots: n(container.slots) };
+  if (extra.peso_maximo !== undefined || extra.slots_itens !== undefined || (record.tags ?? []).some(tag => slug(tag) === "conteiner")) {
+    const rule = CONTAINER_RULES[id] ?? {};
+    system.container = { enabled: true, capacityKg: n(extra.peso_maximo), slots: n(extra.slots_itens), accepts: rule.accepts ?? "", retrieval: retrievalOf(record.descricao) };
+  }
 
   const uses = OFFICIAL_USES[id];
   const activities = { ...system.activities };
@@ -133,6 +162,17 @@ export function enhanceEquipment(record, item) {
     }
   }
 
+  if (id === "dinheiro") {
+    // cada compra equivale a R$ 100; gastar pergunta quanto
+    system.weightActivity = "gastar"; system.boxed = false;
+    activities.gastar = newActivity("utility", { id: "gastar", name: "Gastar", activation: "", target: { type: "self", count: 1 }, consumable: { enabled: true, value: 100, max: 100, amount: 1, prompt: true, reloadItem: "" } });
+  }
+
+  if (LINKED_DURAS[id]) {
+    system.linkedDura = LINKED_DURAS[id];
+    if (!Object.keys(activities).length) activities.usar = newActivity("utility", { id: "usar", name: "Usar", activation: "", target: { type: "self", count: 1 } }); // ferramenta reutilizável
+  }
+
   const armor = OFFICIAL_ARMOR[id];
   if (armor) Object.assign(system, { damageReduction: armor.reduction, armorDexMax: armor.dexMax, durability: armor.durability, durabilityMax: armor.durability });
   if (OFFICIAL_SHIELDS[id]) {
@@ -154,12 +194,14 @@ export function enhanceEquipment(record, item) {
   }
   if (FIREARMS[id]) {
     const first = FIREARMS[id].variants[0];
-    Object.assign(activities, firearmActivities(first, FIREARMS[id].loose));
+    Object.assign(activities, firearmActivities(first, FIREARMS[id].loose, WEAPON_SPECS[id]));
     delete activities.ataque;
-    system.ammo = first[3];
+    system.ammo = first[3]; system.magazine = true; // armas de fogo aceitam pentes
   }
+  const weaponSpec = WEAPON_SPECS[id];
+  if (weaponSpec) for (const [key, activity] of Object.entries(activities)) if (activity.type === "attack" && !activity.attack?.spec) activities[key] = { ...activity, attack: { ...activity.attack, spec: weaponSpec } };
   system.activities = activities;
-  if (isRecordLike(system.extra)) system.extra = Object.fromEntries(Object.entries(system.extra).filter(([key]) => !["__variant", "__size", "__loose", "conteiner"].includes(key))); // campos internos não aparecem na ficha (cópia: o registro original continua intacto)
+  if (isRecordLike(system.extra)) system.extra = Object.fromEntries(Object.entries(system.extra).filter(([key]) => !["__variant", "__size", "__loose", "__spec", "slots_ocupados", "peso_maximo", "slots_itens", "valor_medio"].includes(key))); // campos internos não aparecem na ficha (cópia: o registro original continua intacto)
   return item;
 }
 
@@ -178,7 +220,7 @@ export function firearmVariantRecords(baseRecords) {
     if (!spec) continue;
     spec.variants.slice(1).forEach((variant, index) => {
       const [damage, clip, shots, ammo] = variant;
-      out.push({ ...record, id: `${record.id}-def${index + 2}`, nome: `${spec.name} (pré-definição ${index + 2})`, dano: damage, municao: ammo, campos_extras: { ...record.campos_extras, __variant: variant, __loose: spec.loose, __size: OFFICIAL_SIZES[id] },
+      out.push({ ...record, id: `${record.id}-def${index + 2}`, nome: `${spec.name} (pré-definição ${index + 2})`, dano: damage, municao: ammo, campos_extras: { ...record.campos_extras, __variant: variant, __loose: spec.loose, __size: OFFICIAL_SIZES[id], __spec: WEAPON_SPECS[id] },
         descricao: `${record.descricao}\n\nPré-definição ${index + 2}: ${damage}, pente de ${clip}, ${shots} tiro(s) por ação, munição ${ammo}.` });
     });
   }
@@ -189,8 +231,8 @@ export function firearmVariantRecords(baseRecords) {
 export function applyFirearmVariant(record, item) {
   const variant = record.campos_extras?.__variant;
   if (!variant) return item;
-  item.system.activities = firearmActivities(variant, Boolean(record.campos_extras?.__loose));
-  item.system.ammo = variant[3];
+  item.system.activities = firearmActivities(variant, Boolean(record.campos_extras?.__loose), record.campos_extras?.__spec ?? "");
+  item.system.ammo = variant[3]; item.system.magazine = true;
   return item;
 }
 
@@ -242,7 +284,7 @@ function markActivity(record) {
   const area = !/^\s*1\s*$/.test(text(record.alvos_area));
   return newActivity("effect", {
     id: "marcar", name: "Desenhar marca", activation: "", target: area ? { type: "self", count: 1 } : { type: "creature", count: 1 },
-    cost: { resource: "item", mode: "item", amount: 1, item: "Instrumento De Marcação" },
+    cost: { resource: "item", mode: "item", amount: 1, item: "Instrumento De Marcação", ask: true }, // pergunta se usa o instrumento (sim por padrão)
     effects: { e0: { ...newEffect("mark"), markName: text(record.nome), uses: markUses(record.duracao), duration: text(record.duracao), note: area ? text(record.alvos_area) : "" } }
   });
 }
@@ -261,6 +303,29 @@ export function enhanceSpell(record, item) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Talentos: atividades onde o texto deixa claro o uso                  */
+/* ------------------------------------------------------------------ */
+
+const REST_PATTERN = /\b(?:uma|1)\s+vez\s+(?:por|a cada)\s+descanso\s+(longo|curto)/i;
+const ACTION_PATTERNS = [[/\b(?:usa(?:r|ndo)?|gast(?:a|ar|ando)|como|com|uma)\s+(?:uma\s+|a\s+)?rea[cç][aã]o\b/i, "reaction"], [/a[cç][aã]o r[aá]pida/i, "bonus"], [/\b(?:como|gastando|com|usando)\s+uma\s+a[cç][aã]o\b/i, "action"]];
+
+/**
+ * Talento que se usa de forma ativa: "uma vez por descanso longo/curto" vira uma atividade consumível (1/1, reabastece no descanso)
+ * e a ativação (ação, ação rápida, reação) sai do texto quando ele diz qual é. Os demais talentos são passivos (só texto).
+ */
+export function enhanceTalent(record, item) {
+  const description = text(record.descricao);
+  const rest = description.match(REST_PATTERN)?.[1]?.toLowerCase();
+  const activation = ACTION_PATTERNS.find(([pattern]) => pattern.test(description))?.[1] ?? "";
+  if (!rest && !activation) return item;
+  item.system.activities = pack(newActivity("utility", {
+    id: "usar", name: "Usar", activation, target: { type: "self", count: 1 },
+    ...(rest ? { consumable: { enabled: true, value: 1, max: 1, amount: 1, prompt: false, reloadItem: "", rest: rest === "longo" ? "long" : "short" } } : {})
+  }));
+  return item;
+}
+
+/* ------------------------------------------------------------------ */
 /* Ponto de entrada                                                    */
 /* ------------------------------------------------------------------ */
 
@@ -270,6 +335,7 @@ export function enhanceOfficial(kind, record, item, ctx = null) {
     if (ctx?.shields && OFFICIAL_SHIELDS[slugName(record.nome)]) ctx.shields = ctx.shields.filter(name => name !== record.nome); // o escudo oficial tem a guarda no lugar do bônus de CA
   }
   else if (kind === "magias") enhanceSpell(record, item);
+  else if (kind === "talentos") enhanceTalent(record, item);
   return item;
 }
 
@@ -278,6 +344,6 @@ export function officialPayload(seed) {
   const equipment = [...seed.equipamentos];
   return {
     talentos: seed.talentos, magias: seed.magias,
-    equipamentos: [...equipment, ...firearmVariantRecords(equipment), ...officialContainerRecords()]
+    equipamentos: [...equipment, ...firearmVariantRecords(equipment)]
   };
 }

@@ -2,8 +2,8 @@
  * Ficha de item (ApplicationV2), com editor de atividades no estilo do D&D: cada atividade tem campos próprios
  * (ataque, dano, salvaguarda, cura, efeitos) em vez de JSON.
  */
-import { ZERO_ID, COUNTER_DEFINITIONS, ASPECT_MAX_KEYS, DEFAULT_ASPECT_MAX } from "../data/zero-data.mjs";
-import { SIZES, isContainer, slotCost } from "../rules/carry.mjs";
+import { ZERO_ID, COUNTER_DEFINITIONS, ASPECT_MAX_KEYS, DEFAULT_ASPECT_MAX, TREE_INDEX } from "../data/zero-data.mjs";
+import { SIZES, isContainer, slotCost, containerLayout, canStore } from "../rules/carry.mjs";
 import { n } from "../util.mjs";
 import { HIT_ELIGIBLE_TYPES } from "../rules/activities.mjs";
 import { HandlebarsMixin, ItemSheetV2, enrichHTML, randomID, removeKey } from "../compat.mjs";
@@ -28,7 +28,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
     actions: {
       editImage: ZeroItemSheet.editImage, addActivity: ZeroItemSheet.addActivity, deleteActivity: ZeroItemSheet.deleteActivity,
       addPart: ZeroItemSheet.addPart, deletePart: ZeroItemSheet.deletePart, addEffect: ZeroItemSheet.addEffect, deleteEffect: ZeroItemSheet.deleteEffect,
-      addAspectModifier: ZeroItemSheet.addAspectModifier, deleteAspectModifier: ZeroItemSheet.deleteAspectModifier
+      addAspectModifier: ZeroItemSheet.addAspectModifier, deleteAspectModifier: ZeroItemSheet.deleteAspectModifier, removeFromContainer: ZeroItemSheet.removeFromContainer
     }
   };
 
@@ -79,6 +79,19 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
     await this.item.update({ "system.aspectModifiers": list.filter((entry, index) => index !== Number(target.dataset.index)).map(entry => ({ ...entry })) });
   }
 
+  /** Guarda no contêiner um item solto (arrastado do inventário) respeitando slots e kg. */
+  async storeDropped(data) {
+    if (data?.type !== "Item" || !this.item.parent) return false;
+    const dropped = await fromUuid(data.uuid);
+    if (!dropped || dropped.parent !== this.item.parent) { ui.notifications.warn("Só dá para guardar itens do mesmo personagem."); return false; }
+    return this.item.parent.storeItem(dropped.id, this.item.id);
+  }
+
+  static async removeFromContainer(event, target) {
+    event?.preventDefault?.();
+    return this.item.parent?.storeItem(target.dataset.itemId, "");
+  }
+
   static async addPart(event, target) {
     const count = Object.keys(this.item.system.activities?.[target.dataset.activity]?.damage?.parts ?? {}).length;
     await this.item.update({ [`system.activities.${target.dataset.activity}.damage.parts.${randomID()}`]: { ...newDamagePart("1d6"), sort: count } });
@@ -109,12 +122,15 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
           resource: cost.resource ?? "none", mode: cost.mode ?? "item", amount: n(cost.amount),
           resourceNone: (cost.resource ?? "none") === "none",
           resourceEssence: cost.resource === "essence",
-          resourceStamina: cost.resource === "stamina", resourceItem: cost.resource === "item", itemKey: cost.item ?? "",
+          resourceStamina: cost.resource === "stamina", resourceItem: cost.resource === "item", itemKey: cost.item ?? "", itemAsk: Boolean(cost.ask),
           modeItem: (cost.mode ?? "item") === "item",
           modeOverride: cost.mode === "override"
         },
         isMulti: activity.type === "multiattack", isReload: activity.type === "reload",
         canConsume: !["multiattack", "reload"].includes(activity.type),
+        upgradeOptions: sel([["", "Sempre disponível"], ...(this.item.system.upgrades ?? []).map((upgrade, index) => [String(index), `Melhoria: ${upgrade.name || index + 1}`])], String(full.upgrade ?? "")),
+        consumableRestOptions: sel([["", "Nunca"], ["short", "Descanso curto e longo"], ["long", "Só no descanso longo"]], full.consumable.rest),
+        specOptions: sel([["", "Automática (a de maior nível)"], ...[...new Set([...(TREE_INDEX.duras[full.attack.skill]?.specs ?? []), ...(full.attack.spec ? [full.attack.spec] : []), ...Object.keys(this.item.parent?.system?.skillTree?.duras?.[full.attack.skill]?.specs ?? {})])].map(name => [name, name])], full.attack.spec),
         multiFirstOptions: sel([["", "— Nenhum —"], ...all.filter(entry => entry.type === "attack" && entry.id !== activity.id).map(entry => [entry.id, entry.name || "Ataque"])], full.multi.first),
         multiSecondOptions: sel([["", "— Nenhum —"], ...all.filter(entry => entry.type === "attack" && entry.id !== activity.id).map(entry => [entry.id, entry.name || "Ataque"])], full.multi.second),
         reloadItemOptions: sel([["", "Qualquer item"], ...ownerItems.map(other => [other.id, other.name])], full.consumable.reloadItem),
@@ -154,6 +170,8 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
       attackAttributes: sel(ATTACK_ATTRIBUTES_ITEM, system.attackAttribute),
       sizeOptions: sel([["", "— Sem tamanho —"], ...Object.entries(SIZES).map(([id, size]) => [id, `${size.label} · ${size.slots} slot(s)`])], system.sizeCode),
       slotCostValue: slotCost(system),
+      containerView: isContainer(system) && this.item.parent?.items ? { ...containerLayout(this.item.parent.items, this.item), retrievalLabel: ({ free: "Sacar: ação livre", bonus: "Sacar: ação rápida", action: "Sacar: uma ação" })[system.container.retrieval] ?? "" } : null,
+      duraLinkOptions: sel([["", "Nenhuma"], ...Object.entries(TREE_INDEX.duras).map(([id, dura]) => [id, dura.name])], system.linkedDura),
       containerOptions: sel([["", "Fora de contêiner"], ...[...(this.item.parent?.items ?? [])].filter(other => other.id !== this.item.id && isContainer(other.system)).map(other => [other.id, other.name])], system.containerId),
       weightActivityOptions: sel([["", "Peso fixo"], ...Object.entries(system.activities ?? {}).filter(([, entry]) => entry?.consumable?.enabled).map(([key, entry]) => [key, `${entry.name || "Atividade"} (${entry.consumable.value}/${entry.consumable.max})`])], system.weightActivity),
       raceAspectMax: ASPECT_MAX_KEYS.map(key => ({ key, label: COUNTER_DEFINITIONS[key].label, value: system.aspectMax?.[key] ?? DEFAULT_ASPECT_MAX })),
@@ -169,6 +187,17 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
   _onRender(context, options) {
     super._onRender?.(context, options);
     const root = this.element;
+    const dropZone = root.querySelector("[data-zero-container-drop]");
+    if (dropZone) {
+      dropZone.addEventListener("dragover", event => { event.preventDefault(); dropZone.classList.add("drag-over"); });
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+      dropZone.addEventListener("drop", async event => {
+        event.preventDefault(); dropZone.classList.remove("drag-over");
+        let data = null;
+        try { data = JSON.parse(event.dataTransfer.getData("text/plain")); } catch { /* não é um item */ }
+        await this.storeDropped(data);
+      });
+    }
     root.querySelector("[data-zero-tags]")?.addEventListener("change", event => {
       this.item.update({ "system.tags": event.currentTarget.value.split(",").map(tag => tag.trim()).filter(Boolean) });
     });
