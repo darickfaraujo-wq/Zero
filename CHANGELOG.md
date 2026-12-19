@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.2
+- **Visão do token:** personagens novos já vêm com a visão ativada no token protótipo (cópias e importações mantêm a própria configuração; personagens já criados não mudam).
+
 ## 0.9.1
 - **Grimório de 2026-12-06:** os contêineres e o Dinheiro agora vêm do próprio arquivo (os contêineres embutidos foram removidos para não duplicar); o tamanho segue `slots_ocupados` (o texto "tamanho" de 14 itens do grimório estava desatualizado e é corrigido na importação); `peso_maximo`, `slots_itens` e `valor_medio` viram capacidade, slots e preço; Aljava e Bandoleira só guardam o que dizem, e o tempo de saque aparece. Dinheiro: "Gastar" pergunta quanto.
 - **Sobrecarga:** gerada por nível (1–9 = 1, 2, 3, 4, 6, 9, 13, 18, 24); magia fundamental (nível 0) não gera sobrecarga nem exaustão; a exaustão (+1 por limiar: nível 9 = 17 … nível 1 = 40, cumulativo até o nível da magia) é calculada com a sobrecarga TOTAL já somada à da própria magia; barra invertida (enche da direita para a esquerda, cheia em 40+, sem máximo).

@@ -91,6 +91,10 @@ export class ZeroActor extends ActorBase() {
   async _preCreate(data, options, user) {
     const allowed = await super._preCreate(data, options, user);
     if (allowed === false) return false;
+    // Visão do token ativada por padrão em personagens NOVOS (cópias e importações mantêm a própria configuração).
+    if (this.type === "character" && data.prototypeToken?.sight?.enabled === undefined) {
+      this.updateSource({ prototypeToken: { sight: { enabled: true } } });
+    }
     if (data.system?.resources?.life?.max !== undefined) return;
     const system = this.system;
     const derived = derivedActorStats({ ...system, skillTree: defaultSkillTree() }, []);
