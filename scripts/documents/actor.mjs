@@ -1653,8 +1653,13 @@ export class ZeroActor extends ActorBase() {
     if (!game.user.isGM) return warn("Somente o mestre pode conceder pontos.");
     const value = integer(amount);
     if (!value) return warn("Informe uma quantidade de pontos diferente de zero.");
-    const total = Math.max(0, n(this.system.points.total) + value);
-    await this.update({ "system.points.total": total });
+    const oldTotal = n(this.system.points.total), spent = n(this.system.points.spent);
+    const total = Math.max(0, oldTotal + value);
+    const update = { "system.points.total": total };
+    // Personagem que gastou além do total (ex.: 0/0 com pontos gastos): a concessão cobre o excesso,
+    // para o valor atual subir exatamente o que foi concedido (disponível = total − gastos nunca fica abaixo de 0).
+    if (value > 0 && spent > oldTotal) update["system.points.spent"] = oldTotal;
+    await this.update(update);
     await chat(this, value > 0 ? "Pontos concedidos" : "Pontos retirados", `<p>${value > 0 ? "O mestre concedeu" : "O mestre retirou"} <b>${Math.abs(value)}</b> ponto(s).${reason ? ` Motivo: ${esc(reason)}.` : ""}</p><p>Total: ${total} · gastos: ${n(this.system.points.spent)} · disponíveis: ${Math.max(0, total - n(this.system.points.spent))}.</p>`, { whisper: this._notifyIds(), kind: "points", subtitle: this.name });
     return value;
   }

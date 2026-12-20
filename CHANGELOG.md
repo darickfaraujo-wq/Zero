@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4
+- **Conceder pontos:** o valor atual (disponível) sobe junto com o total. Personagem que já tinha gastado além do total (ex.: 0/0 com pontos gastos) tem o excesso coberto pela concessão.
+- **Pontos atuais editáveis:** no modo de edição, o mestre pode alterar os pontos atuais direto (o total sobe sozinho se o valor passar dele).
+
 ## 0.9.3
 - **Escolha de atividade:** ao clicar no nome da arma/equipamento, os botões mostram o nome da atividade em vez do código (o HTML do botão agora entra depois de o diálogo abrir).
 

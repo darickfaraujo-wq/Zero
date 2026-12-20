@@ -19,7 +19,7 @@ import { getTree, duraLevel } from "../rules/tree.mjs";
 import { WEIGHT_UNIT, CARRY_PER_STRENGTH, canStore } from "../rules/carry.mjs";
 import { woundOptions, activityRollsHit, consumableState } from "../rules/activities.mjs";
 import { activitiesOf } from "../documents/activities.mjs";
-import { TABS, attributeRows, treeRows, counterRows, injuryRows, deityInfo, deityOptions, itemRows, spellGroups, pct, overloadView, clampVitalsSubmit } from "./helpers.mjs";
+import { TABS, attributeRows, treeRows, counterRows, injuryRows, deityInfo, deityOptions, itemRows, spellGroups, pct, overloadView, clampVitalsSubmit, pointsSubmit } from "./helpers.mjs";
 
 const ACTION_LABELS = { action: "Ação", bonus: "Rápida", movement: "Movimento", reaction: "Reação" };
 const pointsAvailable = system => Math.max(0, n(system.points.total) - n(system.points.spent));
@@ -163,7 +163,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   /** Valores atuais de Vida, Stamina, Essência e Sobrecarga: limitados ao intervalo válido antes de gravar. */
   _processFormData(event, form, formData) {
-    return clampVitalsSubmit(super._processFormData(event, form, formData), this.actor);
+    return pointsSubmit(clampVitalsSubmit(super._processFormData(event, form, formData), this.actor), this.actor);
   }
 
   _onRender(context, options) {

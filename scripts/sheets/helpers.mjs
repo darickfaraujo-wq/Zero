@@ -68,6 +68,26 @@ export function clampVitalsSubmit(data, actor) {
   return data;
 }
 
+/**
+ * Pontos atuais (disponíveis) editados à mão na ficha. O disponível é "total − gastos"; ao editá-lo, gravamos os gastos
+ * (e, se o novo valor passar do total, também o total). Só age quando o campo mudou em relação ao valor atual.
+ */
+export function pointsSubmit(data, actor) {
+  if (!data || typeof data !== "object" || !("zeroPointsAvailable" in data)) return data;
+  const raw = data.zeroPointsAvailable;
+  delete data.zeroPointsAvailable;
+  const value = typeof raw === "string" && raw.trim() === "" ? NaN : Number(raw);
+  const points = actor?.system?.points ?? {};
+  const current = Math.max(0, n(points.total) - n(points.spent));
+  if (!Number.isFinite(value) || value < 0 || value === current) return data;
+  data.system ??= {};
+  data.system.points ??= {};
+  const total = Math.max(n(data.system.points.total ?? points.total), value);
+  data.system.points.total = total;
+  data.system.points.spent = total - value;
+  return data;
+}
+
 /** Barra de sobrecarga: sem máximo; acima da escala a barra fica cheia e o valor real continua visível. */
 export function overloadView(overload, { showWhenZero = true } = {}) {
   const raw = Math.max(0, n(overload)), value = Math.round(raw * 10) / 10;

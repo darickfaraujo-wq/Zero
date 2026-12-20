@@ -162,6 +162,7 @@
       <h2>Recursos</h2>
       <div class="zero-fields four">
         <label>Pontos totais <input type="number" name="system.points.total" value="{{points.total}}" {{#unless isGM}}disabled{{/unless}}></label>
+        <label>Pontos atuais <input type="number" min="0" name="zeroPointsAvailable" value="{{points.available}}" title="Pontos disponíveis (total − gastos)" {{#unless isGM}}disabled{{/unless}}></label>
         <label>Vontade <input type="number" name="system.resources.will.value" value="{{vitals.will}}" {{#unless editable}}disabled{{/unless}}></label>
         <label>Exaustão <input type="number" min="0" max="5" name="system.resources.exhaustion.value" value="{{vitals.exhaustion}}" {{#unless editable}}disabled{{/unless}}></label>
       </div>
