@@ -11,12 +11,21 @@ import { ROLL_MODES } from "../chat/chat.mjs";
  * @returns {{key: string, data: FormData|null} | null}  null quando a janela for fechada
  */
 export async function selectDialog({ title, content, buttons, defaultButton = null, onRender = null }) {
+  // Botões com `html`: o rótulo textual (`label`) é o plano B e o HTML entra depois de renderizar,
+  // porque o DialogV2 pode exibir a marcação como texto (aparecia o código em vez do nome).
+  const htmlButtons = Object.entries(buttons).filter(([, button]) => button.html);
+  const fillHtml = root => {
+    for (const [action, button] of htmlButtons) {
+      const element = root?.querySelector?.(`[data-action="${action}"]`);
+      if (element) element.innerHTML = `${button.icon ? `<i class="${button.icon}"></i>` : ""}${button.html}`;
+    }
+  };
   const list = Object.entries(buttons).map(([action, button]) => ({
     action, label: button.label, default: action === defaultButton, ...(button.icon ? { icon: button.icon } : {}), ...(button.class ? { class: button.class } : {}),
     callback: (event, element) => ({ key: action, data: element?.form ? new FormData(element.form) : null })
   }));
   try {
-    const result = await DialogV2().wait({ window: { title }, content, buttons: list, rejectClose: false, modal: false, ...(onRender ? { render: (event, dialog) => onRender(dialog.element ?? event.target) } : {}) });
+    const result = await DialogV2().wait({ window: { title }, content, buttons: list, rejectClose: false, modal: false, ...((onRender || htmlButtons.length) ? { render: (event, dialog) => { const root = dialog.element ?? event.target; fillHtml(root); onRender?.(root); } } : {}) });
     return result && typeof result === "object" ? result : null;
   } catch (error) {
     console.error("Zero | Falha ao abrir o diálogo.", error);

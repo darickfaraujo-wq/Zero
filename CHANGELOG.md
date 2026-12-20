@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.3
+- **Escolha de atividade:** ao clicar no nome da arma/equipamento, os botões mostram o nome da atividade em vez do código (o HTML do botão agora entra depois de o diálogo abrir).
+
 ## 0.9.2
 - **Visão do token:** personagens novos já vêm com a visão ativada no token protótipo (cópias e importações mantêm a própria configuração; personagens já criados não mudam).
 

@@ -309,7 +309,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
       const store = consumableState(activity), fmt = value => Math.round(value * 100) / 100;
       const info = [ACTIVATION_LABELS[activity.activation] ?? "", store ? `${fmt(store.value)}${store.max > 0 ? ` / ${fmt(store.max)}` : ""}` : "", activity.cost?.resource === "essence" ? "essência" : activity.cost?.resource === "stamina" ? "stamina" : ""].filter(Boolean).join(" · ");
       const empty = store && store.value < store.amount;
-      return [activity.id, { icon: `fa-solid ${ACTIVITY_ICONS[activity.type] ?? "fa-bolt"}`, class: `zero-activity-card${empty ? " empty" : ""}`, label: `<span class="act-name">${esc(activity.name || ACTIVITY_TYPES[activity.type])}</span><span class="act-info">${esc(ACTIVITY_TYPES[activity.type] ?? "")}${info ? ` · ${esc(info)}` : ""}</span>` }];
+      return [activity.id, { icon: `fa-solid ${ACTIVITY_ICONS[activity.type] ?? "fa-bolt"}`, class: `zero-activity-card${empty ? " empty" : ""}`, label: activity.name || ACTIVITY_TYPES[activity.type] || "Atividade", html: `<span class="act-name">${esc(activity.name || ACTIVITY_TYPES[activity.type])}</span><span class="act-info">${esc(ACTIVITY_TYPES[activity.type] ?? "")}${info ? ` · ${esc(info)}` : ""}</span>` }];
     }));
     buttons.cancel = { label: "Cancelar" };
     const result = await selectDialog({ title, content: `<div class="zero-dialog zero-activity-picker"><p><img src="${esc(item.img)}" alt=""> ${esc(item.name)}</p></div>`, buttons });
