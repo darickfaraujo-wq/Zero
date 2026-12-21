@@ -49,7 +49,7 @@ function attributeFor(item, activity) {
 
 function rollDataFor(actor, item, attribute) {
   const mods = actor.modifiers(), tree = actor.system.skillTree;
-  return { ...damageRollData(mods, attribute), mag: levelOf(tree, "forca_magica"), prec: levelOf(tree, "precisao_magica"), conj: mods.conjuracao, nivel: n(item.system.level) };
+  return { ...damageRollData(mods, attribute), mag: levelOf(tree, "forca_magica"), prec: levelOf(tree, "precisao_magica"), ps: levelOf(tree, "primeiros_socorros"), conj: mods.conjuracao, nivel: n(item.system.level) };
 }
 
 async function rollDamageParts(activity, data) {
@@ -434,6 +434,12 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   if (type === "multiattack") return runMultiAttack(actor, item, activity, multi, { store, remaining });
   if (type === "reload") return applyReload(actor, item, activity, reloading);
   if (type === "light") return useLightActivity(actor, item, activity);
+  if (type === "utility" && String(activity.roll?.formula ?? "").trim()) {
+    const rolled = await evalFormula(activity.roll.formula, data);
+    if (!rolled) { ui.notifications.warn(`${item.name}: fórmula de rolagem inválida.`); return null; }
+    await chat(actor, `${item.name}: ${activity.name}`, `<p>Rolagem: ${esc(rolled.formula)} = <b>${rolled.total}</b></p>${activity.roll.note ? `<p><small>${esc(activity.roll.note)}</small></p>` : ""}`, { rolls: [rolled.roll], kind: "activity" });
+    return { rolled: true, total: rolled.total };
+  }
 
   let attack = null, damage = null, heal = null, effects = [], save = null, confirmationId = null, confirmDura = null, inherited = false;
   const selfTarget = activity.target?.type === "self";

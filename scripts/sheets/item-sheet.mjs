@@ -153,7 +153,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
           id: entry.id, name: entry.name, selected: Boolean(activity.calls?.[entry.id])
         })),
         canRequireHit: HIT_ELIGIBLE_TYPES.includes(activity.type), requiresHit: Boolean(activity.requiresHit), usesHit: activity.type === "attack" || (Boolean(activity.requiresHit) && HIT_ELIGIBLE_TYPES.includes(activity.type)),
-        isAttack: activity.type === "attack", isDamage: activity.type === "damage", isSave: activity.type === "save", isHeal: activity.type === "heal", isEffect: activity.type === "effect",
+        isAttack: activity.type === "attack", isDamage: activity.type === "damage", isSave: activity.type === "save", isHeal: activity.type === "heal", isEffect: activity.type === "effect", isUtility: activity.type === "utility",
         hasDamage: ["attack", "damage", "save"].includes(activity.type), hasTarget: !["utility", "reload", "multiattack", "light"].includes(activity.type),
         canAnimate: ["attack", "damage", "save", "heal", "effect"].includes(activity.type), animationOptions: sel(ANIMATION_PRESETS, full.animation.preset),
         isLight: activity.type === "light", lightAnimationOptions: sel(lightAnimationList(), full.light.animation), visionModeOptions: sel(visionModeList(), full.light.vision.mode),

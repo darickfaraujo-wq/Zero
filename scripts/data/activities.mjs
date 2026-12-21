@@ -42,12 +42,14 @@ export function newActivity(type, overrides = {}) {
     damage: { applies: "both", parts: {} },
     heal: { formula: "" },
     light: newLight(),
+    // Rolagem de utilidade (talentos de bônus em dado): rola a fórmula e mostra no chat com a observação.
+    roll: { formula: "", note: "" },
     // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
     animation: { preset: "", customColor: false, color: "#ffffff" },
     effects: {}
   };
   const merged = { ...base, ...overrides, id };
-  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
+  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation", "roll"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
   merged.light = newLight(overrides.light ?? {});
   return merged;
 }

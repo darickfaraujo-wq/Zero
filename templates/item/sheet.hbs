@@ -254,6 +254,14 @@
         <div class="zero-fields"><label>Fórmula <input type="text" name="system.activities.{{id}}.heal.formula" value="{{heal.formula}}" placeholder="1d6 + @mod" {{#unless @root.editable}}disabled{{/unless}}></label></div>
         {{/if}}
 
+        {{#if isUtility}}
+        <h4>Rolagem (opcional)</h4>
+        <div class="zero-fields">
+          <label>Fórmula <input type="text" name="system.activities.{{id}}.roll.formula" value="{{roll.formula}}" placeholder="1d4" {{#unless @root.editable}}disabled{{/unless}}></label>
+          <label>Observação <input type="text" name="system.activities.{{id}}.roll.note" value="{{roll.note}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+        </div>
+        {{/if}}
+
         {{#if isEffect}}
         <h4>Efeitos</h4>
         {{#each effects}}
