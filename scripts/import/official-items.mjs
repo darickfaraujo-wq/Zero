@@ -6,6 +6,7 @@ import { n, slug } from "../util.mjs";
 import { newActivity, newDamagePart, newEffect } from "../data/activities.mjs";
 import { damageTypeId } from "../data/damage-types.mjs";
 import { parseDamage } from "../rules/items.mjs";
+import { applyOfficialAnimation } from "./official-animations.mjs";
 
 const text = value => typeof value === "string" ? value.trim() : value == null ? "" : String(value).trim();
 const pack = (...list) => Object.fromEntries(list.map((activity, index) => [activity.id, { ...activity, sort: index }]));
@@ -279,6 +280,19 @@ export function markUses(duration) {
   return match ? Number(match[1]) : 0;
 }
 
+const typedDamage = (formula, type, note = "") => ({ applies: "both", parts: { p0: newDamagePart(formula, damageTypeId(type), note) } });
+const tempLife = amount => ({ e0: { ...newEffect("temp"), amount, mode: "highest" } });
+const oneTarget = { type: "creature", count: 1 };
+
+/** Marcas (Desenhos) cujo texto tem rolagem: além de desenhar a marca, uma atividade rola o efeito. */
+const MARK_EXTRAS = {
+  "cura-hipotetica": () => [newActivity("effect", { id: "vida-temp", name: "Vida temporária (2d4+2)", activation: "", target: oneTarget, effects: tempLife("2d4+2") })],
+  "falso-vigor": () => [newActivity("effect", { id: "vida-temp", name: "Vida temporária (1d4)", activation: "", target: oneTarget, effects: tempLife("1d4") })],
+  "municao-explosiva": () => [newActivity("damage", { id: "explosiva", name: "Munição explosiva", activation: "", target: oneTarget, damage: typedDamage("1d4", "fogo", "por munição marcada") })],
+  "relampago": () => [newActivity("damage", { id: "raio", name: "Dano de raio extra", activation: "", target: oneTarget, damage: typedDamage("1d6", "eletrico", "extra da arma") })],
+  "superaquecimento": () => [newActivity("damage", { id: "calor", name: "Dano de fogo extra", activation: "", target: oneTarget, damage: typedDamage("1d6", "fogo", "extra da arma") })]
+};
+
 /** Atividade que desenha a marca: gasta 1 uso do Instrumento de Marcação e registra a marca no alvo. */
 function markActivity(record) {
   const area = !/^\s*1\s*$/.test(text(record.alvos_area));
@@ -296,7 +310,7 @@ export function enhanceSpell(record, item) {
   if (/^especial$/i.test(text(record.nivel))) { system.level = 0; system.levelLabel = "Especial"; system.overload = 0; }
   const tags = (record.tags ?? []).map(slug);
   let list = null;
-  if (tags.includes("desenhos")) list = [markActivity(record)];
+  if (tags.includes("desenhos")) list = [markActivity(record), ...(MARK_EXTRAS[id]?.() ?? [])];
   else if (SPELL_SPECS[id]) list = SPELL_SPECS[id](spell);
   if (list) system.activities = pack(...list);
   return item;
@@ -306,6 +320,29 @@ export function enhanceSpell(record, item) {
 /* Talentos: atividades onde o texto deixa claro o uso                  */
 /* ------------------------------------------------------------------ */
 
+const heal = (id, name, formula, activation = "action", extra = {}) => newActivity("heal", { id, name, activation, target: oneTarget, heal: { formula }, ...extra });
+
+/** Talentos cujo texto tem rolagem de dados: a atividade faz a rolagem (cura, vida temporária, dano) no alvo. */
+const TALENT_SPECS = {
+  "acrescimo": () => [newActivity("effect", { id: "vida-extra", name: "Vida extra (2d4)", activation: "", target: oneTarget, effects: tempLife("2d4") })],
+  "armadilha-improvisada": () => [
+    newActivity("save", { id: "armadilha", name: "Armadilha", activation: "", target: oneTarget, save: { dura: "destreza", dc: "10", onSuccess: "none" }, damage: spellDamage("1d6"), calls: { contido: true } }),
+    newActivity("effect", { id: "contido", name: "Contido (1 rodada)", activation: "", effects: conditionEffect("contido") })
+  ],
+  "cicatrizacao-leve": () => [heal("tratar", "Tratar ferida leve", "1d4")],
+  "cirurgia-relampago": () => [heal("sutura-rapida", "Sutura rápida (ação completa)", "2d6")],
+  "curativo-reforcado": () => [newActivity("effect", { id: "vida-temp", name: "Vida temporária (Remendar)", activation: "", target: oneTarget, effects: tempLife("1d4") })],
+  "dano-furtivo": () => [newActivity("damage", { id: "furtivo", name: "Dano furtivo", activation: "", target: oneTarget, damage: spellDamage("1d6", "adicional ao atacar furtivamente") })],
+  "reanimar": () => [heal("reanimar", "Levantar aliado", "1d4")],
+  "remendar": () => [heal("remendar", "Remendar ferida leve", "2d6")],
+  "repouso-cuidado": () => [heal("repouso", "Cuidar no descanso (até 3 aliados)", "1d4 + @ps", "", { target: { type: "creature", count: 3 } })],
+  "sutura": () => [heal("sutura", "Suturar ferida grave", "4d6", "")],
+  // Bônus em dado que o jogador soma por conta própria: a atividade só rola e mostra o resultado
+  "inspiracao": () => [newActivity("utility", { id: "inspirar", name: "Inspirar (+1d4)", activation: "reaction", target: { type: "self", count: 1 }, roll: { formula: "1d4", note: "Soma em uma salvaguarda sua ou de um aliado à vista." } })],
+  "caminho-arcano": () => [newActivity("utility", { id: "condensador", name: "Condensador de Magia (+1d4 por objeto)", activation: "", target: { type: "self", count: 1 }, roll: { formula: "1d4", note: "Dano extra da magia, por objeto flutuante gasto (máx. 2 por magia)." } })],
+  "arma-de-ocasiao": () => [newActivity("utility", { id: "improvisada", name: "Dano de objeto improvisado", activation: "", target: { type: "self", count: 1 }, roll: { formula: "1d4 + @mod", note: "Conta como arma curta e não sofre desvantagem para acertar." } })]
+};
+
 const REST_PATTERN = /\b(?:uma|1)\s+vez\s+(?:por|a cada)\s+descanso\s+(longo|curto)/i;
 const ACTION_PATTERNS = [[/\b(?:usa(?:r|ndo)?|gast(?:a|ar|ando)|como|com|uma)\s+(?:uma\s+|a\s+)?rea[cç][aã]o\b/i, "reaction"], [/a[cç][aã]o r[aá]pida/i, "bonus"], [/\b(?:como|gastando|com|usando)\s+uma\s+a[cç][aã]o\b/i, "action"]];
 
@@ -314,6 +351,8 @@ const ACTION_PATTERNS = [[/\b(?:usa(?:r|ndo)?|gast(?:a|ar|ando)|como|com|uma)\s+
  * e a ativação (ação, ação rápida, reação) sai do texto quando ele diz qual é. Os demais talentos são passivos (só texto).
  */
 export function enhanceTalent(record, item) {
+  const spec = TALENT_SPECS[slugName(record.nome)];
+  if (spec) { item.system.activities = pack(...spec()); return item; }
   const description = text(record.descricao);
   const rest = description.match(REST_PATTERN)?.[1]?.toLowerCase();
   const activation = ACTION_PATTERNS.find(([pattern]) => pattern.test(description))?.[1] ?? "";
@@ -336,6 +375,7 @@ export function enhanceOfficial(kind, record, item, ctx = null) {
   }
   else if (kind === "magias") enhanceSpell(record, item);
   else if (kind === "talentos") enhanceTalent(record, item);
+  if (kind === "magias" || kind === "equipamentos" || kind === "talentos") applyOfficialAnimation(record.nome, item); // animação e cor próprias de cada item
   return item;
 }
 
