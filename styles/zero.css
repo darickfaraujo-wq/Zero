@@ -380,3 +380,37 @@
   .zero .spec-input { width: 48px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .zero * { transition: none !important; } }
+
+/* ---------- esconder o que o filtro tira (vale mesmo com display flex/grid) ---------- */
+.zero [hidden] { display: none !important; }
+
+/* ---------- seletor de atividades (nome do equipamento / macro) ---------- */
+.zero-picker .window-content { padding: 10px 12px; }
+.zero-picker-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 0 10px; border-bottom: 1px solid rgba(128,128,128,.35); }
+.zero-picker-head img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(128,128,128,.4); }
+.zero-picker-head .info { flex: 1; min-width: 140px; }
+.zero-picker-head .info b { display: block; font-size: 1.15em; }
+.zero-picker-head .info small { opacity: .7; }
+.zero-picker-head .chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.zero-picker-head .chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 10px; font-size: .8em; font-weight: 600; background: rgba(128,128,128,.2); }
+.zero-picker-head .chip.low { background: rgba(192,57,43,.2); color: #c0392b; }
+.zero-picker .form-footer, .zero-picker .dialog-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.zero-picker [data-action="cancel"] { grid-column: 1 / -1; }
+.zero-picker button.zero-activity-card { height: auto; align-items: start; padding: 8px 10px; }
+.zero-picker .zero-activity-card > i { grid-row: 1; margin-top: 2px; font-size: 1.4em; }
+.zero-picker .act-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.zero-picker .act-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.zero-picker .act-name { font-weight: 700; overflow-wrap: anywhere; }
+.zero-picker .act-type { font-size: .72em; text-transform: uppercase; letter-spacing: .08em; opacity: .65; white-space: nowrap; }
+.zero-picker .act-detail { font-size: .82em; opacity: .85; }
+.zero-picker .act-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.zero-picker .act-chips em { font-style: normal; font-size: .72em; font-weight: 600; padding: 0 6px; border-radius: 9px; background: rgba(128,128,128,.22); }
+.zero-picker .act-chips em.low { background: rgba(192,57,43,.22); color: #c0392b; }
+.zero-picker .act-chips em.light.on { background: rgba(241,198,109,.35); color: #8a5a00; }
+.zero-picker .zero-activity-card.light > i { color: #d89a2b; }
+.zero-picker .zero-activity-card.empty { opacity: .5; }
+@media (max-width: 560px) { .zero-picker .form-footer, .zero-picker .dialog-buttons { grid-template-columns: 1fr; } }
+
+/* ---------- luz ligada e formulário da atividade Iluminar ---------- */
+.zero .zero-card .pool.lit { background: rgba(241,198,109,.35); color: #8a5a00; }
+.zero .zero-light .zero-hint { margin: 0 0 6px; font-size: .85em; opacity: .75; }

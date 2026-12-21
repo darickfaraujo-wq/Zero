@@ -18,17 +18,17 @@
     <div class="zero-vitals">
       <div class="zero-bar life">
         <div class="zero-bar-head"><span><i class="fa-solid fa-heart"></i> Vida</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.life.value" value="{{vitalsRaw.life}}" min="0" max="{{vitals.life.max}}" step="any" aria-label="Vida atual">{{else}}{{vitals.life.value}}{{/if}} / {{vitals.life.max}}</b>
-          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="damage" title="Aplicar dano"><i class="fa-solid fa-minus"></i></button><button type="button" data-action="op" data-op="vital" data-kind="heal" title="Curar"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
+          {{#if editable}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="damage" title="Aplicar dano"><i class="fa-solid fa-minus"></i></button><button type="button" data-action="op" data-op="vital" data-kind="heal" title="Curar"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
         <div class="zero-bar-track"><i style="width:{{vitals.life.pct}}%"></i></div>
       </div>
       <div class="zero-bar temp" title="Vida temporária: absorve o dano antes da Vida">
         <div class="zero-bar-head"><span><i class="fa-solid fa-shield-heart"></i> Vida temporária</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.life.temp" value="{{vitalsRaw.temp}}" min="0" step="any" aria-label="Vida temporária">{{else}}{{vitals.temp.value}}{{/if}}</b>
-          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="temp" title="Conceder vida temporária"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
+          {{#if editable}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="temp" title="Conceder vida temporária"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
         <div class="zero-bar-track"><i style="width:{{vitals.temp.pct}}%"></i></div>
       </div>
       <div class="zero-bar stamina">
         <div class="zero-bar-head"><span><i class="fa-solid fa-bolt"></i> Stamina</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.stamina.value" value="{{vitalsRaw.stamina}}" min="0" max="{{vitals.stamina.max}}" step="any" aria-label="Stamina atual">{{else}}{{vitals.stamina.value}}{{/if}} / {{vitals.stamina.max}}</b>
-          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="stamina" title="Alterar stamina"><i class="fa-solid fa-plus-minus"></i></button></span>{{/if}}</div>
+          {{#if editable}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="stamina" title="Alterar stamina"><i class="fa-solid fa-plus-minus"></i></button></span>{{/if}}</div>
         <div class="zero-bar-track"><i style="width:{{vitals.stamina.pct}}%"></i></div>
       </div>
       {{#if vitals.essence.max}}<div class="zero-bar essence">

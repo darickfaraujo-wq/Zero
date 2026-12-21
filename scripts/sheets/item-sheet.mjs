@@ -10,13 +10,24 @@ import { HandlebarsMixin, ItemSheetV2, enrichHTML, randomID, removeKey } from ".
 import { CONDITIONS } from "../data/conditions.mjs";
 import {
   ACTIVITY_TYPES, ACTIVITY_ICONS, ACTIVATIONS, TARGET_TYPES, ATTACK_SKILLS, ATTACK_ATTRIBUTES, DAMAGE_APPLIES, SAVE_SUCCESS,
-  EFFECT_KINDS, EFFECT_MODES, newActivity, newDamagePart, newEffect, orderedEntries
+  EFFECT_KINDS, EFFECT_MODES, LIGHT_ANIMATIONS, newActivity, newDamagePart, newEffect, orderedEntries
 } from "../data/activities.mjs";
 import { damageTypeOptions } from "../documents/damage-types.mjs";
+import { ANIMATION_PRESETS } from "../rules/animation.mjs";
+import { previewAnimation } from "../vfx/animations.mjs";
 
 const ATTACK_ATTRIBUTES_ITEM = [["forca", "Força"], ["destreza", "Destreza"], ["acuidade", "Acuidade (maior entre Força e Destreza)"], ["conjuracao", "Atributo de conjuração"]];
 const ITEM_TYPES_WITH_ACTIVITIES = ["weapon", "equipment", "spell", "talent", "feature", "modification"];
 const sel = (list, value) => list.map(([id, label]) => ({ id, label, selected: id === value }));
+/** Animações de luz e modos de visão do Foundry em uso (com a lista padrão como plano B). */
+const lightAnimationList = () => {
+  const found = Object.entries(globalThis.CONFIG?.Canvas?.lightAnimations ?? {}).map(([id, entry]) => [id, game.i18n.localize(entry?.label ?? id)]);
+  return found.length ? [["", "Nenhuma"], ...found] : LIGHT_ANIMATIONS;
+};
+const visionModeList = () => {
+  const found = Object.entries(globalThis.CONFIG?.Canvas?.visionModes ?? {}).map(([id, entry]) => [id, game.i18n.localize(entry?.label ?? id)]);
+  return [["", "Não alterar o modo"], ...(found.length ? found : [["basic", "Básica"], ["darkvision", "Visão no escuro"], ["monochromatic", "Monocromática"], ["tremorsense", "Sentido de tremor"], ["lightAmplification", "Amplificação de luz"]])];
+};
 const SAVE_DURAS = [["forca_magica", "Força mágica"], ...ATTACK_SKILLS.filter(([id]) => id !== "acerto_armado"), ["acerto_armado", "Acerto Armado"]];
 
 export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
@@ -28,7 +39,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
     actions: {
       editImage: ZeroItemSheet.editImage, addActivity: ZeroItemSheet.addActivity, deleteActivity: ZeroItemSheet.deleteActivity,
       addPart: ZeroItemSheet.addPart, deletePart: ZeroItemSheet.deletePart, addEffect: ZeroItemSheet.addEffect, deleteEffect: ZeroItemSheet.deleteEffect,
-      addAspectModifier: ZeroItemSheet.addAspectModifier, deleteAspectModifier: ZeroItemSheet.deleteAspectModifier, removeFromContainer: ZeroItemSheet.removeFromContainer
+      addAspectModifier: ZeroItemSheet.addAspectModifier, deleteAspectModifier: ZeroItemSheet.deleteAspectModifier, removeFromContainer: ZeroItemSheet.removeFromContainer, previewAnimation: ZeroItemSheet.previewAnimation
     }
   };
 
@@ -92,6 +103,8 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
     return this.item.parent?.storeItem(target.dataset.itemId, "");
   }
 
+  static async previewAnimation(event, target) { event?.preventDefault?.(); previewAnimation(this.item, target.dataset.activity); }
+
   static async addPart(event, target) {
     const count = Object.keys(this.item.system.activities?.[target.dataset.activity]?.damage?.parts ?? {}).length;
     await this.item.update({ [`system.activities.${target.dataset.activity}.damage.parts.${randomID()}`]: { ...newDamagePart("1d6"), sort: count } });
@@ -127,7 +140,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
           modeOverride: cost.mode === "override"
         },
         isMulti: activity.type === "multiattack", isReload: activity.type === "reload",
-        canConsume: !["multiattack", "reload"].includes(activity.type),
+        canConsume: !["multiattack", "reload", "light"].includes(activity.type),
         upgradeOptions: sel([["", "Sempre disponível"], ...(this.item.system.upgrades ?? []).map((upgrade, index) => [String(index), `Melhoria: ${upgrade.name || index + 1}`])], String(full.upgrade ?? "")),
         consumableRestOptions: sel([["", "Nunca"], ["short", "Descanso curto e longo"], ["long", "Só no descanso longo"]], full.consumable.rest),
         specOptions: sel([["", "Automática (a de maior nível)"], ...[...new Set([...(TREE_INDEX.duras[full.attack.skill]?.specs ?? []), ...(full.attack.spec ? [full.attack.spec] : []), ...Object.keys(this.item.parent?.system?.skillTree?.duras?.[full.attack.skill]?.specs ?? {})])].map(name => [name, name])], full.attack.spec),
@@ -141,7 +154,9 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
         })),
         canRequireHit: HIT_ELIGIBLE_TYPES.includes(activity.type), requiresHit: Boolean(activity.requiresHit), usesHit: activity.type === "attack" || (Boolean(activity.requiresHit) && HIT_ELIGIBLE_TYPES.includes(activity.type)),
         isAttack: activity.type === "attack", isDamage: activity.type === "damage", isSave: activity.type === "save", isHeal: activity.type === "heal", isEffect: activity.type === "effect",
-        hasDamage: ["attack", "damage", "save"].includes(activity.type), hasTarget: !["utility", "reload", "multiattack"].includes(activity.type),
+        hasDamage: ["attack", "damage", "save"].includes(activity.type), hasTarget: !["utility", "reload", "multiattack", "light"].includes(activity.type),
+        canAnimate: ["attack", "damage", "save", "heal", "effect"].includes(activity.type), animationOptions: sel(ANIMATION_PRESETS, full.animation.preset),
+        isLight: activity.type === "light", lightAnimationOptions: sel(lightAnimationList(), full.light.animation), visionModeOptions: sel(visionModeList(), full.light.vision.mode),
         activationOptions: sel(ACTIVATIONS, full.activation), targetOptions: sel(TARGET_TYPES, full.target.type),
         skillOptions: sel(ATTACK_SKILLS, full.attack.skill), attributeOptions: sel(ATTACK_ATTRIBUTES, full.attack.attribute),
         appliesOptions: sel(DAMAGE_APPLIES, full.damage.applies), saveDuraOptions: sel(SAVE_DURAS, full.save.dura), saveSuccessOptions: sel(SAVE_SUCCESS, full.save.onSuccess),

@@ -2,8 +2,8 @@
  * Atividades de itens (modelo parecido com o do D&D): cada item pode ter várias atividades — ataque, apenas dano,
  * salvaguarda, cura, efeito (aspectos, stamina, vida, condições) ou utilidade — configuradas por formulário.
  */
-export const ACTIVITY_TYPES = { attack: "Ataque", multiattack: "Multi-ataque", damage: "Dano", save: "Salvaguarda", heal: "Cura", effect: "Efeito", reload: "Recarga", utility: "Utilidade" };
-export const ACTIVITY_ICONS = { attack: "fa-burst", multiattack: "fa-burst", reload: "fa-rotate", damage: "fa-droplet", save: "fa-shield-halved", heal: "fa-heart-pulse", effect: "fa-wand-sparkles", utility: "fa-circle-info" };
+export const ACTIVITY_TYPES = { attack: "Ataque", multiattack: "Multi-ataque", damage: "Dano", save: "Salvaguarda", heal: "Cura", effect: "Efeito", reload: "Recarga", light: "Iluminar", utility: "Utilidade" };
+export const ACTIVITY_ICONS = { attack: "fa-burst", multiattack: "fa-burst", reload: "fa-rotate", light: "fa-lightbulb", damage: "fa-droplet", save: "fa-shield-halved", heal: "fa-heart-pulse", effect: "fa-wand-sparkles", utility: "fa-circle-info" };
 export const ACTIVATIONS = [["", "Nenhuma"], ["action", "Ação"], ["bonus", "Ação rápida"], ["movement", "Movimento"], ["reaction", "Reação"], ["free", "Livre"]];
 export const TARGET_TYPES = [["creature", "Criatura(s)"], ["self", "Pessoal"], ["area", "Área"], ["none", "Sem alvo"]];
 export const ATTACK_SKILLS = [["acerto_armado", "Acerto Armado (armas)"], ["precisao_magica", "Precisão mágica (magias)"], ["artilharia", "Artilharia (armas de veículo)"]];
@@ -11,6 +11,13 @@ export const ATTACK_ATTRIBUTES = [["item", "Do item"], ["forca", "Força"], ["de
 export const DAMAGE_APPLIES = [["both", "Stamina e Vida"], ["stamina", "Somente Stamina"], ["life", "Somente Vida"]];
 export const SAVE_SUCCESS = [["none", "Não sofre dano"], ["half", "Metade do dano"]];
 export const EFFECT_KINDS = [["aspect", "Aspecto"], ["stamina", "Stamina"], ["life", "Vida"], ["temp", "Vida temporária"], ["guard", "Guarda (reduz o próximo dano)"], ["condition", "Condição"], ["mark", "Marca no corpo"]];
+/** Animações de luz padrão do Foundry (a lista real vem de CONFIG.Canvas.lightAnimations quando disponível). */
+export const LIGHT_ANIMATIONS = [["", "Nenhuma"], ["torch", "Tocha"], ["pulse", "Pulsar"], ["chroma", "Cromática"], ["wave", "Onda"], ["fog", "Névoa"], ["sunburst", "Explosão solar"], ["dome", "Cúpula"], ["emanation", "Emanação"], ["hexa", "Hexágonos"], ["ghost", "Fantasma"], ["energy", "Energia"], ["vortex", "Vórtice"], ["witchwave", "Onda bruxa"], ["rainbowswirl", "Redemoinho arco-íris"], ["radialrainbow", "Arco-íris radial"], ["fairy", "Fada"], ["grid", "Grade"], ["starlight", "Luz estelar"], ["smokepatch", "Fumaça"]];
+/** Luz e visão que a atividade «Iluminar» aplica ao token (distâncias na unidade da cena). `vision.enabled` liga a alteração da visão. */
+export const newLight = (overrides = {}) => ({
+  bright: 3, dim: 6, angle: 360, color: "#ff9d00", alpha: 0.25, luminosity: 0.5, animation: "torch", animationSpeed: 5, animationIntensity: 5,
+  ...overrides, vision: { enabled: false, range: 0, mode: "", ...(overrides.vision ?? {}) }
+});
 export const EFFECT_MODES = [["increase", "Aumenta"], ["decrease", "Diminui"], ["apply", "Aplica"], ["remove", "Remove"]];
 
 /** Dura-mater cuja confirmação de sucesso vale para cada tipo de uso. */
@@ -19,7 +26,7 @@ export const CONFIRM_DURA = { weapon: "acerto_armado", spell: "precisao_magica",
 export function newActivity(type, overrides = {}) {
   const id = overrides.id ?? `a${Math.random().toString(36).slice(2, 10)}`;
   const base = {
-    id, type, name: ACTIVITY_TYPES[type] ?? "Atividade", sort: 0, activation: type === "utility" ? "" : "action",
+    id, type, name: ACTIVITY_TYPES[type] ?? "Atividade", sort: 0, activation: type === "utility" ? "" : type === "light" ? "free" : "action",
     target: { type: "creature", count: 1 }, range: "", description: "",
     cost: { resource: "none", mode: "item", amount: 0, item: "" },
     calls: {}, requiresHit: false, upgrade: "", // upgrade: índice da melhoria que libera esta atividade ("" = sempre disponível)
@@ -34,10 +41,14 @@ export function newActivity(type, overrides = {}) {
     save: { dura: "forca_magica", dc: "10 + @mag + @conj", onSuccess: "none" },
     damage: { applies: "both", parts: {} },
     heal: { formula: "" },
+    light: newLight(),
+    // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
+    animation: { preset: "", customColor: false, color: "#ffffff" },
     effects: {}
   };
   const merged = { ...base, ...overrides, id };
-  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
+  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
+  merged.light = newLight(overrides.light ?? {});
   return merged;
 }
 

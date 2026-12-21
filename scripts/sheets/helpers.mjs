@@ -147,7 +147,9 @@ export function treeRows(actor) {
           canUpgrade, canTrain: def.practice && baseEffectiveLevel >= 1 && successPoints >= 1,
           canBuy: creating && available >= 1, canDowngrade: baseEffectiveLevel >= 1, canRestore: Boolean(entry.redoLevels?.[baseEffectiveLevel + 1]),
           great: tree.greatSuccesses.includes(def.id), greatAvailable: tree.greatSuccesses.length < 2 || tree.greatSuccesses.includes(def.id),
-          favorite: (system.favorites ?? []).includes(def.id), piaName: pia.name, araName: ara.name
+          favorite: (system.favorites ?? []).includes(def.id), piaName: pia.name, araName: ara.name,
+          // a busca acha a dura-mater (ex.: Equitação) pelo nome, sigla do atributo, especializações, descrição, aracnoide e pia-mater, sem acento nem maiúsculas
+          searchText: slug([def.name, def.attribute ? ATTRIBUTE_ABBR[def.attribute] : "", ...specNames, def.description, ara.name, pia.name].join(" "))
         };
       });
       return {
@@ -205,12 +207,12 @@ export const deityOptions = selected => [{ id: "", name: "—", selected: !selec
  * Munição de uma arma: o que está carregado (atividade de ataque consumível) e o estoque do calibre no inventário
  * (a atividade de recarga aponta o item de origem). null se a arma não usa munição.
  */
-function ammoOf(system, actor) {
+export function ammoOf(system, actor) {
   const activities = Object.values(system.activities ?? {});
   const gun = activities.find(activity => activity.type === "attack" && consumableState(activity));
   if (!gun) return null;
   const store = consumableState(gun), reload = activities.find(activity => activity.type === "reload" && activity.reload?.sourceItem);
-  const key = reload?.reload?.sourceItem ?? "";
+  const key = reload?.reload?.sourceItem || system.ammo || "";
   return { loaded: Math.round(store.value * 100) / 100, max: Math.round(store.max * 100) / 100, key, stock: key && actor?.items ? Math.round(stockAvailable(actor.items, key) * 100) / 100 : null, empty: store.value <= 0 };
 }
 
@@ -224,7 +226,7 @@ export function itemRows(items, actor, { learnable = false } = {}) {
       quantity: n(system.quantity, 1), weight: n(system.weight), totalWeight: itemWeight(system), weightUnit: WEIGHT_UNIT,
       sizeCode: system.sizeCode ?? "", sizeLabel: SIZES[system.sizeCode]?.label ?? "", slots: slotCost(system) * n(system.quantity, 1), isContainer: isContainer(system),
       pools: Object.values(system.activities ?? {}).map(activity => ({ activity, store: consumableState(activity) })).filter(entry => entry.store).map(({ activity, store }) => ({ name: activity.name, value: Math.round(store.value * 100) / 100, max: Math.round(store.max * 100) / 100, low: store.max > 0 && store.value / store.max <= 0.25 })),
-      ammo: ammoOf(system, actor),
+      ammo: ammoOf(system, actor), lit: Boolean(item.flags?.zero?.light?.on),
       containerName: system.containerId ? (actor?.items?.get?.(system.containerId)?.name ?? "") : "", usePct: Math.round(usageFraction(system) * 100), hasUses: Boolean(system.weightActivity),
       activities: orderedEntries(system.activities).map(activity => ({ id: activity.id, name: activity.name, type: activity.type, icon: ACTIVITY_ICONS[activity.type] ?? "fa-circle", damage: orderedEntries(activity.damage?.parts).map(part => `${part.formula}${part.type ? ` ${damageTypeName(part.type)}` : ""}`).join(" + ") })),
       cost: n(system.cost), learned: Boolean(system.learned) || n(system.cost) === 0, needsLearning: n(system.cost) > 0 && !system.learned,

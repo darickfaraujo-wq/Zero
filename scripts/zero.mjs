@@ -21,6 +21,9 @@ import { openGrantPointsDialog } from "./apps/grant-points.mjs";
 import { ActorBase, ItemBase, SheetConfig } from "./compat.mjs";
 import { getTree, hasLegacyGeneralLevel } from "./rules/tree.mjs";
 import { objectUpdate } from "./util.mjs";
+import { registerLightHooks, dropItemOnMap } from "./documents/light.mjs";
+import { registerAnimationSocket } from "./vfx/animations.mjs";
+import { registerItemMacroHook, useItemMacro } from "./apps/activity-picker.mjs";
 
 const TEMPLATES = [`systems/${ZERO_ID}/templates/actor/sheet.hbs`, `systems/${ZERO_ID}/templates/actor/creature.hbs`, `systems/${ZERO_ID}/templates/actor/parts/aspects.hbs`, `systems/${ZERO_ID}/templates/item/sheet.hbs`];
 
@@ -40,6 +43,7 @@ Hooks.once("init", () => {
   game.settings.register(ZERO_ID, "stackWeb", { name: "ZERO.Settings.StackWeb.Name", hint: "ZERO.Settings.StackWeb.Hint", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(ZERO_ID, "practiceOnly", { name: "ZERO.Settings.PracticeOnly.Name", hint: "ZERO.Settings.PracticeOnly.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "playersFreeInsert", { name: "ZERO.Settings.PlayersFreeInsert.Name", hint: "ZERO.Settings.PlayersFreeInsert.Hint", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(ZERO_ID, "animations", { name: "ZERO.Settings.Animations.Name", hint: "ZERO.Settings.Animations.Hint", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "woundEffects", { scope: "world", config: false, type: Array, default: [] });
   game.settings.register(ZERO_ID, "schemaVersion", { scope: "world", config: false, type: String, default: "0.0.0" });
   game.settings.register(ZERO_ID, "officialSeed", { scope: "world", config: false, type: String, default: "" });
@@ -59,6 +63,8 @@ Hooks.on("renderChatMessageHTML", activateChatListeners);
 registerCombatHooks();
 registerActorSocketHandlers();
 registerDamageTypeHooks();
+registerLightHooks();
+registerItemMacroHook();
 
 function addDirectoryButton(html, className, icon, label, handler) {
   const root = html instanceof HTMLElement ? html : html?.[0];
@@ -130,6 +136,7 @@ async function migrateWorld() {
 
 Hooks.once("ready", async () => {
   initSocket();
+  registerAnimationSocket();
   const call = (method, ...args) => actor => actor?.[method]?.(...args);
   game.zero = { version: SYSTEM_VERSION, api: {
     rollDura: (actor, id, data) => actor?.rollDura?.(id, data), rollAttribute: (actor, key, data) => actor?.rollAttribute?.(key, data),
@@ -147,6 +154,7 @@ Hooks.once("ready", async () => {
     grantPoints: (actor, amount, reason) => actor?.grantPoints?.(amount, reason), grantPointsDialog: openGrantPointsDialog,
     acquireItems: (actor, items, options) => actor?.acquireItems?.(items, options), toggleFavorite: (actor, id) => actor?.toggleFavorite?.(id),
     buyAttempt: (actor, araId) => actor?.buyAttempt?.(araId), generateAttempts: (actor, araId, options) => actor?.generateAttempts?.(araId, options), addInjury: (actor, data) => actor?.addInjury?.(data),
+    useItemMacro, dropItemOnMap: (item, position) => dropItemOnMap(item, position),
     importItems: (payload, options) => importItemPayload(payload, options),
     syncOfficialCompendia: options => seedOfficialCompendia({ force: true, ...options })
   } };

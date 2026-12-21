@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.5
+- **Animações de ataque (só código, sem arquivos):** ataques, danos, salvaguardas, curas e efeitos animam ao serem aplicados, para todos os jogadores: golpe em arco, projétil, tiro traçante, orbe mágico, raio, explosão, onda e pulso. A animação é automática pelo tipo (corpo a corpo, arma de fogo, magia, área, cura) e a cor vem do tipo de dano. Cada atividade pode escolher outra animação, cor própria ou nenhuma, e tem botão «Testar». Cada jogador pode desligar nas opções do sistema.
+- **Seletor de atividades redesenhado:** ao clicar no nome de um equipamento (ou num espaço de macro), aparece o item com munição e cargas e um cartão por atividade (tipo, ativação, dano, cargas, estado da luz, estoque de recarga).
+- **Armas de fogo:** o botão de reabastecer sumiu do chat dos ataques de armas com recarga. A recarga consome a munição da arma (atividade ou campo Munição) no inventário e carrega a arma. Em arma de pente, a recarga «tudo» cria um pente novo com as munições que estavam na arma (se tinha alguma); recargas parciais só usam munição solta.
+- **Busca de perícias** acha dura-maters (ex.: Equitação) sem depender de acento ou maiúsculas, também por especialização, aracnoide e pia-mater; grupos sem resultado somem.
+- **Modo de edição** vale só para o mestre que o ligou (só nessa janela).
+- **Macros:** arraste um item da ficha para a barra de macros; clicar abre as atividades dele.
+- **Atividade «Iluminar»:** liga/desliga luz e visão do token de quem carrega o item (editável no item). Sai do inventário ligada: tudo volta ao que era. Item largado no mapa (arrastar ou botão de local) vira token que emite a luz; botões no HUD do token acendem/apagam e pegam o item.
+- **Recursos só no modo de edição:** os campos de Pontos totais, Pontos atuais, Vontade e Exaustão (painel Recursos da ficha) agora só podem ser alterados com o modo de edição ligado. Fora dele ficam travados, inclusive para o mestre.
+- **Barras e pontos na ficha:** os botões de dano, cura, vida temporária e stamina (Vida/Stamina) e o botão "Pontos" do mestre (conceder pontos, que altera total e atuais) só aparecem com o modo de edição ligado, e as ações também são barradas se acionadas fora dele.
+
 ## 0.9.4
 - **Conceder pontos:** o valor atual (disponível) sobe junto com o total. Personagem que já tinha gastado além do total (ex.: 0/0 com pontos gastos) tem o excesso coberto pela concessão.
 - **Pontos atuais editáveis:** no modo de edição, o mestre pode alterar os pontos atuais direto (o total sobe sozinho se o valor passar dele).

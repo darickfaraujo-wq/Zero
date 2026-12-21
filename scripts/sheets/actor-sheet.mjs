@@ -19,6 +19,8 @@ import { getTree, duraLevel } from "../rules/tree.mjs";
 import { WEIGHT_UNIT, CARRY_PER_STRENGTH, canStore } from "../rules/carry.mjs";
 import { woundOptions, activityRollsHit, consumableState } from "../rules/activities.mjs";
 import { activitiesOf } from "../documents/activities.mjs";
+import { chooseActivity, runItemActivity } from "../apps/activity-picker.mjs";
+import { dropItemOnMap } from "../documents/light.mjs";
 import { TABS, attributeRows, treeRows, counterRows, injuryRows, deityInfo, deityOptions, itemRows, spellGroups, pct, overloadView, clampVitalsSubmit, pointsSubmit } from "./helpers.mjs";
 
 const ACTION_LABELS = { action: "Ação", bonus: "Rápida", movement: "Movimento", reaction: "Reação" };
@@ -40,7 +42,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   #tab = "ficha";
   #dropBound = false;
-  #editMode = false;
+  #editMode = false; // modo de edição: vive só nesta janela (cliente do mestre); nada é gravado nem enviado a outros jogadores
   #filters = { talents: "", spells: "", skills: "" };
   #folds = new Map();
   #scroll = {};
@@ -72,7 +74,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     const features = itemRows(byType("feature"), actor);
     for (const row of [...weapons, ...equipment]) row.equipped = Boolean(actor.items.get(row.id).system.equipped);
 
-    const editMode = creating || (isGM && this.#editMode); // só o mestre liga a edição (a criação do personagem continua com o dono)
+    const editMode = creating || this.#gmEditing; // só o mestre liga a edição (a criação do personagem continua com o dono)
     Object.assign(context, {
       actor, system, isGM, created, creating, permission, editMode, canToggleEdit: isGM && created,
       editable: permission && editMode,           // alterações estruturais da ficha
@@ -144,6 +146,9 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     return context;
   }
 
+  /** Modo de edição ligado: só vale no cliente de um mestre; para jogadores é sempre falso, mesmo que a janela guarde o estado. */
+  get #gmEditing() { return game.user.isGM && this.#editMode; }
+
   /** Gancho para fichas derivadas (criatura) acrescentarem dados ao contexto. */
   async _extraContext(context) { return context; }
 
@@ -168,10 +173,10 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
-    this.element.querySelectorAll?.(".zero-card[data-item-id]").forEach(card => card.addEventListener("dragstart", event => {
+    this.element.querySelectorAll?.(".zero-card[data-item-id]").forEach(card => { card.draggable = true; card.addEventListener("dragstart", event => {
       const item = this.actor.items.get(card.dataset.itemId);
       if (item) event.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: item.uuid }));
-    }));
+    }); });
     this.element.querySelectorAll?.("[data-container-id]").forEach(zone => {
       zone.addEventListener("dragover", event => { event.preventDefault(); zone.classList.add("drag-over"); });
       zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
@@ -236,7 +241,15 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
   #applyFilter(group) {
     const query = slug(this.#filters[group] ?? "");
     this.element.querySelectorAll(`[data-zero-searchable="${group}"]`).forEach(element => {
-      element.hidden = Boolean(query) && !(element.dataset.search ?? "").includes(query);
+      element.hidden = Boolean(query) && !slug(element.dataset.search ?? "").includes(query);
+    });
+    if (group !== "skills") return;
+    // Perícias: aracnoides e pia-maters sem nenhuma dura-mater encontrada somem, e as que têm resultado abrem sozinhas.
+    this.element.querySelectorAll(".zero-ara").forEach(ara => { ara.hidden = Boolean(query) && !ara.querySelector('[data-zero-searchable="skills"]:not([hidden])'); });
+    this.element.querySelectorAll("details.zero-pia").forEach(pia => {
+      const hit = Boolean(pia.querySelector('[data-zero-searchable="skills"]:not([hidden])'));
+      pia.hidden = Boolean(query) && !hit;
+      if (query && hit) pia.open = true;
     });
   }
 
@@ -301,32 +314,9 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
   askAdvantages(title, options) { return askAdvantages(title, options); }
 
   /** Escolhe a atividade de um item (direto quando há só uma). */
-  async #chooseActivity(item, { types = null, title = "Usar atividade" } = {}) {
-    const list = activitiesOf(item).filter(activity => !types || types.includes(activity.type));
-    if (!list.length) { ui.notifications.warn(`${item.name} não tem atividades${types ? " desse tipo" : ""}. Adicione na ficha do item.`); return null; }
-    if (list.length === 1) return list[0];
-    const buttons = Object.fromEntries(list.map(activity => {
-      const store = consumableState(activity), fmt = value => Math.round(value * 100) / 100;
-      const info = [ACTIVATION_LABELS[activity.activation] ?? "", store ? `${fmt(store.value)}${store.max > 0 ? ` / ${fmt(store.max)}` : ""}` : "", activity.cost?.resource === "essence" ? "essência" : activity.cost?.resource === "stamina" ? "stamina" : ""].filter(Boolean).join(" · ");
-      const empty = store && store.value < store.amount;
-      return [activity.id, { icon: `fa-solid ${ACTIVITY_ICONS[activity.type] ?? "fa-bolt"}`, class: `zero-activity-card${empty ? " empty" : ""}`, label: activity.name || ACTIVITY_TYPES[activity.type] || "Atividade", html: `<span class="act-name">${esc(activity.name || ACTIVITY_TYPES[activity.type])}</span><span class="act-info">${esc(ACTIVITY_TYPES[activity.type] ?? "")}${info ? ` · ${esc(info)}` : ""}</span>` }];
-    }));
-    buttons.cancel = { label: "Cancelar" };
-    const result = await selectDialog({ title, content: `<div class="zero-dialog zero-activity-picker"><p><img src="${esc(item.img)}" alt=""> ${esc(item.name)}</p></div>`, buttons });
-    return list.find(activity => activity.id === result?.key) ?? null;
-  }
+  async #chooseActivity(item, options = {}) { return chooseActivity(item, options); }
 
-  async #useActivity(item, activity, { cast = false } = {}) {
-    let advantage = 0, spec = null, rollMode = null;
-    if (activityRollsHit(activity)) {
-      // O acerto soma o nível da especialização configurada na atividade (sem perguntar o nome no uso).
-      const asked = await this.askAdvantages(`${item.name}: ${activity.name}`);
-      if (!asked) return;
-      advantage = asked.advantage; rollMode = asked.rollMode;
-    }
-    if (cast) await this.actor.castZeroSpell(item, { activityId: activity.id, advantage, spec, rollMode });
-    else await this.actor.useActivity(item, activity.id, { advantage, spec, rollMode });
-  }
+  async #useActivity(item, activity, { cast = false } = {}) { return runItemActivity(this.actor, item, activity, { cast }); }
 
   /**
    * Pergunta qual especialização sobe (o nível geral é a soma das especializações e não sobe sozinho) e, ao evoluir ou treinar,
@@ -396,7 +386,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   async op_toggleEdit() {
     if (!game.user.isGM) { ui.notifications.warn("Somente o mestre pode ligar o modo de edição."); return; }
-    this.#editMode = !this.#editMode; await this.render();
+    this.#editMode = !this.#editMode; await this.render(); // só esta janela: as fichas abertas por jogadores não mudam
   }
 
   async op_editItem(target) { this._item(target)?.sheet.render(true); }
@@ -405,6 +395,8 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     if (!item) return;
     if (await confirmDialog({ title: "Remover item", content: `<p>Remover <b>${esc(item.name)}</b> da ficha?${item.system.learned || (item.system.paid > 0 && this.actor.isCreating) ? " Os pontos pagos serão devolvidos." : ""}</p>`, yes: "Remover" })) await this.actor.removeItem(item);
   }
+  /** Larga o item no mapa, ao lado do token do personagem. */
+  async op_dropOnMap(target) { const item = this._item(target); if (item) await dropItemOnMap(item); }
   async op_toggleEquipped(target) { const item = this._item(target); if (item) await item.update({ "system.equipped": !item.system.equipped }); }
   async op_createItem(target) { await this.actor.createQuickItem(target.dataset.type); }
 
@@ -572,7 +564,14 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
   async op_toggleFavorite(target) { await this.actor.toggleFavorite(target.dataset.id); }
   async op_toggleRaceChoice(target) { await this.actor.toggleRaceChoice(target.dataset.key, target.dataset.id); }
   async op_setRaceChoiceEffect(target) { await this.actor.setRaceChoiceEffect(target.dataset.id, target.dataset.mode); }
-  async op_grantPoints() { await openGrantPointsDialog([this.actor]); }
+  /** Recursos (Vida, Stamina, pontos…) só mudam pela ficha com o modo de edição ligado. */
+  #canEditResources() {
+    const ok = this.isEditable && (this.actor.isCreating || this.#gmEditing);
+    if (!ok) ui.notifications.warn("Ligue o modo de edição para alterar os recursos.");
+    return ok;
+  }
+
+  async op_grantPoints() { if (!this.#canEditResources()) return; await openGrantPointsDialog([this.actor]); }
   async op_rollAttributes() { await this.actor.rollInitialAttributes(); }
   async op_finishCreation() { await this.actor.finishCharacterCreation(); }
   async op_reopenCreation() { await this.actor.reopenCharacterCreation(); }
@@ -587,6 +586,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
   async op_endTurn() { await this.actor.endCombatTurn(); }
 
   async op_vital(target) {
+    if (!this.#canEditResources()) return;
     const kind = target.dataset.kind;
     const labels = { damage: "Dano à Vida", heal: "Cura de Vida", temp: "Vida temporária", stamina: "Alterar Stamina (use negativo para dano)" };
     const result = await selectDialog({

@@ -4,7 +4,7 @@
     <img class="zero-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" title="Alterar imagem">
     <div class="zero-identity">
       <div class="zero-kicker"><img class="zero-logo" src="systems/zero/assets/blackcat-logo.jpeg" alt=""> Zero
-        {{#if isGM}}<button type="button" class="zero-grant" data-action="op" data-op="grantPoints" title="Conceder pontos (mestre)"><i class="fa-solid fa-coins"></i> Pontos</button>{{/if}}{{#if canToggleEdit}}<button type="button" class="zero-edit-toggle {{#if editMode}}on{{/if}}" data-action="op" data-op="toggleEdit" title="{{#if editMode}}Edição ligada: clique para travar a ficha{{else}}Edição desligada: clique para editar a ficha{{/if}}"><i class="fa-solid {{#if editMode}}fa-lock-open{{else}}fa-lock{{/if}}"></i> Edição {{#if editMode}}ligada{{else}}desligada{{/if}}</button>{{/if}}</div>
+        {{#if isGM}}{{#if editable}}<button type="button" class="zero-grant" data-action="op" data-op="grantPoints" title="Conceder pontos (mestre)"><i class="fa-solid fa-coins"></i> Pontos</button>{{/if}}{{/if}}{{#if canToggleEdit}}<button type="button" class="zero-edit-toggle {{#if editMode}}on{{/if}}" data-action="op" data-op="toggleEdit" title="{{#if editMode}}Edição ligada: clique para travar a ficha{{else}}Edição desligada: clique para editar a ficha{{/if}}"><i class="fa-solid {{#if editMode}}fa-lock-open{{else}}fa-lock{{/if}}"></i> Edição {{#if editMode}}ligada{{else}}desligada{{/if}}</button>{{/if}}</div>
       <input class="zero-name" type="text" name="name" value="{{actor.name}}" placeholder="Nome" {{#unless editable}}disabled{{/unless}}>
       <p class="zero-subtitle">{{raceSummary}} · {{className}}{{#if subclassName}} · {{subclassName}}{{/if}}{{#if system.details.player}} · jogador: {{system.details.player}}{{/if}}</p>
       {{#if combat}}<p class="zero-combat-chip {{#if combat.isMyTurn}}mine{{/if}}"><i class="fa-solid fa-hourglass-half"></i> {{combat.roundText}} · {{combat.status}}</p>{{/if}}
@@ -21,17 +21,17 @@
     <div class="zero-vitals">
       <div class="zero-bar life" title="Vida{{#if vitals.life.maxLoss}} (máximo reduzido em {{vitals.life.maxLoss}}){{/if}}">
         <div class="zero-bar-head"><span><i class="fa-solid fa-heart"></i> Vida</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.life.value" value="{{vitalsRaw.life}}" min="0" max="{{vitals.life.max}}" step="any" aria-label="Vida atual">{{else}}{{vitals.life.value}}{{/if}} / {{vitals.life.max}}</b>
-          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="damage" title="Aplicar dano"><i class="fa-solid fa-minus"></i></button><button type="button" data-action="op" data-op="vital" data-kind="heal" title="Curar"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
+          {{#if editable}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="damage" title="Aplicar dano"><i class="fa-solid fa-minus"></i></button><button type="button" data-action="op" data-op="vital" data-kind="heal" title="Curar"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
         <div class="zero-bar-track"><i style="width:{{vitals.life.pct}}%"></i></div>
       </div>
       <div class="zero-bar temp" title="Vida temporária: absorve o dano antes da Vida">
         <div class="zero-bar-head"><span><i class="fa-solid fa-shield-heart"></i> Vida temporária</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.life.temp" value="{{vitalsRaw.temp}}" min="0" step="any" aria-label="Vida temporária">{{else}}{{vitals.temp.value}}{{/if}}</b>
-          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="temp" title="Conceder vida temporária"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
+          {{#if editable}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="temp" title="Conceder vida temporária"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</div>
         <div class="zero-bar-track"><i style="width:{{vitals.temp.pct}}%"></i></div>
       </div>
       <div class="zero-bar stamina">
         <div class="zero-bar-head"><span><i class="fa-solid fa-bolt"></i> Stamina</span><b>{{#if editable}}<input type="number" class="zero-vital-input" name="system.resources.stamina.value" value="{{vitalsRaw.stamina}}" min="0" max="{{vitals.stamina.max}}" step="any" aria-label="Stamina atual">{{else}}{{vitals.stamina.value}}{{/if}} / {{vitals.stamina.max}}</b>
-          {{#if permission}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="stamina" title="Alterar stamina"><i class="fa-solid fa-plus-minus"></i></button></span>{{/if}}</div>
+          {{#if editable}}<span class="zero-bar-tools"><button type="button" data-action="op" data-op="vital" data-kind="stamina" title="Alterar stamina"><i class="fa-solid fa-plus-minus"></i></button></span>{{/if}}</div>
         <div class="zero-bar-track"><i style="width:{{vitals.stamina.pct}}%"></i></div>
       </div>
       <div class="zero-bar essence">
@@ -161,8 +161,8 @@
     <div class="zero-panel">
       <h2>Recursos</h2>
       <div class="zero-fields four">
-        <label>Pontos totais <input type="number" name="system.points.total" value="{{points.total}}" {{#unless isGM}}disabled{{/unless}}></label>
-        <label>Pontos atuais <input type="number" min="0" name="zeroPointsAvailable" value="{{points.available}}" title="Pontos disponíveis (total − gastos)" {{#unless isGM}}disabled{{/unless}}></label>
+        <label>Pontos totais <input type="number" name="system.points.total" value="{{points.total}}" {{#unless editable}}disabled{{else}}{{#unless isGM}}disabled{{/unless}}{{/unless}}></label>
+        <label>Pontos atuais <input type="number" min="0" name="zeroPointsAvailable" value="{{points.available}}" title="Pontos disponíveis (total − gastos)" {{#unless editable}}disabled{{else}}{{#unless isGM}}disabled{{/unless}}{{/unless}}></label>
         <label>Vontade <input type="number" name="system.resources.will.value" value="{{vitals.will}}" {{#unless editable}}disabled{{/unless}}></label>
         <label>Exaustão <input type="number" min="0" max="5" name="system.resources.exhaustion.value" value="{{vitals.exhaustion}}" {{#unless editable}}disabled{{/unless}}></label>
       </div>
@@ -195,7 +195,7 @@
           <table class="zero-duras">
             <tbody>
             {{#each duras}}
-            <tr data-zero-searchable="skills" data-search="{{name}} {{abbr}}" class="{{#if passive}}passive{{/if}}">
+            <tr data-zero-searchable="skills" data-search="{{searchText}}" class="{{#if passive}}passive{{/if}}">
               <td class="name">
                 <button type="button" class="link" data-action="op" data-op="duraMenu" data-id="{{id}}" title="Abrir opções"><b>{{name}}</b></button>
                 {{#each marks}}<span class="mark" title="{{hint}}">{{letter}}</span>{{/each}}
@@ -376,6 +376,7 @@
           {{#if @root.carry.containers.length}}<button type="button" class="mini" data-action="op" data-op="storeItem" data-item-id="{{id}}" title="Guardar em um contêiner"><i class="fa-solid fa-box-archive"></i></button>{{/if}}
           {{#if @root.creating}}{{#if system.cost}}<span class="cost" title="Custo em pontos (só na criação)">{{system.cost}} pt</span>{{/if}}{{/if}}
           <div class="tools">{{#if @root.playable}}{{#if activities.length}}<button type="button" class="roll" data-action="op" data-op="attack" title="Atacar / usar"><i class="fa-solid fa-burst"></i></button>{{/if}}{{/if}}
+            {{#if @root.permission}}<button type="button" class="mini" data-action="op" data-op="dropOnMap" title="Largar no mapa (luz ligada continua acesa no mapa)"><i class="fa-solid fa-location-dot"></i></button>{{/if}}
             {{#if @root.permission}}<button type="button" class="mini {{#if equipped}}on{{/if}}" data-action="op" data-op="toggleEquipped" title="Equipar"><i class="fa-solid fa-hand-fist"></i></button>{{/if}}
             {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header>
       </article>
@@ -386,11 +387,12 @@
       <h2>Equipamentos {{#if editable}}<span class="head-tools"><button type="button" class="mini primary" data-action="op" data-op="openCatalog" data-types="equipment"><i class="fa-solid fa-book-open"></i> Biblioteca</button><button type="button" class="mini" data-action="op" data-op="createItem" data-type="equipment"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</h2>
       {{#each equipment}}
       <article class="zero-card {{#if equipped}}learned{{/if}}" data-item-id="{{id}}">
-        <header><img src="{{img}}" alt=""><div class="title">{{#if isContainer}}<button type="button" class="link item-name" data-action="op" data-op="openContainer" title="Abrir o contêiner"><i class="fa-solid fa-box-open"></i> <b>{{name}}</b></button>{{else}}{{#if @root.playable}}{{#if activities.length}}<button type="button" class="link item-name" data-action="op" data-op="useItem" title="Usar: ver todas as atividades"><b>{{name}}</b></button>{{else}}<b>{{name}}</b>{{/if}}{{else}}<b>{{name}}</b>{{/if}}{{/if}}{{#each pools}}<span class="pool {{#if low}}low{{/if}}" title="{{name}}: atual / máximo"><i class="fa-solid fa-layer-group"></i> {{value}}{{#if max}} / {{max}}{{/if}}</span>{{/each}}<small>{{system.category}}{{#if system.channeler}} · canalizador{{/if}}{{#if system.armorBase}} · CA base {{system.armorBase}}{{#if system.armorAddsDex}}+Des{{/if}}{{/if}}{{#if system.armorClassBonus}} · CA +{{system.armorClassBonus}}{{/if}}</small></div>
+        <header><img src="{{img}}" alt=""><div class="title">{{#if isContainer}}<button type="button" class="link item-name" data-action="op" data-op="openContainer" title="Abrir o contêiner"><i class="fa-solid fa-box-open"></i> <b>{{name}}</b></button>{{else}}{{#if @root.playable}}{{#if activities.length}}<button type="button" class="link item-name" data-action="op" data-op="useItem" title="Usar: ver todas as atividades"><b>{{name}}</b></button>{{else}}<b>{{name}}</b>{{/if}}{{else}}<b>{{name}}</b>{{/if}}{{/if}}{{#if lit}}<span class="pool lit" title="Luz ligada"><i class="fa-solid fa-lightbulb"></i> acesa</span>{{/if}}{{#each pools}}<span class="pool {{#if low}}low{{/if}}" title="{{name}}: atual / máximo"><i class="fa-solid fa-layer-group"></i> {{value}}{{#if max}} / {{max}}{{/if}}</span>{{/each}}<small>{{system.category}}{{#if system.channeler}} · canalizador{{/if}}{{#if system.armorBase}} · CA base {{system.armorBase}}{{#if system.armorAddsDex}}+Des{{/if}}{{/if}}{{#if system.armorClassBonus}} · CA +{{system.armorClassBonus}}{{/if}}</small></div>
           {{#if weight}}<span class="weight" title="{{quantity}} × {{weight}} {{weightUnit}}{{#if hasUses}} · {{usePct}}% restante{{/if}}">{{totalWeight}} {{weightUnit}}</span>{{/if}}{{#if sizeCode}}<span class="weight" title="{{sizeLabel}}">{{sizeCode}} · {{slots}} slot(s)</span>{{/if}}{{#if containerName}}<span class="weight" title="Guardado em">em {{containerName}}</span>{{/if}}
           {{#if @root.carry.containers.length}}<button type="button" class="mini" data-action="op" data-op="storeItem" data-item-id="{{id}}" title="Guardar em um contêiner"><i class="fa-solid fa-box-archive"></i></button>{{/if}}
           {{#if @root.creating}}{{#if system.cost}}<span class="cost" title="Custo em pontos (só na criação)">{{system.cost}} pt</span>{{/if}}{{/if}}
           <div class="tools">{{#if @root.playable}}{{#each activities}}<button type="button" class="mini" data-action="op" data-op="useActivity" data-activity="{{id}}" title="{{damage}}"><i class="fa-solid {{icon}}"></i> {{name}}</button>{{/each}}{{/if}}
+            {{#if @root.permission}}<button type="button" class="mini" data-action="op" data-op="dropOnMap" title="Largar no mapa (luz ligada continua acesa no mapa)"><i class="fa-solid fa-location-dot"></i></button>{{/if}}
             {{#if @root.permission}}<button type="button" class="mini {{#if equipped}}on{{/if}}" data-action="op" data-op="toggleEquipped" title="Equipar"><i class="fa-solid fa-shirt"></i></button>{{/if}}
             {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header>
       </article>

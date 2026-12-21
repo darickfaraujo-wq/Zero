@@ -17,6 +17,8 @@ import { damageTypeName, isPhysicalDamage } from "./damage-types.mjs";
 import { selectDialog, askConsume, askAdvantages, confirmDialog } from "../apps/dialogs.mjs";
 import { exhaustsItem, findStock, planStock, stockAvailable } from "../rules/carry.mjs";
 import { requestGM, registerSocketHandler } from "../socket/socket.mjs";
+import { isLit, useLightActivity } from "./light.mjs";
+import { animationFor, playActivityAnimation } from "../vfx/animations.mjs";
 
 const warn = message => { ui.notifications.warn(message); return false; };
 const isZeroActor = actor => Boolean(actor?.system?.skillTree && actor?.system?.counters);
@@ -114,6 +116,9 @@ async function consumeStock(actor, key, amount) {
   }
   return plan;
 }
+
+/** O item tem uma atividade de recarga que abastece esta atividade consumível (ou qualquer uma, se a recarga não escolhe)? */
+const hasReloadActivity = (item, activityId) => Object.values(item.system.activities ?? {}).some(entry => entry?.type === "reload" && (!entry.reload?.itemId || entry.reload.itemId === item.id) && (!entry.reload?.activityId || entry.reload.activityId === activityId));
 
 const fmtNumber = value => String(Math.round(n(value) * 100) / 100).replace(".", ",");
 
@@ -220,7 +225,28 @@ async function runMultiAttack(actor, item, activity, multi, { store, remaining }
   return { multi: true, results, pending: results.at(-1)?.pending ?? null };
 }
 
-/** Recarga: encontra a atividade consumível alvo e quanto devolver (nada é cobrado nem alterado aqui). */
+/** Munição solta do calibre (itens que não são pentes). */
+const looseStock = (actor, key) => findStock(actor.items, key).filter(entry => !entry.item.system.magazine);
+const looseAvailable = (actor, key) => looseStock(actor, key).reduce((sum, entry) => sum + entry.value, 0);
+
+/** Gasta munição solta do calibre, na ordem do inventário. */
+async function consumeLoose(actor, key, amount) {
+  let left = Math.max(0, n(amount));
+  for (const entry of looseStock(actor, key)) {
+    if (left <= 0) break;
+    const take = Math.min(entry.value, left);
+    await entry.item.update({ [`system.activities.${entry.activityId}.consumable.value`]: Math.round((entry.value - take) * 1e6) / 1e6 });
+    markExhausted(entry.item, entry.activityId);
+    left -= take;
+  }
+}
+
+/**
+ * Recarga: encontra a atividade consumível alvo e quanto devolver (nada é cobrado nem alterado aqui).
+ * A munição gasta é a indicada na atividade ou, se estiver vazia, a da própria arma (campo Munição).
+ * Arma de pente: a recarga «tudo» troca o pente (o pente de estoque entra; ou, com munição solta, carrega-se do estoque) e
+ * as munições que estavam na arma viram um pente novo, a menos que a arma esteja vazia. Recargas parciais só usam munição solta.
+ */
 async function prepareReload(actor, item, activity) {
   const reload = activity.reload ?? {};
   const targetItem = reload.itemId ? actor.items.get(reload.itemId) : item;
@@ -230,21 +256,44 @@ async function prepareReload(actor, item, activity) {
   const store = consumableState(found?.[1]);
   if (!found || !store) return { error: "Escolha uma atividade consumível para recarregar." };
   if (store.reloadItem && store.reloadItem !== item.id) return { error: `${found[1].name} só pode ser recarregada por outro item.` };
-  const source = String(reload.sourceItem ?? "").trim();
-  // Arma que aceita pente + estoque marcado como pente: 1 unidade do estoque é o pente inteiro (vale a capacidade da arma)
-  if (source && targetItem.system.magazine) {
+  const source = String(reload.sourceItem ?? "").trim() || String(targetItem.system.ammo ?? "").trim();
+  const isMagazineGun = Boolean(source) && Boolean(targetItem.system.magazine);
+  if (isMagazineGun && reload.full) {
+    // 1 unidade do estoque marcada como pente é o pente inteiro (vale a capacidade da arma)
     const magazine = findStock(actor.items, source).find(entry => entry.item.system.magazine);
     if (magazine) return prepareMagazineReload(targetItem, found, store, magazine);
+    return prepareLooseSwap(actor, targetItem, found, store, source);
   }
   const plan = reloadPlan(store, reload);
   if (plan.error) return { error: `${found[1].name}: ${plan.error}` };
   let amount = plan.amount;
   if (source) {
-    const available = Math.floor(stockAvailable(actor.items, source));
+    const available = Math.floor(isMagazineGun ? looseAvailable(actor, source) : stockAvailable(actor.items, source));
     if (available <= 0) return { error: `Sem ${source} para recarregar ${found[1].name}.` };
     amount = Math.min(amount, available); // recarrega o que houver
   }
-  return { targetItem, key: found[0], activity: found[1], store, amount, source };
+  return { targetItem, key: found[0], activity: found[1], store, amount, source, looseOnly: isMagazineGun };
+}
+
+/**
+ * Arma de pente sem pente no inventário: carrega do estoque de munição solta, e as munições que estavam na arma
+ * viram um pente novo (a menos que ela estivesse vazia). Pergunta antes se o pente novo ficaria com menos do que a arma já tinha.
+ */
+async function prepareLooseSwap(actor, targetItem, found, store, source) {
+  const capacity = store.max, loaded = store.value, fmt = number => Math.round(number * 100) / 100;
+  if (capacity <= 0) return { error: `${found[1].name}: defina a capacidade para trocar o pente.` };
+  if (loaded >= capacity) return { error: `${found[1].name}: já está cheio.` };
+  const available = Math.floor(looseAvailable(actor, source));
+  if (available <= 0) return { error: `Sem ${source} para recarregar ${found[1].name}.` };
+  const newLoaded = Math.min(capacity, available);
+  if (loaded > 0 && newLoaded <= loaded) {
+    const ok = await confirmDialog({
+      title: "Trocar o pente", yes: "Trocar",
+      content: `<div class="zero-dialog"><p>${esc(found[1].name)} tem <b>${fmt(loaded)}</b> e o estoque de ${esc(source)} só permite carregar <b>${fmt(newLoaded)}</b>.</p><p>Trocar mesmo assim? As ${fmt(loaded)} atuais viram um pente novo no inventário.</p></div>`
+    });
+    if (!ok) return { cancelled: true };
+  }
+  return { mode: "swap", targetItem, key: found[0], activity: found[1], store, amount: newLoaded, newLoaded, returned: loaded, source };
 }
 
 /**
@@ -289,9 +338,29 @@ async function applyMagazineReload(actor, item, activity, reloading) {
   return { reload: true, magazine: true, amount: newLoaded, value: newLoaded };
 }
 
+/** Troca de pente com munição solta: guarda as munições da arma num pente novo e carrega a arma gastando do estoque. */
+async function applyLooseSwap(actor, item, activity, reloading) {
+  const { targetItem, key, newLoaded, returned, source } = reloading, round = value => Math.round(value * 1e6) / 1e6, fmt = number => Math.round(number * 100) / 100;
+  if (returned > 0) {
+    const template = looseStock(actor, source)[0];
+    if (template) {
+      const copy = itemCopy(template.item);
+      copy.system.magazine = true; copy.system.quantity = 1; copy.system.containerId = ""; copy.system.equipped = false;
+      const store = copy.system.activities[template.activityId].consumable;
+      store.value = round(returned); store.max = Math.max(n(store.max), round(returned));
+      await actor.createEmbeddedDocuments("Item", [copy]);
+    }
+  }
+  await consumeLoose(actor, source, newLoaded);
+  await targetItem.update({ [`system.activities.${key}.consumable.value`]: round(newLoaded) });
+  await chat(actor, `${item.name}: ${activity.name}`, `<p>${esc(reloading.activity.name)}: <b>${fmt(newLoaded)}</b> carregada(s) de ${esc(source)}${returned ? ` · ${fmt(returned)} guardada(s) num pente novo` : ""}</p>`, { kind: "activity" });
+  return { reload: true, swap: true, amount: newLoaded, value: newLoaded };
+}
+
 async function applyReload(actor, item, activity, reloading) {
   if (reloading.mode === "magazine") return applyMagazineReload(actor, item, activity, reloading);
-  if (reloading.source) await consumeStock(actor, reloading.source, reloading.amount);
+  if (reloading.mode === "swap") return applyLooseSwap(actor, item, activity, reloading);
+  if (reloading.source) { if (reloading.looseOnly) await consumeLoose(actor, reloading.source, reloading.amount); else await consumeStock(actor, reloading.source, reloading.amount); }
   const after = Math.round((reloading.store.value + reloading.amount) * 1e6) / 1e6;
   await reloading.targetItem.update({ [`system.activities.${reloading.key}.consumable.value`]: after });
   const where = reloading.targetItem === item ? "" : `${esc(reloading.targetItem.name)} · `;
@@ -328,7 +397,8 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   const blocked = actor.playBlockedReason();
   if (blocked) return warn(blocked);
   const cost = activity.cost ?? { resource: "none", mode: "item", amount: 0 };
-  const totalCost = activityResourceCost(cost, item.system, { baseCostPaid: called ? true : baseCostPaid });
+  const lightOff = activity.type === "light" && isLit(item, activityId); // apagar a luz não custa nada
+  const totalCost = lightOff ? 0 : activityResourceCost(cost, item.system, { baseCostPaid: called ? true : baseCostPaid });
   if (cost.resource === "essence" && totalCost > 0) {
     const essence = n(actor.system.magic?.essence?.value);
     if (essence < totalCost) return warn(`Essência insuficiente: a atividade custa ${totalCost}.`);
@@ -352,7 +422,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   const attribute = attributeFor(item, activity);
   const data = rollDataFor(actor, item, attribute);
   const rolls = [];
-  if (!called) await spendActivation(actor, activity.activation);
+  if (!called && !lightOff) await spendActivation(actor, activity.activation);
   if (cost.resource === "essence" && totalCost > 0) {
     await actor.update({ "system.magic.essence.value": n(actor.system.magic.essence.value) - totalCost });
   } else if (cost.resource === "stamina" && totalCost > 0) {
@@ -363,6 +433,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   const remaining = store ? Math.round((store.value - consumed) * 1e6) / 1e6 : null;
   if (type === "multiattack") return runMultiAttack(actor, item, activity, multi, { store, remaining });
   if (type === "reload") return applyReload(actor, item, activity, reloading);
+  if (type === "light") return useLightActivity(actor, item, activity);
 
   let attack = null, damage = null, heal = null, effects = [], save = null, confirmationId = null, confirmDura = null, inherited = false;
   const selfTarget = activity.target?.type === "self";
@@ -400,7 +471,8 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
       mode: attack.mode, criticalTarget: attack.criticalTarget, requiredCriticalDice: attack.requiredCriticalDice
     } : null,
     damage: damage ? { applies: activity.damage?.applies ?? "both", parts: damage.parts } : null,
-    heal: heal ? { total: heal.total } : null, effects, save, applied: []
+    heal: heal ? { total: heal.total } : null, effects, save, applied: [],
+    animation: animationFor(item, activity)
   };
   const needsApply = ["attack", "damage", "save", "heal", "effect"].includes(type);
   if (needsApply && !(selfTarget && ["heal", "effect"].includes(type))) {
@@ -428,7 +500,8 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
     const child = item.system.activities?.[calledId];
     if (child) buttons.push(chatButton({ attr: "zero-call", value: calledId, actorUuid: actor.uuid, itemUuid: item.uuid, extra: `data-parent-pending="${esc(pending.id)}"`, label: `Usar: ${child.name || "Atividade"}` }));
   }
-  if (store) buttons.push(refillButton(actor, item, activityId));
+  // Armas com atividade de recarga (armas de fogo) recarregam pela própria atividade: sem botão de reabastecer no chat
+  if (store && !hasReloadActivity(item, activityId)) buttons.push(refillButton(actor, item, activityId));
   if (buttons.length) body += `<div class="zero-chat-actions">${buttons.join("")}</div>`;
   await chat(actor, `${item.name}: ${activity.name}${label ? ` (${label})` : ""}`, body || "<p>Atividade usada.</p>", { rolls, kind: type === "attack" ? "attack" : "activity", rollMode });
 
@@ -571,10 +644,12 @@ export async function performApplication({ attacker, pending, target, decision =
   if (kind !== "attack" && pending.requiresHit && pending.attack) {
     const total = n(decision.attackTotal, pending.attack.total), critical = decision.attackCritical ?? pending.attack.critical;
     if (!attackOutcome(pending, target, total, critical).hit && !decision.force) {
+      playActivityAnimation({ animation: pending.animation, attacker, target, hit: false });
       await chat(attacker, `${pending.itemName}: ${pending.activityName}`, `<p><b>${esc(target.name)}</b>: errou (acerto ${total}) · nada foi aplicado</p>`, { kind: "applied" });
       return false;
     }
   }
+  let animationHit = true;
   if (["attack", "damage", "save"].includes(kind) && pending.damage) {
     let tier = null, multiplier = 1, attackCrit = false;
     if (kind === "attack") {
@@ -583,6 +658,7 @@ export async function performApplication({ attacker, pending, target, decision =
       const result = attackOutcome(pending, target, attackTotal, attackCritical);
       attackCrit = result.hit && result.critical;
       tier = result.hit ? result.tier : (decision.force ? "stamina" : "miss");
+      animationHit = tier !== "miss";
       if (result.hit && !result.automatic && attackTotal > n(target.system.defense?.armorClass, 10)) {
         evadeSuccess = true;
         evadeAraId = TREE_INDEX.duras?.evasao?.araId ?? null;
@@ -629,6 +705,7 @@ export async function performApplication({ attacker, pending, target, decision =
     }
     lines.push(`<b>${esc(target.name)}</b>: ${(pending.effects ?? []).map(effectText).join(", ")}`);
   }
+  playActivityAnimation({ animation: pending.animation, attacker, target, hit: animationHit });
   await markApplied(attacker, pending.id, target.uuid);
   if (lines.length) await chat(attacker, `${pending.itemName}: ${pending.activityName}`, `<p>${lines.join("<br>")}</p>`, { kind: "applied" });
   return true;

@@ -170,6 +170,33 @@
             <label class="check"><input type="checkbox" name="system.activities.{{id}}.reload.full" {{#if reload.full}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Recarrega tudo</label>
           </div>
         </fieldset>{{/if}}
+        {{#if canAnimate}}<fieldset class="zero-animation"><legend>Animação</legend>
+          <div class="zero-fields">
+            <label>Animação do uso <select name="system.activities.{{id}}.animation.preset" {{#unless @root.editable}}disabled{{/unless}}>{{#each animationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.animation.customColor" {{#if animation.customColor}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Cor própria (senão vale a do tipo de dano)</label>
+            {{#if animation.customColor}}<label>Cor <input type="color" name="system.activities.{{id}}.animation.color" value="{{animation.color}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/if}}
+          </div>
+          <button type="button" class="mini" data-action="previewAnimation" data-activity="{{id}}" title="Do token selecionado até o alvo marcado"><i class="fa-solid fa-play"></i> Testar</button>
+        </fieldset>{{/if}}
+        {{#if isLight}}<fieldset class="zero-light"><legend>Luz e visão do token</legend>
+          <p class="zero-hint">Ao usar a atividade, a luz e a visão abaixo passam para o token de quem carrega o item; ao usar de novo, ao tirar o item do inventário ou ao largá-lo apagado, tudo volta ao que era antes. Largado no mapa aceso, o item vira um token que emite a luz.</p>
+          <div class="zero-fields">
+            <label>Luz plena (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.bright" value="{{light.bright}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Luz fraca (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.dim" value="{{light.dim}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Ângulo (graus) <input type="number" min="0" max="360" name="system.activities.{{id}}.light.angle" value="{{light.angle}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Cor <input type="color" name="system.activities.{{id}}.light.color" value="{{light.color}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Intensidade da cor (0 a 1) <input type="number" min="0" max="1" step="0.05" name="system.activities.{{id}}.light.alpha" value="{{light.alpha}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Luminosidade (−1 a 1) <input type="number" min="-1" max="1" step="0.05" name="system.activities.{{id}}.light.luminosity" value="{{light.luminosity}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Animação <select name="system.activities.{{id}}.light.animation" {{#unless @root.editable}}disabled{{/unless}}>{{#each lightAnimationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Velocidade da animação (0 a 10) <input type="number" min="0" max="10" name="system.activities.{{id}}.light.animationSpeed" value="{{light.animationSpeed}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Intensidade da animação (0 a 10) <input type="number" min="0" max="10" name="system.activities.{{id}}.light.animationIntensity" value="{{light.animationIntensity}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          </div>
+          <label class="check"><input type="checkbox" name="system.activities.{{id}}.light.vision.enabled" {{#if light.vision.enabled}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Também altera a visão do token</label>
+          {{#if light.vision.enabled}}<div class="zero-fields">
+            <label>Alcance da visão (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.vision.range" value="{{light.vision.range}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Modo de visão <select name="system.activities.{{id}}.light.vision.mode" {{#unless @root.editable}}disabled{{/unless}}>{{#each visionModeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          </div>{{/if}}
+        </fieldset>{{/if}}
         {{#if upgradeOptions.length}}<label>Liberada por <select name="system.activities.{{id}}.upgrade" {{#unless @root.editable}}disabled{{/unless}}>{{#each upgradeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
         {{#if canConsume}}<fieldset class="zero-consumable"><legend>Consumível</legend>
           <label class="check"><input type="checkbox" name="system.activities.{{id}}.consumable.enabled" {{#if consumable.enabled}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Gasta um valor próprio a cada uso</label>
