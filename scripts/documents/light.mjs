@@ -90,6 +90,28 @@ async function ensureHolderActor() {
 }
 
 const mapItemInfo = tokenDoc => tokenDoc?.flags?.[ZERO_ID]?.mapItem ?? null;
+export const isMapItemToken = tokenDoc => Boolean(mapItemInfo(tokenDoc));
+
+/** Dados do item de um token do mapa: o item de verdade do token (editável), se já existir; senão a cópia guardada na flag. */
+const mapItemData = tokenDoc => {
+  const real = tokenDoc?.actor?.items?.contents?.[0];
+  return real ? real.toObject() : (mapItemInfo(tokenDoc)?.item ?? null);
+};
+
+/**
+ * Garante que o token do mapa tenha o item como item de verdade (ficha de equipamento e atividades).
+ * Tokens criados antes desta versão só tinham uma cópia na flag: o item é criado na primeira vez que a ficha abre.
+ */
+export async function ensureMapItem(tokenDoc) {
+  const actor = tokenDoc?.actor, info = mapItemInfo(tokenDoc);
+  if (!actor || !info?.item) return null;
+  const existing = actor.items.contents[0];
+  if (existing) return existing;
+  const data = foundry.utils.deepClone(info.item);
+  delete data._id;
+  const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+  return created ?? null;
+}
 
 /** Posição (canto do token) ao lado do token do personagem, ou no centro da vista. */
 function positionNear(actor) {
@@ -130,12 +152,13 @@ registerSocketHandler("dropItemOnMap", async ({ itemUuid, sceneId, x, y }, user)
     flags: { [ZERO_ID]: { mapItem: { item: data, lit: Boolean(activity), activityId: activity?.id ?? lightActivities(item)[0]?.id ?? "" } } }
   };
   const [token] = await scene.createEmbeddedDocuments("Token", [tokenData]);
+  if (token) await ensureMapItem(token);
   return token?.id ?? null;
 });
 
 /** Liga/desliga a luz de um item que está no mapa (token do item). */
 export async function toggleMapItemLight(tokenDoc) {
-  const info = mapItemInfo(tokenDoc), activity = info?.item?.system?.activities?.[info.activityId];
+  const info = mapItemInfo(tokenDoc), activity = mapItemData(tokenDoc)?.system?.activities?.[info?.activityId];
   if (!activity || activity.type !== "light") return warn("Este item não tem uma atividade de iluminar.");
   const on = !info.lit;
   await tokenDoc.update({ light: on ? tokenLightUpdate(activity.light).light : darkLight(), [`flags.${ZERO_ID}.mapItem.lit`]: on });
@@ -174,7 +197,8 @@ registerSocketHandler("pickUpMapItem", async ({ tokenUuid, actorUuid }, user) =>
   const tokenDoc = await fromUuid(tokenUuid), actor = await fromUuid(actorUuid), info = mapItemInfo(tokenDoc);
   if (!info) throw new Error("Este token não é um item.");
   if (!isZeroActor(actor) || !actor.testUserPermission(user, "OWNER")) throw new Error("Você não controla quem vai pegar o item.");
-  const data = foundry.utils.deepClone(info.item);
+  const data = foundry.utils.deepClone(mapItemData(tokenDoc) ?? info.item);
+  delete data._id;
   data.system = { ...data.system, containerId: "" };
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);
   await tokenDoc.delete();
@@ -223,7 +247,7 @@ export function registerLightHooks() {
       });
       column.append(button);
     };
-    if (info.item?.system?.activities?.[info.activityId]?.type === "light") add("fa-lightbulb", info.lit ? "Apagar" : "Acender", () => toggleMapItemLight(doc), Boolean(info.lit));
+    if (mapItemData(doc)?.system?.activities?.[info.activityId]?.type === "light") add("fa-lightbulb", info.lit ? "Apagar" : "Acender", () => toggleMapItemLight(doc), Boolean(info.lit));
     add("fa-hand", "Pegar o item", () => pickUpMapItem(doc));
   });
 }

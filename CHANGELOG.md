@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.6
+- **Item largado no mapa:** o token agora carrega o equipamento de verdade. Ao abrir o token, abre a ficha do equipamento com todas as atividades (armas de fogo, magias etc.), em vez de uma ficha de criatura vazia. Tokens já largados ganham o item na primeira vez que a ficha abre. Ao pegar o item, ele volta para a ficha com as edições feitas no mapa.
+
 ## 0.9.5
 - **Animações de ataque (só código, sem arquivos):** ataques, danos, salvaguardas, curas e efeitos animam ao serem aplicados, para todos os jogadores: golpe em arco, projétil, tiro traçante, orbe mágico, raio, explosão, onda e pulso. A animação é automática pelo tipo (corpo a corpo, arma de fogo, magia, área, cura) e a cor vem do tipo de dano. Cada atividade pode escolher outra animação, cor própria ou nenhuma, e tem botão «Testar». Cada jogador pode desligar nas opções do sistema.
 - **Seletor de atividades redesenhado:** ao clicar no nome de um equipamento (ou num espaço de macro), aparece o item com munição e cargas e um cartão por atividade (tipo, ativação, dano, cargas, estado da luz, estoque de recarga).

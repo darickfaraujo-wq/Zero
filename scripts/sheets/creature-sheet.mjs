@@ -7,6 +7,7 @@ import { ZeroActorSheet } from "./actor-sheet.mjs";
 import { getTree, duraLevel, stressFor } from "../rules/tree.mjs";
 import { integer } from "../util.mjs";
 import { removeKey } from "../compat.mjs";
+import { isMapItemToken, ensureMapItem } from "../documents/light.mjs";
 
 export const CREATURE_TABS = [
   { id: "ficha", label: "Ficha", icon: "fa-user" },
@@ -25,6 +26,16 @@ export class ZeroCreatureSheet extends ZeroActorSheet {
   static PARTS = { sheet: { template: `systems/${ZERO_ID}/templates/actor/creature.hbs`, scrollable: [".zero-tab-panel"] } };
 
   get tabList() { return CREATURE_TABS; }
+
+  /** Token de um item largado no mapa: em vez da ficha de criatura, abre a ficha do equipamento (com as atividades). */
+  async render(options, ...rest) {
+    const token = this.document?.token;
+    if (token && isMapItemToken(token)) {
+      const item = await ensureMapItem(token);
+      if (item) { await item.sheet.render(true); return this; }
+    }
+    return super.render(options, ...rest);
+  }
 
   async _extraContext(context) {
     const actor = this.actor, tree = getTree(actor.system.skillTree);
