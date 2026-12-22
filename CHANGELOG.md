@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.9
+- **Sons de cada magia:** Choque (descarga elétrica), Condução (raio elétrico), Corrosão (ácido), Impacto (força), Orbe de Fogo (bola de fogo), Raio de Gelo (raio de gelo com estilhaço), Resfriamento e Área Congelada (gelo), Projétil Necrosado (energia necrótica), Torre de Fogo (chamas), Breu (viscoso), Imobilizar (correntes), Selar Magia (selo), Silêncio, as marcas dos Desenhos (cura, velocidade, proteção, vento, brilho arcano…), escudos, curas e Armadilha Improvisada. Todos sintetizados por código e editáveis em cada atividade.
+- **Golpe corrigido:** não é mais um projétil. Como no Sequencer (efeito no atacante, girado para o alvo), o atacante desfere o golpe com uma lâmina em arco voltada ao alvo e o corte atinge o alvo com faíscas. Ao errar, o golpe, a flecha e os projéteis passam ao lado do alvo (como o `missed` do Sequencer).
+
 ## 0.9.8
 - **Atividade «Invocar»** (como o Automated Evocations, sem precisar de módulo nem de arquivos): ao usar, você escolhe o local no mapa (círculo que acompanha o mouse, clique escolhe, botão direito/Esc cancela) e a criatura aparece com animação e som para todos. Estilos: portal arcano, terra se abrindo (a tela treme), chamas, sombras, luz sagrada e gelo. Vale invocar várias criaturas de uma vez.
 - **Manter efeito:** a invocação pode deixar uma imagem no chão do local (cratera, chão queimado, poça de sombras, círculo arcano, selo sagrado, gelo), criada como ladrilho da cena que surge aos poucos. Dá para usar o efeito do estilo, outro efeito ou uma imagem sua (caminho do arquivo), e escolher o tamanho.

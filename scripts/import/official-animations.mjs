@@ -58,6 +58,23 @@ Object.assign(OFFICIAL_ANIMATIONS, {
   "armadilha-improvisada": { preset: "burst", color: "#d8b46a", effect: "pulse" }
 });
 
+/** Som de cada item (ids de vfx/sounds.mjs); o que não está aqui usa o som da própria animação. */
+export const OFFICIAL_SOUNDS = {
+  // Magias
+  "choque": "thunder", "conducao": "electro", "corrosao": "acid", "impacto": "force", "orbe-de-fogo": "fireball", "raio-de-gelo": "frostray", "resfriamento": "ice",
+  "projetil-necrosado": "necro", "torre-de-fogo": "fire", "area-congelada": "ice", "breu": "tar", "imobilizar": "bind", "selar-magia": "seal", "silencio": "hush",
+  // Desenhos (marcas)
+  "agilidade": "haste", "velocidade": "haste", "impulso": "haste", "falso-impulso": "haste", "cura-hipotetica": "heal", "falso-vigor": "heal", "anjo-da-guarda": "holy",
+  "fortificacao": "shield", "area-de-protecao": "shield", "furacao": "wind", "voo-parcial": "wind", "relampago": "thunder", "superaquecimento": "fire", "municao-explosiva": "boom",
+  "falsa-coragem": "arcane", "falso-acerto": "arcane", "segundo-acerto": "arcane", "direcionamento": "arcane", "duplicata": "arcane", "inevitabilidade": "necro",
+  "localizacao-espacial": "arcane", "um-quarto": "arcane", "vantagem-fisica": "haste",
+  // Equipamentos e talentos
+  "escudo-pequeno": "shield", "escudo-medio": "shield", "escudo-grande": "shield",
+  "acrescimo": "heal", "cicatrizacao-leve": "heal", "cirurgia-relampago": "heal", "curativo-reforcado": "heal", "reanimar": "heal", "remendar": "heal", "repouso-cuidado": "heal", "sutura": "heal",
+  "armadilha-improvisada": "trap", "inspiracao": "holy", "caminho-arcano": "arcane"
+};
+const soundEntry = name => { const id = key(name); return OFFICIAL_SOUNDS[id] ?? Object.entries(OFFICIAL_SOUNDS).filter(([entry]) => id.startsWith(`${entry}-`)).sort((a, b) => b[0].length - a[0].length)[0]?.[1] ?? ""; };
+
 const ANIMATABLE = ["attack", "damage", "save", "heal", "effect"]; // utilidades (só rolam) não animam
 
 /** Grava a animação e a cor nas atividades do item oficial (sem sobrescrever uma animação já escolhida). */
@@ -68,7 +85,8 @@ export function applyOfficialAnimation(name, item) {
   for (const activity of Object.values(activities)) {
     if (!ANIMATABLE.includes(activity?.type) || activity.animation?.preset) continue;
     const preset = entry.activities?.[activity.id] ?? (activity.type === "effect" || activity.type === "heal" ? (hasMain ? entry.effect ?? "pulse" : entry.preset) : entry.preset);
-    activity.animation = { preset, customColor: true, color: entry.color };
+    const chained = (activity.type === "effect" || activity.type === "heal") && hasMain; // efeito encadeado a um ataque/dano: sem som próprio (o som é o do ataque)
+    activity.animation = { preset, sound: chained ? "none" : soundEntry(name), customColor: true, color: entry.color };
   }
   return item;
 }
