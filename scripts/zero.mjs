@@ -23,6 +23,7 @@ import { getTree, hasLegacyGeneralLevel } from "./rules/tree.mjs";
 import { objectUpdate } from "./util.mjs";
 import { registerLightHooks, dropItemOnMap } from "./documents/light.mjs";
 import { registerAnimationSocket } from "./vfx/animations.mjs";
+import "./vfx/fantasy.mjs"; // animações de fantasia (relâmpago, bola de fogo, cura…)
 import "./vfx/summon.mjs"; // registra as animações de invocação e o pedido ao mestre
 import { registerItemMacroHook, useItemMacro } from "./apps/activity-picker.mjs";
 
