@@ -58,6 +58,21 @@ Object.assign(OFFICIAL_ANIMATIONS, {
   "armadilha-improvisada": { preset: "burst", color: "#d8b46a", effect: "pulse" }
 });
 
+/** Animações de fantasia por item (trocam só a animação; a cor continua a da tabela acima). */
+const PRESET_OVERRIDES = {
+  "choque": "lightning", "conducao": "lightning", "corrosao": "acid", "impacto": "shockwave", "orbe-de-fogo": "fireball", "raio-de-gelo": "frostray", "resfriamento": "iceburst",
+  "projetil-necrosado": "missiles", "torre-de-fogo": "firepillar", "area-congelada": "iceburst", "breu": "tar", "imobilizar": "chains", "selar-magia": "seal", "silencio": "silence",
+  "cura-hipotetica": "heal", "falso-vigor": "heal", "anjo-da-guarda": "bless", "agilidade": "haste", "velocidade": "haste", "impulso": "haste", "falso-impulso": "haste", "vantagem-fisica": "haste",
+  "fortificacao": "barrier", "area-de-protecao": "barrier", "furacao": "wind", "voo-parcial": "wind", "falsa-coragem": "arcane", "falso-acerto": "arcane", "segundo-acerto": "arcane",
+  "direcionamento": "arcane", "duplicata": "arcane", "localizacao-espacial": "arcane", "um-quarto": "arcane", "inevitabilidade": "necro",
+  "escudo-pequeno": "barrier", "escudo-medio": "barrier", "escudo-grande": "barrier",
+  "acrescimo": "bless", "inspiracao": "bless", "caminho-arcano": "arcane", "armadilha-improvisada": "trap",
+  "cicatrizacao-leve": "heal", "cirurgia-relampago": "heal", "curativo-reforcado": "heal", "reanimar": "heal", "remendar": "heal", "repouso-cuidado": "heal", "sutura": "heal"
+};
+for (const [id, preset] of Object.entries(PRESET_OVERRIDES)) if (OFFICIAL_ANIMATIONS[id]) OFFICIAL_ANIMATIONS[id] = { ...OFFICIAL_ANIMATIONS[id], preset };
+OFFICIAL_ANIMATIONS["relampago"] = { ...OFFICIAL_ANIMATIONS["relampago"], activities: { raio: "lightning" } };
+OFFICIAL_ANIMATIONS["projetil-necrosado"] = { ...OFFICIAL_ANIMATIONS["projetil-necrosado"], activities: { necrose: "necro" } };
+
 /** Som de cada item (ids de vfx/sounds.mjs); o que não está aqui usa o som da própria animação. */
 export const OFFICIAL_SOUNDS = {
   // Magias

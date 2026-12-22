@@ -675,7 +675,7 @@ export async function performApplication({ attacker, pending, target, decision =
       return false;
     }
   }
-  let animationHit = true;
+  let animationHit = true, animationCrit = false;
   if (["attack", "damage", "save"].includes(kind) && pending.damage) {
     let tier = null, multiplier = 1, attackCrit = false;
     if (kind === "attack") {
@@ -684,7 +684,7 @@ export async function performApplication({ attacker, pending, target, decision =
       const result = attackOutcome(pending, target, attackTotal, attackCritical);
       attackCrit = result.hit && result.critical;
       tier = result.hit ? result.tier : (decision.force ? "stamina" : "miss");
-      animationHit = tier !== "miss";
+      animationHit = tier !== "miss"; animationCrit = attackCrit;
       if (result.hit && !result.automatic && attackTotal > n(target.system.defense?.armorClass, 10)) {
         evadeSuccess = true;
         evadeAraId = TREE_INDEX.duras?.evasao?.araId ?? null;
@@ -731,7 +731,7 @@ export async function performApplication({ attacker, pending, target, decision =
     }
     lines.push(`<b>${esc(target.name)}</b>: ${(pending.effects ?? []).map(effectText).join(", ")}`);
   }
-  playActivityAnimation({ animation: pending.animation, attacker, target, hit: animationHit });
+  playActivityAnimation({ animation: pending.animation, attacker, target, hit: animationHit, crit: animationCrit });
   await markApplied(attacker, pending.id, target.uuid);
   // Dano real (Vida/Stamina): só o mestre e quem controla o alvo recebem a mensagem; os demais veem apenas a animação.
   const damaged = (["attack", "damage", "save"].includes(kind) && animationHit && Boolean(pending.damage)) || (kind === "effect" && (pending.effects ?? []).some(effect => ["life", "stamina"].includes(effect.kind) && n(effect.delta) < 0));
