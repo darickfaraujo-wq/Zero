@@ -8,15 +8,18 @@ import { isActiveGM } from "../compat.mjs";
 import { GRIMORIO_SEED } from "../data/grimorio-seed.mjs";
 import { officialPayload } from "./official-items.mjs";
 import { importItemPayload } from "./import-ui.mjs";
+import { applyOfficialImages } from "./official-images.mjs";
 
 /** Mude ao alterar os dados oficiais: o próximo mestre ativo que abrir o mundo sincroniza os compêndios. */
-export const OFFICIAL_SEED_VERSION = "0.9.5-2";
+export const OFFICIAL_SEED_VERSION = "0.9.5-3";
 
 export async function seedOfficialCompendia({ force = false, importer = importItemPayload } = {}) {
   if (!isActiveGM()) return null;
   if (!force && game.settings.get(ZERO_ID, "officialSeed") === OFFICIAL_SEED_VERSION) return null;
   try {
-    const plan = await importer(officialPayload(GRIMORIO_SEED), { destination: "compendium" });
+    const payload = officialPayload(GRIMORIO_SEED);
+    await applyOfficialImages(payload); // ícones do próprio Foundry que combinam com cada item
+    const plan = await importer(payload, { destination: "compendium" });
     await game.settings.set(ZERO_ID, "officialSeed", OFFICIAL_SEED_VERSION);
     return plan;
   } catch (error) {

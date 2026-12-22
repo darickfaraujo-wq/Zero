@@ -15,6 +15,8 @@ import {
 import { damageTypeOptions } from "../documents/damage-types.mjs";
 import { ANIMATION_PRESETS } from "../rules/animation.mjs";
 import { previewAnimation } from "../vfx/animations.mjs";
+import { SOUND_OPTIONS } from "../vfx/sounds.mjs";
+import { SUMMON_STYLES, SUMMON_DISPOSITIONS } from "../rules/summon.mjs";
 
 const ATTACK_ATTRIBUTES_ITEM = [["forca", "Força"], ["destreza", "Destreza"], ["acuidade", "Acuidade (maior entre Força e Destreza)"], ["conjuracao", "Atributo de conjuração"]];
 const ITEM_TYPES_WITH_ACTIVITIES = ["weapon", "equipment", "spell", "talent", "feature", "modification"];
@@ -27,6 +29,12 @@ const lightAnimationList = () => {
 const visionModeList = () => {
   const found = Object.entries(globalThis.CONFIG?.Canvas?.visionModes ?? {}).map(([id, entry]) => [id, game.i18n.localize(entry?.label ?? id)]);
   return [["", "Não alterar o modo"], ...(found.length ? found : [["basic", "Básica"], ["darkvision", "Visão no escuro"], ["monochromatic", "Monocromática"], ["tremorsense", "Sentido de tremor"], ["lightAmplification", "Amplificação de luz"]])];
+};
+/** Fichas do mundo que podem ser invocadas (a escolhida, mesmo que tenha saído do mundo, continua na lista). */
+const summonActors = current => {
+  const list = [["", "— escolha a criatura —"], ...game.actors.filter(actor => !actor.getFlag?.("zero", "mapItemHolder") && actor.type !== "character").map(actor => [actor.uuid, actor.name])];
+  if (current && !list.some(([id]) => id === current)) list.push([current, current]);
+  return list;
 };
 const SAVE_DURAS = [["forca_magica", "Força mágica"], ...ATTACK_SKILLS.filter(([id]) => id !== "acerto_armado"), ["acerto_armado", "Acerto Armado"]];
 
@@ -154,8 +162,11 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
         })),
         canRequireHit: HIT_ELIGIBLE_TYPES.includes(activity.type), requiresHit: Boolean(activity.requiresHit), usesHit: activity.type === "attack" || (Boolean(activity.requiresHit) && HIT_ELIGIBLE_TYPES.includes(activity.type)),
         isAttack: activity.type === "attack", isDamage: activity.type === "damage", isSave: activity.type === "save", isHeal: activity.type === "heal", isEffect: activity.type === "effect", isUtility: activity.type === "utility",
-        hasDamage: ["attack", "damage", "save"].includes(activity.type), hasTarget: !["utility", "reload", "multiattack", "light"].includes(activity.type),
-        canAnimate: ["attack", "damage", "save", "heal", "effect"].includes(activity.type), animationOptions: sel(ANIMATION_PRESETS, full.animation.preset),
+        hasDamage: ["attack", "damage", "save"].includes(activity.type), hasTarget: !["utility", "reload", "multiattack", "light", "summon"].includes(activity.type),
+        isSummon: activity.type === "summon", summonActorOptions: sel(summonActors(full.summon.actorUuid), full.summon.actorUuid), summonStyleOptions: sel(SUMMON_STYLES.map(([id, name]) => [id, name]), full.summon.style),
+        summonDecalOptions: sel([["", "Do estilo escolhido"], ...SUMMON_STYLES.map(([id, name]) => [id, name])], full.summon.decal), summonDispositionOptions: sel(SUMMON_DISPOSITIONS, String(full.summon.disposition ?? "")),
+        summonSoundOptions: sel(SOUND_OPTIONS, full.animation.sound ?? ""),
+        canAnimate: ["attack", "damage", "save", "heal", "effect", "utility"].includes(activity.type), animationOptions: sel(ANIMATION_PRESETS, full.animation.preset), soundOptions: sel(SOUND_OPTIONS, full.animation.sound ?? ""),
         isLight: activity.type === "light", lightAnimationOptions: sel(lightAnimationList(), full.light.animation), visionModeOptions: sel(visionModeList(), full.light.vision.mode),
         activationOptions: sel(ACTIVATIONS, full.activation), targetOptions: sel(TARGET_TYPES, full.target.type),
         skillOptions: sel(ATTACK_SKILLS, full.attack.skill), attributeOptions: sel(ATTACK_ATTRIBUTES, full.attack.attribute),

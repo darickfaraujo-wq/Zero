@@ -5,7 +5,7 @@
 import { slug } from "../util.mjs";
 
 export const ANIMATION_PRESETS = [
-  ["", "Automática"], ["none", "Nenhuma"], ["slash", "Golpe (corte em arco)"], ["projectile", "Projétil (flecha, pedra…)"], ["tracer", "Tiro (traçante)"],
+  ["", "Automática"], ["none", "Nenhuma"], ["slash", "Golpe (corte do atacante até o alvo)"], ["arrow", "Flecha / virote"], ["projectile", "Projétil (pedra, arremesso…)"], ["tracer", "Tiro (traçante)"],
   ["bolt", "Orbe mágico"], ["beam", "Raio contínuo"], ["burst", "Explosão no alvo"], ["nova", "Onda ao redor de quem usa"], ["pulse", "Pulso (cura/aura)"]
 ];
 
@@ -15,6 +15,9 @@ const COLOR_RULES = [
   [/radiant|luz|sagrad|divin|sol/, 0xffe066], [/morte|necrot|sombr|trevas|vazio/, 0x9b59d0], [/eletric|raio|trovao|choque/, 0xfff04d],
   [/psiqu|mental|ment/, 0xff66cc], [/perfur/, 0xffe9b0], [/cortan/, 0xdfe6ee], [/contund/, 0xcfc6bb]
 ];
+/** Som padrão de cada animação (ids de vfx/sounds.mjs). */
+export const DEFAULT_SOUND = { slash: "slash", arrow: "arrow", projectile: "slash", tracer: "shot", bolt: "zap", beam: "beam", burst: "boom", nova: "nova", pulse: "chime" };
+
 export const HEAL_COLOR = 0x5be08a;
 export const EFFECT_COLOR = 0xc9a0ff;
 
@@ -31,22 +34,29 @@ export function colorForDamage(typeNames = []) {
 }
 
 /**
- * Animação de uma atividade: { preset, color } ou null (sem animação).
- * `kind`: tipo do item (weapon, spell…); `firearm`: a arma é de fogo (pente/recarga).
+ * Animação de uma atividade: { preset, color, sound } ou null (sem animação nem som).
+ * `kind`: tipo do item (weapon, spell…); `firearm`: a arma é de fogo; `archery`: arco/besta/flecha. Utilidades só animam/soam se
+ * a atividade tiver animação ou som escolhidos (um «efeito só sonoro» usa a animação «Nenhuma» com um som).
  */
-export function resolveAnimation(activity, { kind = "weapon", firearm = false, damageTypeNames = [] } = {}) {
+export function resolveAnimation(activity, { kind = "weapon", firearm = false, archery = false, damageTypeNames = [] } = {}) {
   const config = activity?.animation ?? {};
-  if (config.preset === "none" || ["reload", "light", "utility", "multiattack"].includes(activity?.type)) return null;
+  const type = activity?.type;
+  const soundOnly = config.sound && config.sound !== "none";
+  if (["reload", "light", "multiattack", "summon"].includes(type)) return null;
+  if (type === "utility" && !config.preset && !soundOnly) return null;
+  if (config.preset === "none" && !soundOnly) return null;
   const spell = kind === "spell" || activity?.attack?.skill === "precisao_magica";
   const area = activity?.target?.type === "area", self = activity?.target?.type === "self";
   let preset = config.preset;
   if (!preset) {
-    if (activity.type === "attack") preset = activity.attack?.melee ? "slash" : spell ? "bolt" : firearm ? "tracer" : "projectile";
-    else if (activity.type === "heal") preset = "pulse";
-    else if (activity.type === "effect") preset = self ? "nova" : "pulse";
+    if (type === "utility") preset = "none";
+    else if (type === "attack") preset = activity.attack?.melee ? "slash" : spell ? "bolt" : archery ? "arrow" : firearm ? "tracer" : "projectile";
+    else if (type === "heal") preset = "pulse";
+    else if (type === "effect") preset = self ? "nova" : "pulse";
     else preset = area ? "burst" : spell ? "bolt" : "burst"; // dano e salvaguarda
   }
   const custom = config.customColor ? hexToNumber(config.color) : null;
-  const color = custom ?? (activity.type === "heal" ? HEAL_COLOR : activity.type === "effect" && !damageTypeNames.length ? EFFECT_COLOR : colorForDamage(damageTypeNames));
-  return { preset, color };
+  const color = custom ?? (type === "heal" ? HEAL_COLOR : type === "effect" && !damageTypeNames.length ? EFFECT_COLOR : colorForDamage(damageTypeNames));
+  const sound = config.sound === "none" ? "none" : config.sound || DEFAULT_SOUND[preset] || "";
+  return { preset, color, sound };
 }

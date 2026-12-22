@@ -1,6 +1,16 @@
 # Changelog
 
 ## 0.9.5
+- **Atividade «Invocar»** (como o Automated Evocations, sem precisar de módulo nem de arquivos): ao usar, você escolhe o local no mapa (círculo que acompanha o mouse, clique escolhe, botão direito/Esc cancela) e a criatura aparece com animação e som para todos. Estilos: portal arcano, terra se abrindo (a tela treme), chamas, sombras, luz sagrada e gelo. Vale invocar várias criaturas de uma vez.
+- **Manter efeito:** a invocação pode deixar uma imagem no chão do local (cratera, chão queimado, poça de sombras, círculo arcano, selo sagrado, gelo), criada como ladrilho da cena que surge aos poucos. Dá para usar o efeito do estilo, outro efeito ou uma imagem sua (caminho do arquivo), e escolher o tamanho.
+- A criatura vem de uma ficha do mundo (as do compêndio são importadas sozinhas); o mestre cria o token e controla a invocação.
+- **Dano só para quem pode ver:** a mensagem de dano real (Vida/Stamina) vai só para o mestre e para quem controla o alvo, e a prévia de dano do diálogo de aplicar também. Os demais veem a animação (e «Errou!» quando erra).
+- **Animação de flecha** (`Flecha / virote`) para arcos e bestas (Disparo Manual e Mecânico), em arco no ar e cravando no alvo.
+- **Golpe em arco refeito:** um rastro curvo que parte do atacante e se estende até o alvo.
+- **Sons dos efeitos**, sintetizados por código (sem arquivos): golpe, flecha, tiro, orbe, raio, explosão, onda, cura, murmúrio, portal, terra, fogo, sombras e coro. Cada atividade escolhe o som (ou «sem som») e há atividades só sonoras (Burburinho e Envio). Opção «Sons dos efeitos» para cada jogador.
+- **Aplicar:** novo botão **Só animação** (com «Acerto» ou «Erro»): mostra a animação sem aplicar nada nem causar dano; o erro mostra «Errou!» sobre o alvo.
+- **Conjurar sem essência:** botão na magia (varinha mágica) que pergunta e conjura sem gastar essência, com a opção de também não gerar sobrecarga.
+- **Imagens dos itens oficiais:** equipamentos e talentos recebem um ícone do próprio Foundry que combine (só se existir na instalação e se houver um que faça sentido).
 - **Magias e talentos com rolagem agora têm atividade:** Cura Hipotética (2d4+2 de vida temporária), Falso Vigor (1d4 temporária), Munição Explosiva (1d4 de fogo), Relâmpago (+1d6 de raio) e Superaquecimento (+1d6 de fogo) ganharam atividade além da marca. Talentos: Acréscimo (2d4 de vida extra), Armadilha Improvisada (salvaguarda de destreza, 1d6, contido), Cicatrização Leve (1d4), Cirurgia Relâmpago (2d6), Curativo Reforçado (1d4 temporária), Dano Furtivo (1d6), Reanimar (1d4), Remendar (2d6), Repouso Cuidado (1d4 + nível de Primeiros Socorros) e Sutura (4d6).
 - **Utilidade com rolagem:** atividades de utilidade podem ter uma fórmula que é rolada no chat (Inspiração, Caminho Arcano, Arma de Ocasião). Nova variável de fórmula `@ps` (nível de Primeiros Socorros).
 - **Animações dos itens oficiais:** cada magia e equipamento do compêndio com ataque, dano, salvaguarda ou efeito ganhou animação e cor próprias (fogo laranja em bolas/explosões, gelo azul em raios, relâmpagos amarelos, necrose roxa, armas de fogo com traçante, armas brancas com golpe em arco, escudos com onda, marcas com pulso na cor de cada uma). A versão do seed subiu para 0.9.5-1: o mestre ativo que abrir o mundo atualiza os compêndios.

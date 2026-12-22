@@ -77,14 +77,14 @@ export async function chooseActivity(item, { types = null, title = "Usar ativida
 }
 
 /** Usa a atividade escolhida (pergunta as vantagens quando ela rola acerto; magias seguem o fluxo de conjuração). */
-export async function runItemActivity(actor, item, activity, { cast = false } = {}) {
+export async function runItemActivity(actor, item, activity, { cast = false, freeEssence = false, noOverload = false } = {}) {
   let advantage = 0, spec = null, rollMode = null;
   if (activityRollsHit(activity)) {
     const asked = await askAdvantages(`${item.name}: ${activity.name}`);
     if (!asked) return;
     advantage = asked.advantage; rollMode = asked.rollMode;
   }
-  if (cast) await actor.castZeroSpell(item, { activityId: activity.id, advantage, spec, rollMode });
+  if (cast) await actor.castZeroSpell(item, { activityId: activity.id, advantage, spec, rollMode, freeEssence, noOverload });
   else await actor.useActivity(item, activity.id, { advantage, spec, rollMode });
 }
 

@@ -316,7 +316,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
   /** Escolhe a atividade de um item (direto quando há só uma). */
   async #chooseActivity(item, options = {}) { return chooseActivity(item, options); }
 
-  async #useActivity(item, activity, { cast = false } = {}) { return runItemActivity(this.actor, item, activity, { cast }); }
+  async #useActivity(item, activity, options = {}) { return runItemActivity(this.actor, item, activity, options); }
 
   /**
    * Pergunta qual especialização sobe (o nível geral é a soma das especializações e não sobe sozinho) e, ao evoluir ou treinar,
@@ -467,6 +467,24 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     else activity = activities[0] ?? null;
     if (activity) await this.#useActivity(item, activity, { cast: true });
     else await this.actor.castZeroSpell(item);
+  }
+
+  /** Conjura sem gastar essência (a pessoa escolhe esta opção de propósito); pergunta se também ignora a sobrecarga. */
+  async op_castSpellFree(target) {
+    const item = this._item(target);
+    if (!item) return;
+    const asked = await selectDialog({
+      title: `Conjurar ${item.name} sem essência`, defaultButton: "ok",
+      content: `<div class="zero-dialog"><p>A magia será conjurada <b>sem gastar essência</b>.</p><label class="check"><input type="checkbox" name="noOverload"> Também não gerar sobrecarga</label></div>`,
+      buttons: { ok: { label: "Conjurar" }, cancel: { label: "Cancelar" } }
+    });
+    if (asked?.key !== "ok") return;
+    const options = { cast: true, freeEssence: true, noOverload: asked.data.get("noOverload") === "on" };
+    const activities = activitiesOf(item);
+    let activity = activities.length > 1 ? await this.#chooseActivity(item, { title: `Conjurar ${item.name}` }) : (activities[0] ?? null);
+    if (activities.length > 1 && !activity) return;
+    if (activity) await this.#useActivity(item, activity, options);
+    else await this.actor.castZeroSpell(item, { freeEssence: true, noOverload: options.noOverload });
   }
 
   /** Sentidos que Cego, Surdo e Mudo impedem (opção do diálogo de teste). */

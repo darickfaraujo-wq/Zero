@@ -294,7 +294,7 @@
         <div class="title"><b>{{name}}</b><small>{{#each tags}}<span class="tag">{{this}}</span>{{/each}}</small></div>
         <span class="cost" title="Custo de essência">{{system.essenceCost}} ess</span>{{#if cost}}<span class="cost" title="Custo em pontos">{{cost}} pt</span>{{/if}}
         <div class="tools">
-          {{#if @root.playable}}{{#unless needsLearning}}<button type="button" class="roll" data-action="op" data-op="castSpell" title="Conjurar"><i class="fa-solid fa-wand-sparkles"></i></button>{{/unless}}{{/if}}
+          {{#if @root.playable}}{{#unless needsLearning}}<button type="button" class="roll" data-action="op" data-op="castSpell" title="Conjurar"><i class="fa-solid fa-wand-sparkles"></i></button><button type="button" class="roll" data-action="op" data-op="castSpellFree" title="Conjurar sem gastar essência"><i class="fa-solid fa-wand-magic"></i></button>{{/unless}}{{/if}}
           {{#if @root.editable}}
             {{#if needsLearning}}{{#if prereqMet}}<button type="button" class="primary mini" data-action="op" data-op="learnItem">Aprender</button>{{else}}{{#if @root.isGM}}<button type="button" class="mini" data-action="op" data-op="grantItem">Conceder</button>{{/if}}{{/if}}{{else if cost}}<button type="button" class="mini" data-action="op" data-op="forgetItem" title="Esquecer"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}
             <button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button>
