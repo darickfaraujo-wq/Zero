@@ -110,28 +110,43 @@ async function fly(layer, from, to, { color, sprite = "glow", size = 0.7, speed 
 /* ---------- predefinições ---------- */
 
 const PRESETS = {
-  /** Corte: um rastro curvo que começa no atacante e se estende até o alvo (golpes corpo a corpo e de curta distância). */
+  /**
+   * Corte de lâmina: quem ataca desfere o golpe (uma lâmina em arco na frente do atacante, voltada para o alvo) e o corte
+   * atinge o alvo (um risco diagonal com faíscas). Nada voa até o alvo: é o golpe de uma espada ou arma de lâmina.
+   */
   async slash(layer, ctx) {
     const { from, to, unit, color } = ctx;
-    const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist;
-    const start = { x: from.x + ux * unit * 0.3, y: from.y + uy * unit * 0.3 }, end = { x: to.x + ux * unit * 0.2, y: to.y + uy * unit * 0.2 };
-    const bend = Math.min(unit * 1.1, dist * 0.6) * (Math.random() < 0.5 ? -1 : 1);
-    const control = { x: (start.x + end.x) / 2 - uy * bend, y: (start.y + end.y) / 2 + ux * bend };
-    const at = u => ({ x: (1 - u) ** 2 * start.x + 2 * (1 - u) * u * control.x + u * u * end.x, y: (1 - u) ** 2 * start.y + 2 * (1 - u) * u * control.y + u * u * end.y });
+    const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1, base = Math.atan2(dy, dx);
+    const reach = Math.max(unit * 0.8, Math.min(dist * 0.95, unit * 1.9)), side = Math.random() < 0.5 ? -1 : 1, spread = 1.3;
+    const hand = { x: from.x + Math.cos(base) * unit * 0.22, y: from.y + Math.sin(base) * unit * 0.22 };
     const g = new PIXI.Graphics(); g.blendMode = ADD(); layer.addChild(g);
-    const travel = Math.min(520, Math.max(220, dist / 2.4)), total = travel + 180, trail = 0.6;
-    let landed = false;
+    const swingMs = 300, total = 760; let landed = false;
+    const point = (angle, radius) => ({ x: from.x + Math.cos(angle) * radius, y: from.y + Math.sin(angle) * radius });
+    const cut = { a: { x: to.x - Math.cos(base + side * 0.9) * unit * 0.55, y: to.y - Math.sin(base + side * 0.9) * unit * 0.55 }, b: { x: to.x + Math.cos(base + side * 0.9) * unit * 0.55, y: to.y + Math.sin(base + side * 0.9) * unit * 0.55 } };
     await run(total, t => {
-      const progress = t * total / travel, head = Math.min(1, progress), tail = Math.min(1, Math.max(0, progress - trail));
       g.clear();
-      const steps = 24;
+      const swing = Math.min(1, t * total / swingMs), eased = ease.out(swing), fadeOut = t > 0.75 ? 1 - (t - 0.75) / 0.25 : 1;
+      const head = base - side * spread + side * spread * 2 * eased, tail = base - side * spread + side * spread * 2 * ease.out(Math.max(0, swing - 0.55));
+      // rastro da lâmina: faixa afinando para trás
+      const steps = 22;
       for (let i = 0; i < steps; i++) {
-        const k = (i + 1) / steps, a = at(tail + (head - tail) * i / steps), b = at(tail + (head - tail) * k), width = unit * 0.2 * k ** 1.3;
-        g.lineStyle({ width: width * 2.4, color, alpha: 0.22 * k, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
-        g.lineStyle({ width, color, alpha: 0.85 * k, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
-        g.lineStyle({ width: Math.max(1, width * 0.35), color: 0xffffff, alpha: k, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
+        const k0 = i / steps, k1 = (i + 1) / steps, a0 = tail + (head - tail) * k0, a1 = tail + (head - tail) * k1, p0 = point(a0, reach), p1 = point(a1, reach), width = unit * 0.2 * k1 ** 1.2 * (swing < 1 ? 1 : fadeOut);
+        g.lineStyle({ width: width * 2.2, color, alpha: 0.22 * k1 * fadeOut, cap: PIXI.LINE_CAP.ROUND }).moveTo(p0.x, p0.y).lineTo(p1.x, p1.y);
+        g.lineStyle({ width, color, alpha: 0.8 * k1 * fadeOut, cap: PIXI.LINE_CAP.ROUND }).moveTo(p0.x, p0.y).lineTo(p1.x, p1.y);
+        g.lineStyle({ width: Math.max(1, width * 0.3), color: 0xffffff, alpha: k1 * fadeOut, cap: PIXI.LINE_CAP.ROUND }).moveTo(p0.x, p0.y).lineTo(p1.x, p1.y);
       }
-      if (!landed && head >= 0.9) { landed = true; if (ctx.hit) { ctx.onHit(); impact(layer, to, color, unit); } }
+      // a lâmina em si: do punho até a ponta que corta o ar
+      if (swing < 1) { const tip = point(head, reach * 1.02); g.lineStyle({ width: unit * 0.05, color: 0xffffff, alpha: 0.95, cap: PIXI.LINE_CAP.ROUND }).moveTo(hand.x, hand.y).lineTo(tip.x, tip.y); g.lineStyle({ width: unit * 0.14, color, alpha: 0.3, cap: PIXI.LINE_CAP.ROUND }).moveTo(hand.x, hand.y).lineTo(tip.x, tip.y); }
+      // o corte no alvo
+      const hitT = (t * total - swingMs * 0.7) / 260;
+      if (hitT > 0) {
+        if (!landed) { landed = true; if (ctx.hit) { ctx.onHit(); sparks(layer, to, { count: 10, color, speed: unit * 1.5, size: 0.4, ms: 450 }); flash(layer, to, { color, size: 1.1, ms: 220 }); } }
+        if (ctx.hit) {
+          const k = Math.min(1, hitT), mid = { x: cut.a.x + (cut.b.x - cut.a.x) * k, y: cut.a.y + (cut.b.y - cut.a.y) * k }, fade = hitT > 1 ? Math.max(0, 1 - (hitT - 1) / 0.9) : 1;
+          g.lineStyle({ width: unit * 0.16, color, alpha: 0.3 * fade, cap: PIXI.LINE_CAP.ROUND }).moveTo(cut.a.x, cut.a.y).lineTo(mid.x, mid.y);
+          g.lineStyle({ width: unit * 0.05, color: 0xffffff, alpha: fade, cap: PIXI.LINE_CAP.ROUND }).moveTo(cut.a.x, cut.a.y).lineTo(mid.x, mid.y);
+        }
+      }
     });
     g.destroy();
   },
@@ -188,7 +203,14 @@ const PRESETS = {
 };
 export const PRESET_IDS = Object.keys(PRESETS);
 
-const HIT_SOUND = { slash: "slashHit", arrow: "arrowHit", shot: "shotHit", zap: "zapHit" };
+/** Como o «missed» do Sequencer: quando erra, o golpe ou projétil passa ao lado do alvo (desvio lateral de 0,5 a 0,9 casa). */
+function missedAim(from, to, unit) {
+  const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1, side = Math.random() < 0.5 ? -1 : 1, off = unit * rand(0.5, 0.9) * side;
+  return { x: to.x - dy / dist * off, y: to.y + dx / dist * off };
+}
+
+const HIT_SOUND = { slash: "slashHit", arrow: "arrowHit", shot: "shotHit", zap: "zapHit", thunder: "zapHit", fireball: "fireballHit", acid: "acidHit", necro: "necroHit", frostray: "frostHit" };
+const TRAVELLING = new Set(["slash", "arrow", "projectile", "tracer", "bolt", "beam"]); // só estas têm «chegada» (som de impacto separado)
 
 /** Texto flutuante sobre o alvo (ex.: «Errou!»). */
 function floatingLabel(at, text) {
@@ -208,8 +230,10 @@ export async function playLocal(data) {
   const layer = new PIXI.Container();
   layer.eventMode = "none"; layer.sortableChildren = false;
   canvas.interface.addChild(layer);
-  const hitSound = sound && sound !== "none" ? HIT_SOUND[sound] : null;
-  try { await play(layer, { from: data.from, to: data.to ?? data.from, color: data.color ?? 0xffffff, hit: data.hit !== false, unit: canvas.grid?.size ?? 100, onHit: () => hitSound && playSound(hitSound) }); }
+  const hitSound = sound && sound !== "none" && TRAVELLING.has(data.preset) ? HIT_SOUND[sound] : null;
+  const unit = canvas.grid?.size ?? 100, hit = data.hit !== false, target = data.to ?? data.from;
+  const aim = hit || !TRAVELLING.has(data.preset) ? target : missedAim(data.from, target, unit);
+  try { await play(layer, { from: data.from, to: aim, color: data.color ?? 0xffffff, hit, unit, onHit: () => hitSound && playSound(hitSound) }); }
   catch (error) { console.warn("Zero | Falha na animação.", error); }
   finally { layer.destroy({ children: true }); }
 }
