@@ -2,8 +2,8 @@
  * Atividades de itens (modelo parecido com o do D&D): cada item pode ter várias atividades — ataque, apenas dano,
  * salvaguarda, cura, efeito (aspectos, stamina, vida, condições) ou utilidade — configuradas por formulário.
  */
-export const ACTIVITY_TYPES = { attack: "Ataque", multiattack: "Multi-ataque", damage: "Dano", save: "Salvaguarda", heal: "Cura", effect: "Efeito", reload: "Recarga", light: "Iluminar", utility: "Utilidade" };
-export const ACTIVITY_ICONS = { attack: "fa-burst", multiattack: "fa-burst", reload: "fa-rotate", light: "fa-lightbulb", damage: "fa-droplet", save: "fa-shield-halved", heal: "fa-heart-pulse", effect: "fa-wand-sparkles", utility: "fa-circle-info" };
+export const ACTIVITY_TYPES = { attack: "Ataque", multiattack: "Multi-ataque", damage: "Dano", save: "Salvaguarda", heal: "Cura", effect: "Efeito", reload: "Recarga", light: "Iluminar", summon: "Invocar", utility: "Utilidade" };
+export const ACTIVITY_ICONS = { attack: "fa-burst", multiattack: "fa-burst", reload: "fa-rotate", light: "fa-lightbulb", summon: "fa-hat-wizard", damage: "fa-droplet", save: "fa-shield-halved", heal: "fa-heart-pulse", effect: "fa-wand-sparkles", utility: "fa-circle-info" };
 export const ACTIVATIONS = [["", "Nenhuma"], ["action", "Ação"], ["bonus", "Ação rápida"], ["movement", "Movimento"], ["reaction", "Reação"], ["free", "Livre"]];
 export const TARGET_TYPES = [["creature", "Criatura(s)"], ["self", "Pessoal"], ["area", "Área"], ["none", "Sem alvo"]];
 export const ATTACK_SKILLS = [["acerto_armado", "Acerto Armado (armas)"], ["precisao_magica", "Precisão mágica (magias)"], ["artilharia", "Artilharia (armas de veículo)"]];
@@ -44,12 +44,14 @@ export function newActivity(type, overrides = {}) {
     light: newLight(),
     // Rolagem de utilidade (talentos de bônus em dado): rola a fórmula e mostra no chat com a observação.
     roll: { formula: "", note: "" },
+    // Invocação: criatura (UUID da ficha), quantidade, estilo da aparição, disposição, e o efeito que fica no chão (decalque do estilo ou imagem própria).
+    summon: { actorUuid: "", count: 1, style: "circle", disposition: "", keepEffect: false, decal: "", decalImage: "", decalScale: 2 },
     // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
-    animation: { preset: "", customColor: false, color: "#ffffff" },
+    animation: { preset: "", sound: "", customColor: false, color: "#ffffff" },
     effects: {}
   };
   const merged = { ...base, ...overrides, id };
-  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation", "roll"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
+  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation", "roll", "summon"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
   merged.light = newLight(overrides.light ?? {});
   return merged;
 }

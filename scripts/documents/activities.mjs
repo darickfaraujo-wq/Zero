@@ -19,6 +19,7 @@ import { exhaustsItem, findStock, planStock, stockAvailable } from "../rules/car
 import { requestGM, registerSocketHandler } from "../socket/socket.mjs";
 import { isLit, useLightActivity } from "./light.mjs";
 import { animationFor, playActivityAnimation } from "../vfx/animations.mjs";
+import { prepareSummon, useSummonActivity } from "../vfx/summon.mjs";
 
 const warn = message => { ui.notifications.warn(message); return false; };
 const isZeroActor = actor => Boolean(actor?.system?.skillTree && actor?.system?.counters);
@@ -175,6 +176,12 @@ export async function prepareActivityUse(actor, item, activity, { consumeChoice 
     out.reload = await prepareReload(actor, item, activity);
     if (out.reload.cancelled) return null;
     if (out.reload.error) return out.reload;
+  }
+  if (activity.type === "summon") { // escolhe o local antes de cobrar qualquer coisa
+    const summon = await prepareSummon(actor, item, activity);
+    if (!summon) return null;
+    if (summon.error) return summon;
+    out.summon = summon;
   }
   return out;
 }
@@ -434,6 +441,11 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   if (type === "multiattack") return runMultiAttack(actor, item, activity, multi, { store, remaining });
   if (type === "reload") return applyReload(actor, item, activity, reloading);
   if (type === "light") return useLightActivity(actor, item, activity);
+  if (type === "summon") return useSummonActivity(actor, item, activity, prep.summon);
+  if (type === "utility") { // utilidades só animam/soam se tiverem animação ou som escolhidos (ex.: Burburinho)
+    const animation = animationFor(item, activity);
+    if (animation) playActivityAnimation({ animation, attacker: actor, target: actor, hit: true });
+  }
   if (type === "utility" && String(activity.roll?.formula ?? "").trim()) {
     const rolled = await evalFormula(activity.roll.formula, data);
     if (!rolled) { ui.notifications.warn(`${item.name}: fórmula de rolagem inválida.`); return null; }
@@ -560,6 +572,7 @@ async function attackAgainstTarget(pending, attacker, target) {
 
 /** Pergunta ao usuário o que aplicar neste alvo. Retorna a decisão ou null (cancelado). */
 async function askDecision(pending, target, attacker) {
+  const seeDamage = game.user.isGM || target.isOwner; // o dano real só aparece para o mestre e para o dono do alvo
   const head = `<p><b>${esc(pending.itemName)} — ${esc(pending.activityName)}</b><br>Alvo: <b>${esc(target.name)}</b>${pending.applied?.includes(target.uuid) ? " <i>(já aplicado antes)</i>" : ""}</p>`;
   let body = "", applyLabel = "Aplicar";
   const kind = pending.kind;
@@ -575,11 +588,11 @@ async function askDecision(pending, target, attacker) {
     targetAttack = await attackAgainstTarget(pending, attacker, target);
     const defense = defenseOf(target), result = attackOutcome(pending, target, targetAttack.total, targetAttack.critical), dmg = previewDamage(pending, target);
     const diceText = targetAttack.targetAdvantage ? `<p>Condição do alvo: ${targetAttack.targetAdvantage > 0 ? "vantagem" : "desvantagem"} para quem ataca · dados ${targetAttack.dice.join(", ")}</p>` : "";
-    body = `${diceText}<p>Acerto <b>${targetAttack.total}</b> · CA ${defense.armorClass} · Evasão ${defense.evasion} → <b>${result.hit ? (result.tier === "stamina" ? "acerta (Stamina)" : "acerta (Stamina e Vida)") : "erra"}</b>${result.hit && result.critical ? " · crítico" : ""}${result.automatic ? " · automático" : ""}</p>${result.hit ? `<p>Dano final: <b>${dmg.final}</b>${target.system.fx?.resistAll ? " (resistência a todo dano)" : dmg.lines.some(line => line.reduction) ? ` (redução física ${dmg.lines.find(line => line.reduction).reduction}%)` : ""}</p>` : ""}`;
+    body = `${diceText}<p>Acerto <b>${targetAttack.total}</b> · CA ${defense.armorClass} · Evasão ${defense.evasion} → <b>${result.hit ? (result.tier === "stamina" ? "acerta (Stamina)" : "acerta (Stamina e Vida)") : "erra"}</b>${result.hit && result.critical ? " · crítico" : ""}${result.automatic ? " · automático" : ""}</p>${result.hit && seeDamage ? `<p>Dano final: <b>${dmg.final}</b>${target.system.fx?.resistAll ? " (resistência a todo dano)" : dmg.lines.some(line => line.reduction) ? ` (redução física ${dmg.lines.find(line => line.reduction).reduction}%)` : ""}</p>` : ""}`;
     applyLabel = result.hit ? "Aplicar dano" : "Aplicar mesmo assim";
   } else if (kind === "damage") {
     const dmg = previewDamage(pending, target);
-    body = `<p>Dano final: <b>${dmg.final}</b>${dmg.raw !== dmg.final ? ` (antes da redução: ${dmg.raw})` : ""}</p>`;
+    body = seeDamage ? `<p>Dano final: <b>${dmg.final}</b>${dmg.raw !== dmg.final ? ` (antes da redução: ${dmg.raw})` : ""}</p>` : "<p>O dano será aplicado ao alvo.</p>";
     applyLabel = "Aplicar dano";
   } else if (kind === "save") {
     body = `<p>CD da salvaguarda: <b>${pending.save.dc}</b></p><label class="check"><input type="radio" name="save" value="fail" checked> O alvo falhou na salvaguarda</label><label class="check"><input type="radio" name="save" value="pass"> O alvo passou na salvaguarda${pending.save.onSuccess === "half" ? " (metade do dano)" : " (sem dano)"}</label>${pending.damage?.parts.length ? `<p>Dano inteiro: <b>${previewDamage(pending, target).final}</b></p>` : ""}`;
@@ -598,8 +611,14 @@ async function askDecision(pending, target, attacker) {
   const result = await selectDialog({
     title: "Aplicar", defaultButton: canApply ? "apply" : "skip",
     content: `<div class="zero-dialog">${head}${body}</div>`,
-    buttons: { ...(canApply ? { apply: { label: applyLabel } } : {}), skip: { label: "Pular este alvo" } }
+    buttons: { ...(canApply ? { apply: { label: applyLabel } } : {}), visual: { label: "Só animação" }, skip: { label: "Pular este alvo" } }
   });
+  if (result?.key === "visual") {
+    // mostra a animação (e o «Errou!») sem aplicar nada nem causar dano
+    const pick = await selectDialog({ title: "Só animação", defaultButton: "hit", content: `<div class="zero-dialog"><p>Mostrar a animação em <b>${esc(target.name)}</b> como:</p></div>`, buttons: { hit: { label: "Acerto" }, miss: { label: "Erro" }, cancel: { label: "Cancelar" } } });
+    if (!pick || pick.key === "cancel") return null;
+    return { visualOnly: true, hit: pick.key === "hit" };
+  }
   if (result?.key !== "apply") return null;
   const form = result.data;
   return {
@@ -619,6 +638,7 @@ export async function applyPending(actor, pendingId) {
   for (const target of targets) {
     const decision = await askDecision(pending, target, actor);
     if (!decision) continue;
+    if (decision.visualOnly) { playActivityAnimation({ animation: pending.animation, attacker: actor, target, hit: decision.hit }); continue; }
     try {
       const done = (target.isOwner || game.user.isGM)
         ? await performApplication({ attacker: actor, pending, target, decision })
@@ -713,7 +733,9 @@ export async function performApplication({ attacker, pending, target, decision =
   }
   playActivityAnimation({ animation: pending.animation, attacker, target, hit: animationHit });
   await markApplied(attacker, pending.id, target.uuid);
-  if (lines.length) await chat(attacker, `${pending.itemName}: ${pending.activityName}`, `<p>${lines.join("<br>")}</p>`, { kind: "applied" });
+  // Dano real (Vida/Stamina): só o mestre e quem controla o alvo recebem a mensagem; os demais veem apenas a animação.
+  const damaged = (["attack", "damage", "save"].includes(kind) && animationHit && Boolean(pending.damage)) || (kind === "effect" && (pending.effects ?? []).some(effect => ["life", "stamina"].includes(effect.kind) && n(effect.delta) < 0));
+  if (lines.length) await chat(attacker, `${pending.itemName}: ${pending.activityName}`, `<p>${lines.join("<br>")}</p>`, { kind: "applied", ...(damaged ? { whisper: target._notifyIds() } : {}) });
   return true;
 }
 

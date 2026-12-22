@@ -4,15 +4,17 @@
  * Cada cliente desenha a animação; quem aplica o ataque avisa os outros pelo socket do sistema.
  */
 import { ZERO_ID } from "../data/zero-data.mjs";
-import { resolveAnimation } from "../rules/animation.mjs";
+import { resolveAnimation, DEFAULT_SOUND } from "../rules/animation.mjs";
 import { damageTypeName } from "../documents/damage-types.mjs";
 import { orderedEntries } from "../data/activities.mjs";
+import { playSound } from "./sounds.mjs";
 
 const CHANNEL = `system.${ZERO_ID}`;
 const textures = new Map();
 const rand = (min, max) => min + Math.random() * (max - min);
 const ADD = () => globalThis.PIXI?.BLEND_MODES?.ADD ?? 1;
 
+export { playSound };
 export const animationsEnabled = () => { try { return game.settings.get(ZERO_ID, "animations") !== false; } catch { return true; } };
 
 /* ---------- texturas desenhadas por código ---------- */
@@ -23,6 +25,7 @@ function makeTexture(name) {
   else if (name === "dot") { g.beginFill(0xffffff, 1); g.drawCircle(8, 8, 6); g.endFill(); g.beginFill(0xffffff, 0.35); g.drawCircle(8, 8, 8); g.endFill(); }
   else if (name === "ring") { g.lineStyle(5, 0xffffff, 1); g.drawCircle(64, 64, 58); g.lineStyle(10, 0xffffff, 0.25); g.drawCircle(64, 64, 58); }
   else if (name === "slash") { g.lineStyle(14, 0xffffff, 0.35); g.arc(0, 0, 70, -1.1, 1.1); g.lineStyle(7, 0xffffff, 0.9); g.arc(0, 0, 70, -1.0, 1.0); g.lineStyle(2, 0xffffff, 1); g.arc(0, 0, 70, -0.9, 0.9); }
+  else if (name === "arrow") { g.lineStyle(2.4, 0xffffff, 1); g.moveTo(0, 8).lineTo(50, 8); g.lineStyle(0); g.beginFill(0xffffff, 1); g.moveTo(50, 3).lineTo(62, 8).lineTo(50, 13).closePath(); g.endFill(); g.lineStyle(1.6, 0xffffff, 0.9); g.moveTo(0, 8).lineTo(-6, 3).moveTo(0, 8).lineTo(-6, 13).moveTo(6, 8).lineTo(0, 3).moveTo(6, 8).lineTo(0, 13); }
   else if (name === "streak") { for (let i = 0; i < 64; i++) { g.beginFill(0xffffff, (i / 64) ** 1.6); g.drawRect(i, 0, 1, 5); g.endFill(); } }
   const bounds = g.getLocalBounds();
   const texture = canvas.app.renderer.generateTexture(g, { region: new PIXI.Rectangle(Math.floor(bounds.x) - 2, Math.floor(bounds.y) - 2, Math.ceil(bounds.width) + 4, Math.ceil(bounds.height) + 4), resolution: 2 });
@@ -107,20 +110,62 @@ async function fly(layer, from, to, { color, sprite = "glow", size = 0.7, speed 
 /* ---------- predefinições ---------- */
 
 const PRESETS = {
-  async slash(layer, { from, to, color, unit, hit }) {
-    const angle = Math.atan2(to.y - from.y, to.x - from.x) || 0;
-    const blade = makeSprite(layer, "slash", { x: to.x, y: to.y, color, scale: unit / 90, rotation: angle - 0.9, anchorX: 0.5 });
-    const sweep = run(260, t => { blade.rotation = angle - 0.9 + 1.8 * ease.out(t); blade.alpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3; blade.scale.set((unit / 90) * (0.8 + 0.4 * t)); });
-    await sweep; blade.destroy();
-    if (hit) await impact(layer, to, color, unit);
+  /** Corte: um rastro curvo que começa no atacante e se estende até o alvo (golpes corpo a corpo e de curta distância). */
+  async slash(layer, ctx) {
+    const { from, to, unit, color } = ctx;
+    const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist;
+    const start = { x: from.x + ux * unit * 0.3, y: from.y + uy * unit * 0.3 }, end = { x: to.x + ux * unit * 0.2, y: to.y + uy * unit * 0.2 };
+    const bend = Math.min(unit * 1.1, dist * 0.6) * (Math.random() < 0.5 ? -1 : 1);
+    const control = { x: (start.x + end.x) / 2 - uy * bend, y: (start.y + end.y) / 2 + ux * bend };
+    const at = u => ({ x: (1 - u) ** 2 * start.x + 2 * (1 - u) * u * control.x + u * u * end.x, y: (1 - u) ** 2 * start.y + 2 * (1 - u) * u * control.y + u * u * end.y });
+    const g = new PIXI.Graphics(); g.blendMode = ADD(); layer.addChild(g);
+    const travel = Math.min(520, Math.max(220, dist / 2.4)), total = travel + 180, trail = 0.6;
+    let landed = false;
+    await run(total, t => {
+      const progress = t * total / travel, head = Math.min(1, progress), tail = Math.min(1, Math.max(0, progress - trail));
+      g.clear();
+      const steps = 24;
+      for (let i = 0; i < steps; i++) {
+        const k = (i + 1) / steps, a = at(tail + (head - tail) * i / steps), b = at(tail + (head - tail) * k), width = unit * 0.2 * k ** 1.3;
+        g.lineStyle({ width: width * 2.4, color, alpha: 0.22 * k, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
+        g.lineStyle({ width, color, alpha: 0.85 * k, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
+        g.lineStyle({ width: Math.max(1, width * 0.35), color: 0xffffff, alpha: k, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
+      }
+      if (!landed && head >= 0.9) { landed = true; if (ctx.hit) { ctx.onHit(); impact(layer, to, color, unit); } }
+    });
+    g.destroy();
   },
-  async projectile(layer, ctx) { await fly(layer, ctx.from, ctx.to, { color: ctx.color, size: 0.45, speed: 1100, miss: !ctx.hit }); if (ctx.hit) await impact(layer, ctx.to, ctx.color, ctx.unit); },
+  /** Flecha/virote: voa em arco, vira para onde anda e fica cravada no alvo por um instante (ou passa direto se errar). */
+  async arrow(layer, ctx) {
+    const { from, to, unit, color } = ctx;
+    const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1, reach = ctx.hit ? 1 : 1.3;
+    const lift = Math.min(dist * 0.1, unit * 1.2), ms = Math.min(1000, Math.max(220, dist * reach / 1300 * 1000));
+    const shaft = makeSprite(layer, "arrow", { x: from.x, y: from.y, color: color === 0xffffff ? 0xe8d9b5 : color, scale: unit / 130, anchorX: 0.92 });
+    const glints = []; let next = 0, prev = { x: from.x, y: from.y };
+    await run(ms, t => {
+      const x = from.x + dx * reach * t, y = from.y + dy * reach * t - Math.sin(Math.PI * Math.min(1, t * reach)) * lift;
+      shaft.rotation = Math.atan2(y - prev.y, x - prev.x) || shaft.rotation; prev = { x, y };
+      shaft.position.set(x, y);
+      if (!ctx.hit) shaft.alpha = 1 - ease.in(Math.max(0, (t - 0.75) / 0.25));
+      if (t >= next) { next = t + 0.05; glints.push({ s: makeSprite(layer, "dot", { x, y, color: 0xffffff, scale: 0.18, alpha: 0.5 }), born: t }); }
+      for (const glint of glints) { const age = (t - glint.born) / 0.2; glint.s.alpha = Math.max(0, 0.5 * (1 - age)); }
+    });
+    glints.forEach(glint => glint.s.destroy());
+    if (ctx.hit) {
+      ctx.onHit(); sparks(layer, to, { count: 6, color: 0xffe6a8, speed: unit * 0.9, size: 0.3, ms: 300 });
+      await run(650, t => { shaft.alpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3; shaft.x = to.x + Math.sin(t * 40) * (1 - t) * 1.5; });
+    }
+    shaft.destroy();
+  },
+  /** Só som (efeitos sem imagem, como o Burburinho). */
+  async none() {},
+  async projectile(layer, ctx) { await fly(layer, ctx.from, ctx.to, { color: ctx.color, size: 0.45, speed: 1100, miss: !ctx.hit }); if (ctx.hit) { ctx.onHit(); await impact(layer, ctx.to, ctx.color, ctx.unit); } },
   async tracer(layer, ctx) {
     const origin = ctx.from; flash(layer, origin, { color: 0xffe6a8, size: 0.9, ms: 140 });
     await fly(layer, ctx.from, ctx.to, { color: ctx.color === 0xffffff ? 0xffe6a8 : ctx.color, size: 1.1, speed: 3200, streak: true, trail: false, miss: !ctx.hit });
-    if (ctx.hit) await impact(layer, ctx.to, 0xffd27a, ctx.unit);
+    if (ctx.hit) { ctx.onHit(); await impact(layer, ctx.to, 0xffd27a, ctx.unit); }
   },
-  async bolt(layer, ctx) { await fly(layer, ctx.from, ctx.to, { color: ctx.color, size: 0.9, speed: 900, miss: !ctx.hit }); if (ctx.hit) await impact(layer, ctx.to, ctx.color, ctx.unit, true); },
+  async bolt(layer, ctx) { await fly(layer, ctx.from, ctx.to, { color: ctx.color, size: 0.9, speed: 900, miss: !ctx.hit }); if (ctx.hit) { ctx.onHit(); await impact(layer, ctx.to, ctx.color, ctx.unit, true); } },
   async beam(layer, ctx) {
     const g = new PIXI.Graphics(); g.blendMode = ADD(); layer.addChild(g);
     await run(520, t => {
@@ -130,9 +175,9 @@ const PRESETS = {
       g.lineStyle(Math.max(1, width * 0.35), 0xffffff, 1).moveTo(ctx.from.x, ctx.from.y).lineTo(ctx.to.x, ctx.to.y);
     });
     g.destroy();
-    if (ctx.hit) await impact(layer, ctx.to, ctx.color, ctx.unit, true);
+    if (ctx.hit) { ctx.onHit(); await impact(layer, ctx.to, ctx.color, ctx.unit, true); }
   },
-  async burst(layer, ctx) { await impact(layer, ctx.to, ctx.color, ctx.unit, true); },
+  async burst(layer, ctx) { ctx.onHit(); await impact(layer, ctx.to, ctx.color, ctx.unit, true); },
   async nova(layer, ctx) { await Promise.all([ring(layer, ctx.from, { color: ctx.color, radius: ctx.unit * 2.6, ms: 700 }), ring(layer, ctx.from, { color: ctx.color, radius: ctx.unit * 1.6, ms: 520, alpha: 0.6 }), flash(layer, ctx.from, { color: ctx.color, size: 2, ms: 420 })]); },
   async pulse(layer, ctx) {
     const at = ctx.to;
@@ -143,22 +188,35 @@ const PRESETS = {
 };
 export const PRESET_IDS = Object.keys(PRESETS);
 
-/** Desenha a animação neste cliente. `data`: { sceneId, preset, color, from:{x,y}, to:{x,y}, hit } */
+const HIT_SOUND = { slash: "slashHit", arrow: "arrowHit", shot: "shotHit", zap: "zapHit" };
+
+/** Texto flutuante sobre o alvo (ex.: «Errou!»). */
+function floatingLabel(at, text) {
+  try { canvas.interface.createScrollingText(at, text, { anchor: CONST.TEXT_ANCHOR_POINTS?.TOP ?? 1, direction: CONST.TEXT_ANCHOR_POINTS?.TOP ?? 1, fontSize: 30, fill: "#ffffff", stroke: "#1b1b1b", strokeThickness: 5, jitter: 0.2, duration: 2200 }); }
+  catch (error) { console.warn("Zero | Não foi possível mostrar o texto flutuante.", error); }
+}
+
+/** Desenha a animação e toca o som neste cliente. `data`: { sceneId, preset, color, sound, from:{x,y}, to:{x,y}, hit, label } */
 export async function playLocal(data) {
-  if (!animationsEnabled() || !canvas?.ready || !canvas.app || data?.sceneId !== canvas.scene?.id) return;
+  if (!canvas?.ready || !canvas.app || data?.sceneId !== canvas.scene?.id) return;
+  const sound = data.sound === undefined ? DEFAULT_SOUND[data.preset] : data.sound;
+  if (sound && sound !== "none") playSound(sound);
+  if (data.label) floatingLabel(data.to ?? data.from, data.label);
+  if (!animationsEnabled()) return;
   const play = PRESETS[data.preset];
-  if (!play) return;
+  if (!play || data.preset === "none") return;
   const layer = new PIXI.Container();
   layer.eventMode = "none"; layer.sortableChildren = false;
   canvas.interface.addChild(layer);
-  try { await play(layer, { from: data.from, to: data.to ?? data.from, color: data.color ?? 0xffffff, hit: data.hit !== false, unit: canvas.grid?.size ?? 100 }); }
+  const hitSound = sound && sound !== "none" ? HIT_SOUND[sound] : null;
+  try { await play(layer, { from: data.from, to: data.to ?? data.from, color: data.color ?? 0xffffff, hit: data.hit !== false, unit: canvas.grid?.size ?? 100, onHit: () => hitSound && playSound(hitSound) }); }
   catch (error) { console.warn("Zero | Falha na animação.", error); }
   finally { layer.destroy({ children: true }); }
 }
 
-/** Mostra para todos os clientes (e neste). */
+/** Mostra (e toca) para todos os clientes, neste inclusive. */
 export function broadcast(data) {
-  if (!animationsEnabled() || !data?.preset) return;
+  if (!data?.preset) return;
   game.socket.emit(CHANNEL, { type: "vfx", payload: data });
   playLocal(data);
 }
@@ -169,20 +227,22 @@ export function registerAnimationSocket() {
 
 /* ---------- ligação com as atividades ---------- */
 
+const slugText = list => list.filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const tokenOf = actor => actor?.isToken ? actor.token?.object : actor?.getActiveTokens?.()[0];
 const damageNames = activity => orderedEntries(activity?.damage?.parts).map(part => damageTypeName(part.type)).filter(Boolean);
 
 /** Animação resolvida para uma atividade de um item (gravada no ataque pendente). */
 export function animationFor(item, activity) {
   const firearm = Boolean(item.system?.magazine) || Object.values(item.system?.activities ?? {}).some(entry => entry?.type === "reload");
-  return resolveAnimation(activity, { kind: item.type, firearm, damageTypeNames: damageNames(activity) });
+  const archery = /arco|besta|flecha|virote|disparo\s*(manual|mecanico)|bow|crossbow/.test(slugText([item.name, activity.attack?.spec, item.system?.ammo, ...(item.system?.tags ?? [])]));
+  return resolveAnimation(activity, { kind: item.type, firearm: firearm && !archery, archery, damageTypeNames: damageNames(activity) });
 }
 
 /** Toca a animação de um ataque aplicado: de quem usou até o alvo (no próprio, só no lugar). */
 export function playActivityAnimation({ animation, attacker, target, hit = true }) {
   const from = tokenOf(attacker)?.center, to = tokenOf(target)?.center ?? from;
   if (!animation?.preset || !from || !to || !canvas.scene) return;
-  broadcast({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, hit });
+  broadcast({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, hit, ...(hit ? {} : { label: "Errou!" }) });
 }
 
 /** Teste a partir da ficha do item: do token controlado até o alvo marcado (ou 4 casas à frente). */
@@ -193,5 +253,10 @@ export function previewAnimation(item, activityId) {
   if (!source) return ui.notifications.warn("Selecione um token para ver a animação (ou marque um alvo também).");
   const target = [...(game.user.targets ?? [])][0], size = canvas.grid?.size ?? 100;
   const from = source.center, to = target?.center ?? { x: from.x + size * 4, y: from.y };
-  playLocal({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, from, to, hit: true });
+  playLocal({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, from, to, hit: true });
 }
+
+/* ---------- peças compartilhadas (invocações e outros módulos do sistema) ---------- */
+export const fx = { makeSprite, run, sparks, flash, ring, ease, rand, ADD, texture };
+/** Registra uma animação nova (id → função(layer, ctx)). */
+export function registerPreset(id, play) { PRESETS[id] = play; }

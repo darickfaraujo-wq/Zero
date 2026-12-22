@@ -761,7 +761,7 @@ export class ZeroActor extends ActorBase() {
    * Conjura uma magia: paga essência, sobrecarga e exaustão e, em seguida, usa a atividade escolhida
    * (ou a única que a magia tiver).
    */
-  async castZeroSpell(item, { activityId = null, advantage = 0, spec = null, attackChoices = null, rollMode = null } = {}) {
+  async castZeroSpell(item, { activityId = null, advantage = 0, spec = null, attackChoices = null, rollMode = null, freeEssence = false, noOverload = false } = {}) {
     if (!item || item.type !== "spell") return warn("A magia selecionada não existe mais.");
     if (!this.checkActionAllowed()) return null;
     const blocked = this.playBlockedReason();
@@ -774,8 +774,8 @@ export class ZeroActor extends ActorBase() {
     const efficiencyLevel = levelOf(this.system.skillTree, "eficiencia_magica");
     const efficiencyPercent = cumulativeTrainingPercent(efficiencyLevel);
     const baseCost = Number.isFinite(Number(item.system.essenceCost)) ? n(item.system.essenceCost) : (table?.essence ?? 0);
-    const essenceCost = reducedEssenceCost(baseCost, efficiencyLevel);
-    const overload = table ? table.overload : 0; // fundamental (nível 0): nunca gera sobrecarga
+    const essenceCost = freeEssence ? 0 : reducedEssenceCost(baseCost, efficiencyLevel); // «sem essência»: escolhido ao conjurar
+    const overload = table && !(freeEssence && noOverload) ? table.overload : 0; // fundamental (nível 0): nunca gera sobrecarga
     if (essence < essenceCost) return warn("Essência insuficiente para conjurar esta magia.");
     if (item.system.channelizerRequired && !magic.hasChannelizer) return warn("Esta magia requer um canalizador equipado.");
     const exhaustion = level >= 1 ? this.overloadExhaustion(level, n(magic.overload) + overload) : 0;

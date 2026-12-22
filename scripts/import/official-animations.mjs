@@ -36,7 +36,7 @@ export const OFFICIAL_ANIMATIONS = {
   // Equipamentos
   "arma-curta": { preset: "slash", color: "#e8eef5" }, "arma-media": { preset: "slash", color: STEEL }, "arma-grande": { preset: "slash", color: "#b8c4d2" },
   "catalizador": { preset: "slash", color: "#b88cff" }, "arma-de-arremesso": { preset: "projectile", color: "#e0d4b8" },
-  "disparo-manual": { preset: "projectile", color: "#e0c89a" }, "disparo-mecanico": { preset: "projectile", color: "#cfd8e0" },
+  "disparo-manual": { preset: "arrow", color: "#e0c89a" }, "disparo-mecanico": { preset: "arrow", color: "#cfd8e0" },
   "arma-de-fogo-curta": { preset: "tracer", color: GUN }, "arma-de-fogo-media": { preset: "tracer", color: "#ffd27a" }, "arma-de-fogo-de-precisao": { preset: "tracer", color: "#e8f4ff" },
   "escudo-pequeno": { preset: "nova", color: "#9fc3ff" }, "escudo-medio": { preset: "nova", color: "#9fc3ff" }, "escudo-grande": { preset: "nova", color: "#9fc3ff" }
 };

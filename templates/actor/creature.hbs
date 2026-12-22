@@ -156,7 +156,7 @@
     {{#each spellsFlat}}
     <article class="zero-card spell learned" data-item-id="{{id}}">
       <header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b><small>Nível {{levelLabel}}</small></div><span class="cost">{{system.essenceCost}} ess</span>
-        <div class="tools">{{#if @root.playable}}<button type="button" class="roll" data-action="op" data-op="castSpell" title="Conjurar"><i class="fa-solid fa-wand-sparkles"></i></button>{{/if}}
+        <div class="tools">{{#if @root.playable}}<button type="button" class="roll" data-action="op" data-op="castSpell" title="Conjurar"><i class="fa-solid fa-wand-sparkles"></i></button><button type="button" class="roll" data-action="op" data-op="castSpellFree" title="Conjurar sem gastar essência"><i class="fa-solid fa-wand-magic"></i></button>{{/if}}
           {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header>
       <p class="meta">{{#each activities}}<span class="act"><i class="fa-solid {{icon}}"></i> {{name}}{{#if damage}}: {{damage}}{{/if}}</span>{{/each}}</p>
     </article>

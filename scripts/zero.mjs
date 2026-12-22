@@ -23,6 +23,7 @@ import { getTree, hasLegacyGeneralLevel } from "./rules/tree.mjs";
 import { objectUpdate } from "./util.mjs";
 import { registerLightHooks, dropItemOnMap } from "./documents/light.mjs";
 import { registerAnimationSocket } from "./vfx/animations.mjs";
+import "./vfx/summon.mjs"; // registra as animações de invocação e o pedido ao mestre
 import { registerItemMacroHook, useItemMacro } from "./apps/activity-picker.mjs";
 
 const TEMPLATES = [`systems/${ZERO_ID}/templates/actor/sheet.hbs`, `systems/${ZERO_ID}/templates/actor/creature.hbs`, `systems/${ZERO_ID}/templates/actor/parts/aspects.hbs`, `systems/${ZERO_ID}/templates/item/sheet.hbs`];
@@ -44,6 +45,7 @@ Hooks.once("init", () => {
   game.settings.register(ZERO_ID, "practiceOnly", { name: "ZERO.Settings.PracticeOnly.Name", hint: "ZERO.Settings.PracticeOnly.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "playersFreeInsert", { name: "ZERO.Settings.PlayersFreeInsert.Name", hint: "ZERO.Settings.PlayersFreeInsert.Hint", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(ZERO_ID, "animations", { name: "ZERO.Settings.Animations.Name", hint: "ZERO.Settings.Animations.Hint", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(ZERO_ID, "animationSounds", { name: "ZERO.Settings.AnimationSounds.Name", hint: "ZERO.Settings.AnimationSounds.Hint", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "woundEffects", { scope: "world", config: false, type: Array, default: [] });
   game.settings.register(ZERO_ID, "schemaVersion", { scope: "world", config: false, type: String, default: "0.0.0" });
   game.settings.register(ZERO_ID, "officialSeed", { scope: "world", config: false, type: String, default: "" });

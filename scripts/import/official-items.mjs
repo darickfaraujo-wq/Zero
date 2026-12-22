@@ -280,6 +280,13 @@ export function markUses(duration) {
   return match ? Number(match[1]) : 0;
 }
 
+/** Atividade de utilidade que só faz um som (ilusões e avisos sem imagem). */
+const soundOnly = (id, name, sound, extra = {}) => newActivity("utility", { id, name, activation: "", target: { type: "self", count: 1 }, animation: { preset: "none", sound, customColor: false, color: "#ffffff" }, ...extra });
+const SOUND_ONLY_SPELLS = {
+  "burburinho": () => [soundOnly("murmurio", "Murmúrio de vozes", "murmur")],
+  "envio": () => [soundOnly("mensagem", "Enviar mensagem", "chime")]
+};
+
 const typedDamage = (formula, type, note = "") => ({ applies: "both", parts: { p0: newDamagePart(formula, damageTypeId(type), note) } });
 const tempLife = amount => ({ e0: { ...newEffect("temp"), amount, mode: "highest" } });
 const oneTarget = { type: "creature", count: 1 };
@@ -312,6 +319,7 @@ export function enhanceSpell(record, item) {
   let list = null;
   if (tags.includes("desenhos")) list = [markActivity(record), ...(MARK_EXTRAS[id]?.() ?? [])];
   else if (SPELL_SPECS[id]) list = SPELL_SPECS[id](spell);
+  else if (SOUND_ONLY_SPELLS[id]) list = SOUND_ONLY_SPELLS[id]();
   if (list) system.activities = pack(...list);
   return item;
 }
