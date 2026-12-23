@@ -17,6 +17,7 @@ import { ANIMATION_PRESETS } from "../rules/animation.mjs";
 import { previewAnimation } from "../vfx/animations.mjs";
 import { SOUND_OPTIONS } from "../vfx/sounds.mjs";
 import { SUMMON_STYLES, SUMMON_DISPOSITIONS } from "../rules/summon.mjs";
+import { ZONE_SHAPES, ZONE_UNITS, ZONE_STYLES } from "../rules/zone.mjs";
 
 const ATTACK_ATTRIBUTES_ITEM = [["forca", "Força"], ["destreza", "Destreza"], ["acuidade", "Acuidade (maior entre Força e Destreza)"], ["conjuracao", "Atributo de conjuração"]];
 const ITEM_TYPES_WITH_ACTIVITIES = ["weapon", "equipment", "spell", "talent", "feature", "modification"];
@@ -163,6 +164,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
         canRequireHit: HIT_ELIGIBLE_TYPES.includes(activity.type), requiresHit: Boolean(activity.requiresHit), usesHit: activity.type === "attack" || (Boolean(activity.requiresHit) && HIT_ELIGIBLE_TYPES.includes(activity.type)),
         isAttack: activity.type === "attack", isDamage: activity.type === "damage", isSave: activity.type === "save", isHeal: activity.type === "heal", isEffect: activity.type === "effect", isUtility: activity.type === "utility",
         hasDamage: ["attack", "damage", "save"].includes(activity.type), hasTarget: !["utility", "reload", "multiattack", "light", "summon"].includes(activity.type),
+        canZone: ["attack", "damage", "save", "heal", "effect", "utility"].includes(activity.type), zoneShapeOptions: sel(ZONE_SHAPES, full.zone.shape), zoneUnitOptions: sel(ZONE_UNITS, full.zone.unit), zoneStyleOptions: sel(ZONE_STYLES, full.zone.style), zonePersists: Number(full.zone.duration) > 0,
         isSummon: activity.type === "summon", summonActorOptions: sel(summonActors(full.summon.actorUuid), full.summon.actorUuid), summonStyleOptions: sel(SUMMON_STYLES.map(([id, name]) => [id, name]), full.summon.style),
         summonDecalOptions: sel([["", "Do estilo escolhido"], ...SUMMON_STYLES.map(([id, name]) => [id, name])], full.summon.decal), summonDispositionOptions: sel(SUMMON_DISPOSITIONS, String(full.summon.disposition ?? "")),
         summonSoundOptions: sel(SOUND_OPTIONS, full.animation.sound ?? ""),

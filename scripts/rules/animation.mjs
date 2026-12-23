@@ -44,7 +44,7 @@ export function colorForDamage(typeNames = []) {
 export function resolveAnimation(activity, { kind = "weapon", firearm = false, archery = false, damageTypeNames = [] } = {}) {
   const config = activity?.animation ?? {};
   const type = activity?.type;
-  const soundOnly = config.sound && config.sound !== "none";
+  const soundFile = String(config.soundFile ?? "").trim(), soundOnly = Boolean(soundFile) || (config.sound && config.sound !== "none");
   if (["reload", "light", "multiattack", "summon"].includes(type)) return null;
   if (type === "utility" && !config.preset && !soundOnly) return null;
   if (config.preset === "none" && !soundOnly) return null;
@@ -60,6 +60,6 @@ export function resolveAnimation(activity, { kind = "weapon", firearm = false, a
   }
   const custom = config.customColor ? hexToNumber(config.color) : null;
   const color = custom ?? (type === "heal" ? HEAL_COLOR : type === "effect" && !damageTypeNames.length ? EFFECT_COLOR : colorForDamage(damageTypeNames));
-  const sound = config.sound === "none" ? "none" : config.sound || DEFAULT_SOUND[preset] || "";
+  const sound = soundFile || (config.sound === "none" ? "none" : config.sound || DEFAULT_SOUND[preset] || "");
   return { preset, color, sound };
 }
