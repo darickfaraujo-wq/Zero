@@ -133,9 +133,16 @@ const reveal = (tokens, ms) => setTimeout(() => tokens.forEach(token => token.up
 
 /** Cria os tokens e o efeito no chão; só o mestre executa (jogadores pedem por socket). */
 registerSocketHandler("summon", async (data, user) => {
+  if (!user.isGM) { // jogadores só invocam pelas próprias atividades; o mestre pode invocar sem personagem (ferramenta do mestre)
+    const by = await fromUuid(data.byUuid);
+    if (!by || !by.testUserPermission(user, "OWNER")) throw new Error("Você não controla quem está invocando.");
+  }
+  return performSummon(data);
+});
+
+/** Cria as criaturas (e o efeito no chão) no ponto: usada pelas atividades «Invocar» e pela ferramenta do mestre. */
+export async function performSummon(data) {
   const { actorUuid, sceneId, x, y, count, style, disposition, keep, sound, byUuid, label } = data;
-  const by = await fromUuid(byUuid);
-  if (!by || !by.testUserPermission(user, "OWNER")) throw new Error("Você não controla quem está invocando.");
   const scene = game.scenes.get(sceneId);
   if (!scene) throw new Error("Cena não encontrada.");
   let source = await fromUuid(actorUuid);
@@ -158,7 +165,7 @@ registerSocketHandler("summon", async (data, user) => {
   reveal(tokens, 1000);
   if (keep?.enabled) setTimeout(() => leaveDecal(scene, { x, y, style, keep, byUuid }).catch(error => console.warn("Zero | Não foi possível deixar o efeito no chão.", error)), 750);
   return { names: created.map(token => token.name), label };
-});
+}
 
 /** Ladrilho com a imagem do efeito (cratera, chão queimado…), que aparece aos poucos e fica na cena. */
 async function leaveDecal(scene, { x, y, style, keep, byUuid }) {

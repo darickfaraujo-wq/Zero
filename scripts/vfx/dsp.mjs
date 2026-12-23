@@ -66,3 +66,10 @@ export function crackles(sr, seconds, density, fc = 2500, g = 0.6) {
   return out;
 }
 export const normalize = (x, peak = 0.9) => { let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); if (m > 0) gain(x, peak / m); return x; };
+
+/** Alarga o som para estéreo: graves no centro, agudos com um pequeno atraso no lado direito (efeito Haas). Devolve [esquerdo, direito]. */
+export function widen(x, sr, ms = 11) {
+  const low = lp(x, sr, 220), d = Math.floor(sr * ms / 1000), left = new Float32Array(x.length + d), right = new Float32Array(x.length + d);
+  for (let i = 0; i < x.length; i++) { const high = x[i] - low[i]; left[i] += low[i] + high; right[i] += low[i]; right[i + d] += high * 0.95; }
+  return [left, right];
+}

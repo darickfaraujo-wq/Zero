@@ -23,9 +23,11 @@ import { getTree, hasLegacyGeneralLevel } from "./rules/tree.mjs";
 import { objectUpdate } from "./util.mjs";
 import { registerLightHooks, dropItemOnMap } from "./documents/light.mjs";
 import { registerAnimationSocket } from "./vfx/animations.mjs";
+import { warmSounds } from "./vfx/sounds.mjs";
 import "./vfx/fantasy.mjs"; // animações de fantasia (relâmpago, bola de fogo, cura…)
 import { registerZoneHooks } from "./vfx/zones.mjs";
-import "./vfx/summon.mjs"; // registra as animações de invocação e o pedido ao mestre
+import "./vfx/summon.mjs";
+import { registerGmSummon, openGmSummon, teleportTokens, banishTokens } from "./vfx/gm-summon.mjs"; // registra as animações de invocação e o pedido ao mestre
 import { registerItemMacroHook, useItemMacro } from "./apps/activity-picker.mjs";
 
 const TEMPLATES = [`systems/${ZERO_ID}/templates/actor/sheet.hbs`, `systems/${ZERO_ID}/templates/actor/creature.hbs`, `systems/${ZERO_ID}/templates/actor/parts/aspects.hbs`, `systems/${ZERO_ID}/templates/item/sheet.hbs`];
@@ -69,6 +71,7 @@ registerActorSocketHandlers();
 registerDamageTypeHooks();
 registerLightHooks();
 registerZoneHooks();
+registerGmSummon();
 registerItemMacroHook();
 
 function addDirectoryButton(html, className, icon, label, handler) {
@@ -102,6 +105,7 @@ Hooks.on("renderItemDirectory", (app, html) => {
 });
 
 Hooks.on("renderActorDirectory", (app, html) => {
+  if (game.user?.isGM) addDirectoryButton(html, "zero-gm-summon", "fa-hat-wizard", "Invocar / teletransportar", openGmSummon);
   if (game.user?.isGM) addDirectoryButton(html, "zero-grant-points", "fa-coins", "Conceder pontos", () => openGrantPointsDialog());
   if (!game.user?.hasPermission?.("ACTOR_CREATE")) return;
   addDirectoryButton(html, "zero-create-character", "fa-user-plus", "Criar personagem", async () => {
@@ -142,6 +146,7 @@ async function migrateWorld() {
 Hooks.once("ready", async () => {
   initSocket();
   registerAnimationSocket();
+  setTimeout(() => warmSounds(), 3000);
   const call = (method, ...args) => actor => actor?.[method]?.(...args);
   game.zero = { version: SYSTEM_VERSION, api: {
     rollDura: (actor, id, data) => actor?.rollDura?.(id, data), rollAttribute: (actor, key, data) => actor?.rollAttribute?.(key, data),
@@ -159,7 +164,7 @@ Hooks.once("ready", async () => {
     grantPoints: (actor, amount, reason) => actor?.grantPoints?.(amount, reason), grantPointsDialog: openGrantPointsDialog,
     acquireItems: (actor, items, options) => actor?.acquireItems?.(items, options), toggleFavorite: (actor, id) => actor?.toggleFavorite?.(id),
     buyAttempt: (actor, araId) => actor?.buyAttempt?.(araId), generateAttempts: (actor, araId, options) => actor?.generateAttempts?.(araId, options), addInjury: (actor, data) => actor?.addInjury?.(data),
-    useItemMacro, dropItemOnMap: (item, position) => dropItemOnMap(item, position),
+    gmSummon: openGmSummon, teleportTokens, banishTokens, useItemMacro, dropItemOnMap: (item, position) => dropItemOnMap(item, position),
     importItems: (payload, options) => importItemPayload(payload, options),
     syncOfficialCompendia: options => seedOfficialCompendia({ force: true, ...options })
   } };

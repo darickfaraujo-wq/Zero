@@ -23,20 +23,27 @@ const volume = () => { try { return Math.min(1, Math.max(0, Number(game.settings
 
 /* ---------- reverberação e compressor (um por contexto de áudio) ---------- */
 let chain = null;
+/** Resposta ao impulso estéreo: pré-atraso, reflexões iniciais e cauda que decai (um salão de pedra). */
 function impulse(ctx) {
-  const length = Math.floor(ctx.sampleRate * 1.6), buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let channel = 0; channel < 2; channel++) { const data = buffer.getChannelData(channel); for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2.8; }
+  const sr = ctx.sampleRate, length = Math.floor(sr * 2.0), buffer = ctx.createBuffer(2, length, sr), early = [0.011, 0.019, 0.027, 0.041, 0.058, 0.073];
+  for (let channel = 0; channel < 2; channel++) {
+    const data = buffer.getChannelData(channel), pre = Math.floor(sr * 0.016);
+    for (let i = pre; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - (i - pre) / (length - pre)) ** 2.6 * 0.6;
+    for (const t of early) data[Math.floor(sr * (t + channel * 0.003))] += (Math.random() < 0.5 ? -1 : 1) * rnd(0.5, 1);
+  }
   return buffer;
 }
 function getChain(ctx) {
   if (chain?.ctx === ctx) return chain;
-  const input = ctx.createGain(), comp = ctx.createDynamicsCompressor(), wet = ctx.createGain(), room = ctx.createConvolver();
+  const dry = ctx.createGain(), comp = ctx.createDynamicsCompressor(), room = ctx.createConvolver();
   comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.22;
-  wet.gain.value = 0.2; room.buffer = impulse(ctx);
-  input.connect(comp); input.connect(wet); wet.connect(room); room.connect(comp); comp.connect(ctx.destination);
-  chain = { ctx, input };
+  room.buffer = impulse(ctx); dry.connect(comp); room.connect(comp); comp.connect(ctx.destination);
+  chain = { ctx, dry, room };
   return chain;
 }
+/** Quanto de sala cada som usa: armas secas, magias com cauda longa. */
+const WET = { slash: 0.1, slashHit: 0.1, arrow: 0.1, arrowHit: 0.08, shot: 0.2, shotHit: 0.1, trap: 0.12, force: 0.2, thunder: 0.38, fireballHit: 0.32, boom: 0.3, holy: 0.42, portal: 0.4, heal: 0.34, shield: 0.3, seal: 0.3, ice: 0.3, frostHit: 0.28, shadow: 0.36, necro: 0.34, earth: 0.3, chime: 0.36, arcane: 0.32, nova: 0.3 };
+const wetFor = name => WET[name] ?? 0.22;
 
 /* ---------- arquivos de áudio que substituem as receitas ---------- */
 const EXTENSIONS = ["ogg", "mp3", "wav", "webm"];
@@ -64,9 +71,9 @@ const variants = new Map();
 function synthBuffer(ctx, name) {
   const list = variants.get(name) ?? [];
   if (list.length >= 3) return list[Math.floor(Math.random() * list.length)];
-  const samples = renderSound(name, ctx.sampleRate);
-  if (!samples) return null;
-  const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate); buffer.copyToChannel(samples, 0);
+  const channels = renderSound(name, ctx.sampleRate);
+  if (!channels) return null;
+  const buffer = ctx.createBuffer(2, channels[0].length, ctx.sampleRate); buffer.copyToChannel(channels[0], 0); buffer.copyToChannel(channels[1], 1);
   list.push(buffer); variants.set(name, list);
   return buffer;
 }
@@ -82,7 +89,15 @@ export async function playSound(name, { delay = 0 } = {}) {
     if (!buffer) return;
     const source = ctx.createBufferSource(), voice = ctx.createGain();
     source.buffer = buffer; voice.gain.value = 0.85 * level * rnd(0.94, 1.0); source.playbackRate.value = rnd(0.97, 1.03);
-    source.connect(voice).connect(getChain(ctx).input);
+    const { dry, room } = getChain(ctx), send = ctx.createGain();
+    send.gain.value = wetFor(name); source.connect(voice); voice.connect(dry); voice.connect(send); send.connect(room);
     source.start(ctx.currentTime + Math.max(0, delay) / 1000 + 0.005);
   } catch (error) { console.warn("Zero | Falha ao tocar o som.", error); }
+}
+
+/** Prepara (aos poucos, em segundo plano) uma amostra de cada som sintetizado, para o primeiro uso não travar. */
+export async function warmSounds() {
+  const ctx = game.audio?.context;
+  if (!ctx || !soundsEnabled()) return;
+  for (const name of SOUND_NAMES) { if (!(variants.get(name)?.length)) synthBuffer(ctx, name); await new Promise(resolve => setTimeout(resolve, 60)); }
 }

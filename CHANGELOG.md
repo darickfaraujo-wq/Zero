@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.12
+- **Sons de RPG de ação (Elden Ring, BG3, Genshin…):** camadas por tipo de som: golpe com ar cortado, fio da lâmina e anel metálico; impacto com corpo grave, carne e clangor; arco com rangido, corda e assobio da flecha; cura com harpa em acorde e cintilar; coro sagrado com vogal («ah») e sino; barreira com zumbido e sino mágico; gelo com cintilar em «coro»; trovão com peso extra e eco do estalo. Todos agora em estéreo (graves no centro), com reverberação de salão de pedra (mais seca nas armas, mais longa nas magias) e preparados em segundo plano para não travar no primeiro uso.
+- **Ferramenta do mestre (sem atividade):** botão «Invocar / teletransportar» no diretório de Atores, botão «Teletransportar» no HUD de qualquer token e `game.zero.api.gmSummon()` (para macro). Invoca uma criatura (ou a ficha do token selecionado) no local escolhido, teletransporta tokens (somem e reaparecem no destino mantendo as posições) ou os faz desaparecer, com o estilo (portal, terra, chamas, sombras, luz ou gelo), som e, se quiser, efeito deixado no chão.
+
 ## 0.9.11
 - **Sons como efeitos gravados:** todos os sons foram refeitos por síntese de amostras no timbre de pacotes de efeitos de jogos (estalo seco, corpo grave, brilho agudo): lâmina e impacto, corda de arco com cravar da flecha, tiro com cauda, relâmpago com estalo, chiado elétrico e trovão rolando, gelo com estalos e estilhaços de vidro, fogo e explosão, ácido, correntes, selo, cura e outros. Sem notas que sobem.
 - **Troque qualquer som por um arquivo real** (por exemplo, da Pixabay): coloque `nome.mp3|ogg|wav` em `Data/zero-sfx/` (lista de nomes em `assets/sfx/README.md`) ou informe o caminho na atividade («Arquivo de som»).
