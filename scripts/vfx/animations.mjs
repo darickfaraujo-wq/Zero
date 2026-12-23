@@ -229,6 +229,8 @@ function missedAim(from, to, unit) {
   return { x: to.x - dy / dist * off, y: to.y + dx / dist * off };
 }
 
+/** Raio (em «unidades» de casa) que cada animação de área ocupa naturalmente; serve para encolhê-la até caber na área atingida. */
+const AREA_NOMINAL = { burst: 1.6, nova: 2.6, shockwave: 2.4, iceburst: 2.0, firepillar: 1.9, fireball: 2.4, tar: 1.3, silence: 1.9, seal: 1.0, chains: 1.5, barrier: 0.9, trap: 1.25, necro: 1.3, wind: 1.4, arcane: 1.4, heal: 1.2, bless: 1.0, haste: 1.2, pulse: 1.0, acid: 1.2 };
 const HIT_SOUND = { slash: "slashHit", arrow: "arrowHit", shot: "shotHit", zap: "zapHit", thunder: "zapHit", fireball: "fireballHit", acid: "acidHit", necro: "necroHit", frostray: "frostHit", missile: "zapHit" };
 const TRAVELLING = new Set(["slash", "arrow", "projectile", "tracer", "bolt", "beam", "lightning", "missiles", "fireball", "frostray", "acid"]); // só estas têm «chegada» (som de impacto separado)
 
@@ -251,11 +253,17 @@ export async function playLocal(data) {
   layer.eventMode = "none"; layer.sortableChildren = false;
   canvas.interface.addChild(layer);
   const hitSound = sound && sound !== "none" && TRAVELLING.has(data.preset) ? HIT_SOUND[sound] : null;
-  const unit = canvas.grid?.size ?? 100, hit = data.hit !== false, target = data.to ?? data.from;
+  let unit = canvas.grid?.size ?? 100;
+  const hit = data.hit !== false, target = data.to ?? data.from, grid = unit;
+  // Efeito de área: nada passa do tamanho da área atingida (as medidas se reduzem ao que cabe e o resultado é recortado no formato da área)
+  const area = data.area ? (data.area.shape === "circle" ? { shape: "circle", x: target.x, y: target.y, r: data.area.width * grid / 2, w: data.area.width * grid, h: data.area.width * grid } : { shape: "rect", x: target.x - data.area.width * grid / 2, y: target.y - (data.area.height || data.area.width) * grid / 2, w: data.area.width * grid, h: (data.area.height || data.area.width) * grid, cx: target.x, cy: target.y }) : null;
+  if (area && AREA_NOMINAL[data.preset]) unit = Math.min(unit, Math.min(area.w, area.h) / 2 / AREA_NOMINAL[data.preset]);
+  let clip = null;
+  if (area && AREA_NOMINAL[data.preset] && data.preset !== "fireball") { clip = new PIXI.Graphics(); clip.beginFill(0xffffff); if (area.shape === "circle") clip.drawCircle(area.x, area.y, area.r); else clip.drawRect(area.x, area.y, area.w, area.h); clip.endFill(); canvas.interface.addChild(clip); layer.mask = clip; }
   const aim = hit || !TRAVELLING.has(data.preset) ? target : missedAim(data.from, target, unit);
-  try { await play(layer, { from: data.from, to: aim, color: data.color ?? 0xffffff, hit, crit: Boolean(data.crit), unit, onHit: () => hitSound && playSound(hitSound) }); }
+  try { await play(layer, { from: data.from, to: aim, color: data.color ?? 0xffffff, hit, crit: Boolean(data.crit), unit, areaGeom: area, onHit: () => hitSound && playSound(hitSound) }); }
   catch (error) { console.warn("Zero | Falha na animação.", error); }
-  finally { layer.destroy({ children: true }); }
+  finally { layer.destroy({ children: true }); clip?.destroy(); }
 }
 
 /** Mostra (e toca) para todos os clientes, neste inclusive. */

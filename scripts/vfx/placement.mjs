@@ -4,20 +4,26 @@
 import { ADD_BLEND } from "./placement-helpers.mjs";
 
 /** Retorna { x, y } (centro, em pixels da cena) ou null se cancelado. `size` em casas da grade (diâmetro do círculo). */
-export function pickLocation({ size = 1, color = 0xc9a0ff, message = "Clique no mapa para escolher o local (botão direito ou Esc cancela)." } = {}) {
+export function pickLocation({ size = 1, shape = "circle", width = 0, height = 0, color = 0xc9a0ff, message = "Clique no mapa para escolher o local (botão direito ou Esc cancela)." } = {}) {
   return new Promise(resolve => {
     if (!canvas?.ready || !canvas.scene) { ui.notifications.warn("Abra uma cena para escolher o local."); resolve(null); return; }
-    const grid = canvas.grid?.size ?? 100, radius = Math.max(0.5, size) * grid / 2;
+    const grid = canvas.grid?.size ?? 100, radius = (shape === "circle" && width ? width : Math.max(0.5, size)) * grid / 2;
     const layer = new PIXI.Container(); layer.eventMode = "none";
     const ghost = new PIXI.Graphics(); layer.addChild(ghost); canvas.interface.addChild(layer);
     const view = canvas.app.view;
     let point = null;
+    // áreas de tamanho par ficam centradas nos cantos da grade; de tamanho ímpar, no centro das casas
+    const evenW = Math.round(width || size) % 2 === 0, evenH = Math.round((shape === "rect" ? height || width : width || size)) % 2 === 0;
     const toScene = event => {
       const raw = canvas.canvasCoordinatesFromClient({ x: event.clientX, y: event.clientY });
-      try { return canvas.grid.getSnappedPoint(raw, { mode: CONST.GRID_SNAPPING_MODES.CENTER }); } catch { return raw; }
+      try {
+        const center = canvas.grid.getSnappedPoint(raw, { mode: CONST.GRID_SNAPPING_MODES.CENTER }), corner = canvas.grid.getSnappedPoint(raw, { mode: CONST.GRID_SNAPPING_MODES.VERTEX });
+        return { x: evenW ? corner.x : center.x, y: evenH ? corner.y : center.y };
+      } catch { return raw; }
     };
     const draw = at => {
       ghost.clear();
+      if (shape === "rect") { const w = width * grid, h = (height || width) * grid; ghost.lineStyle(3, color, 0.95).beginFill(color, 0.14).drawRect(at.x - w / 2, at.y - h / 2, w, h).endFill(); ghost.lineStyle(1.5, 0xffffff, 0.5).drawRect(at.x - w / 2 + 4, at.y - h / 2 + 4, w - 8, h - 8); return; }
       ghost.lineStyle(3, color, 0.95).beginFill(color, 0.14).drawCircle(at.x, at.y, radius).endFill();
       ghost.lineStyle(1.5, 0xffffff, 0.6).drawCircle(at.x, at.y, radius * 0.55);
       ghost.blendMode = ADD_BLEND();

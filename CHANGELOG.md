@@ -1,6 +1,10 @@
 # Changelog
 
 ## 0.9.5
+- **Sons como efeitos gravados:** todos os sons foram refeitos por síntese de amostras no timbre de pacotes de efeitos de jogos (estalo seco, corpo grave, brilho agudo): lâmina e impacto, corda de arco com cravar da flecha, tiro com cauda, relâmpago com estalo, chiado elétrico e trovão rolando, gelo com estalos e estilhaços de vidro, fogo e explosão, ácido, correntes, selo, cura e outros. Sem notas que sobem.
+- **Troque qualquer som por um arquivo real** (por exemplo, da Pixabay): coloque `nome.mp3|ogg|wav` em `Data/zero-sfx/` (lista de nomes em `assets/sfx/README.md`) ou informe o caminho na atividade («Arquivo de som»).
+- **Áreas em campo:** atividades podem ter uma área (quadrado, retângulo ou círculo, em casas) e uma duração em rodadas ou turnos. Ao usar, você escolhe onde ela fica; a animação toca uma vez no local, nunca maior que a área (reduzida e recortada no formato dela), e a área permanece em campo com um efeito contínuo (chamas, gelo, ácido, sombras, luz, natureza, arcano ou tempestade) e uma Região visível a todos como sinalizador. Ela some sozinha ao fim da contagem do combate. Sem animação, o sinalizador aparece do mesmo jeito.
+- Magias oficiais com área: Área Congelada (3×3, 4 rodadas), Torre de Fogo (2×2) e Parede Natural (nova atividade, 4 rodadas).
 - **Sons de fantasia:** todos os sons foram refeitos com harpa dedilhada, sinos, coros, estalos de fogo e gelo, trovão encadeado e reverberação de salão de pedra.
 - **Animações no estilo Sequencer/JB2A:** relâmpago ramificado, dardos mágicos (3), bola de fogo com explosão e fumaça, raio de gelo com cristais, respingo de ácido, onda de choque, cura em espiral de luz, bênção, barreira em cúpula de hexágonos, velocidade, vento, brilho arcano, correntes, selo arcano, silêncio, breu, necromancia, armadilha e coluna de fogo. Cada magia, marca, escudo e talento oficial usa a que combina.
 - **Corte refeito a partir do vídeo de referência:** crescente que varre o anel com borda de ataque branca, erosão em faixas de vento, faíscas pela tangente e uma linha de impacto fina e longa; em dourado no crítico.

@@ -263,8 +263,8 @@ const SPELL_SPECS = {
   "raio-de-gelo": spell => [save(spell, { id: "raio", name: "Raio de gelo", damage: "1d8", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1", activation: "", effects: aspectEffect("congelamento") })],
   "resfriamento": spell => [save(spell, { id: "resfriar", name: "Resfriar", damage: "1d4", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (se falhar)", activation: "", effects: aspectEffect("congelamento") })],
   "projetil-necrosado": spell => [newActivity("attack", { id: "projetil", name: "Projétil", activation: spell.activation, attack: castAttr, damage: spellDamage("1d4"), calls: { necrose: true } }), save(spell, { id: "necrose", name: "Necrose (por rodada, até 4)", activation: "", damage: "1d4", onSuccess: "none" })],
-  "torre-de-fogo": spell => [newActivity("damage", { id: "torre", name: "Pilar de chamas", activation: spell.activation, target: { type: "area", count: 1 }, damage: spellDamage("1d8", "em área"), calls: { quentura: true } }), newActivity("effect", { id: "quentura", name: "Quentura +1 (por dano)", activation: "", effects: aspectEffect("quentura") })],
-  "area-congelada": spell => [newActivity("damage", { id: "area", name: "Área congelada", activation: spell.activation, target: { type: "area", count: 1 }, damage: spellDamage("1d6", "por alvo na área"), calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (a cada dano)", activation: "", effects: aspectEffect("congelamento") })],
+  "torre-de-fogo": spell => [newActivity("damage", { id: "torre", name: "Pilar de chamas", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 2, height: 2, duration: 0, unit: "rounds", style: "fire" }, damage: spellDamage("1d8", "em área"), calls: { quentura: true } }), newActivity("effect", { id: "quentura", name: "Quentura +1 (por dano)", activation: "", effects: aspectEffect("quentura") })],
+  "area-congelada": spell => [newActivity("damage", { id: "area", name: "Área congelada", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 3, height: 3, duration: 4, unit: "rounds", style: "ice" }, damage: spellDamage("1d6", "por alvo na área"), calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (a cada dano)", activation: "", effects: aspectEffect("congelamento") })],
   "imobilizar": spell => [save(spell, { id: "teste" })],
   "selar-magia": spell => [save(spell, { id: "teste" })],
   "silencio": spell => [save(spell, { id: "silencio", name: "Silêncio", calls: { mudo: true } }), newActivity("effect", { id: "mudo", name: "Mudo (2 rodadas)", activation: "", effects: conditionEffect("mudo") })]
@@ -282,6 +282,10 @@ export function markUses(duration) {
 
 /** Atividade de utilidade que só faz um som (ilusões e avisos sem imagem). */
 const soundOnly = (id, name, sound, extra = {}) => newActivity("utility", { id, name, activation: "", target: { type: "self", count: 1 }, animation: { preset: "none", sound, customColor: false, color: "#ffffff" }, ...extra });
+/** Magias que só erguem uma área em campo (sem dano): Parede Natural, 10x5 ft por 4 rodadas (1 casa = 10 ft). */
+const ZONE_ONLY_SPELLS = {
+  "parede-natural": () => [newActivity("utility", { id: "parede", name: "Erguer parede natural", activation: "", target: { type: "none", count: 1 }, zone: { shape: "rect", width: 1, height: 0.5, duration: 4, unit: "rounds", style: "nature" }, animation: { preset: "burst", sound: "earth", soundFile: "", customColor: true, color: "#6bdc3b" } })]
+};
 const SOUND_ONLY_SPELLS = {
   "burburinho": () => [soundOnly("murmurio", "Murmúrio de vozes", "murmur")],
   "envio": () => [soundOnly("mensagem", "Enviar mensagem", "chime")]
@@ -320,6 +324,7 @@ export function enhanceSpell(record, item) {
   if (tags.includes("desenhos")) list = [markActivity(record), ...(MARK_EXTRAS[id]?.() ?? [])];
   else if (SPELL_SPECS[id]) list = SPELL_SPECS[id](spell);
   else if (SOUND_ONLY_SPELLS[id]) list = SOUND_ONLY_SPELLS[id]();
+  else if (ZONE_ONLY_SPELLS[id]) list = ZONE_ONLY_SPELLS[id]();
   if (list) system.activities = pack(...list);
   return item;
 }

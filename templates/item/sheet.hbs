@@ -170,6 +170,17 @@
             <label class="check"><input type="checkbox" name="system.activities.{{id}}.reload.full" {{#if reload.full}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Recarrega tudo</label>
           </div>
         </fieldset>{{/if}}
+        {{#if canZone}}<fieldset class="zero-zone"><legend>Área</legend>
+          <p class="zero-hint">Com uma área definida, ao usar você escolhe onde ela fica no mapa. A animação (e o sinalizador da área) nunca passa do tamanho dela. Com duração, a área permanece em campo por rodadas ou turnos do combate, com o efeito contínuo, e some sozinha.</p>
+          <div class="zero-fields">
+            <label>Formato <select name="system.activities.{{id}}.zone.shape" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneShapeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Largura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.width" value="{{zone.width}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Altura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.height" value="{{zone.height}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Duração (0 = instantânea) <input type="number" min="0" name="system.activities.{{id}}.zone.duration" value="{{zone.duration}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Contada em <select name="system.activities.{{id}}.zone.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneUnitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Efeito contínuo <select name="system.activities.{{id}}.zone.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          </div>
+        </fieldset>{{/if}}
         {{#if isSummon}}<fieldset class="zero-summon"><legend>Invocação</legend>
           <p class="zero-hint">Ao usar, você escolhe o local no mapa: a criatura aparece com animação e som, e o efeito pode ficar no chão. A ficha da criatura fica no mundo (importada do compêndio se preciso); o mestre controla o token.</p>
           <div class="zero-fields">
@@ -190,6 +201,7 @@
           <div class="zero-fields">
             <label>Animação do uso <select name="system.activities.{{id}}.animation.preset" {{#unless @root.editable}}disabled{{/unless}}>{{#each animationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
             <label>Som <select name="system.activities.{{id}}.animation.sound" {{#unless @root.editable}}disabled{{/unless}}>{{#each soundOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Arquivo de som (opcional) <input type="text" name="system.activities.{{id}}.animation.soundFile" value="{{animation.soundFile}}" placeholder="zero-sfx/meu-som.mp3" {{#unless @root.editable}}disabled{{/unless}}></label>
             <label class="check"><input type="checkbox" name="system.activities.{{id}}.animation.customColor" {{#if animation.customColor}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Cor própria (senão vale a do tipo de dano)</label>
             {{#if animation.customColor}}<label>Cor <input type="color" name="system.activities.{{id}}.animation.color" value="{{animation.color}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/if}}
           </div>

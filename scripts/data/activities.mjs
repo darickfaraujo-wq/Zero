@@ -45,13 +45,15 @@ export function newActivity(type, overrides = {}) {
     // Rolagem de utilidade (talentos de bônus em dado): rola a fórmula e mostra no chat com a observação.
     roll: { formula: "", note: "" },
     // Invocação: criatura (UUID da ficha), quantidade, estilo da aparição, disposição, e o efeito que fica no chão (decalque do estilo ou imagem própria).
+    // Área: formato e tamanho em casas da grade ("" = sem área); `duration` > 0 deixa a área em campo por rodadas ou turnos; `style` = efeito contínuo ("" = pela animação).
+    zone: { shape: "", width: 0, height: 0, duration: 0, unit: "rounds", style: "" },
     summon: { actorUuid: "", count: 1, style: "circle", disposition: "", keepEffect: false, decal: "", decalImage: "", decalScale: 2 },
     // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
-    animation: { preset: "", sound: "", customColor: false, color: "#ffffff" },
+    animation: { preset: "", sound: "", soundFile: "", customColor: false, color: "#ffffff" },
     effects: {}
   };
   const merged = { ...base, ...overrides, id };
-  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation", "roll", "summon"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
+  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation", "roll", "summon", "zone"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
   merged.light = newLight(overrides.light ?? {});
   return merged;
 }

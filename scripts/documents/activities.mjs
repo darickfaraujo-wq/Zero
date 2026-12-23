@@ -20,6 +20,9 @@ import { requestGM, registerSocketHandler } from "../socket/socket.mjs";
 import { isLit, useLightActivity } from "./light.mjs";
 import { animationFor, playActivityAnimation } from "../vfx/animations.mjs";
 import { prepareSummon, useSummonActivity } from "../vfx/summon.mjs";
+import { startArea } from "../vfx/zones.mjs";
+import { zoneDefined } from "../rules/zone.mjs";
+import { pickLocation } from "../vfx/placement.mjs";
 
 const warn = message => { ui.notifications.warn(message); return false; };
 const isZeroActor = actor => Boolean(actor?.system?.skillTree && actor?.system?.counters);
@@ -182,6 +185,11 @@ export async function prepareActivityUse(actor, item, activity, { consumeChoice 
     if (!summon) return null;
     if (summon.error) return summon;
     out.summon = summon;
+  }
+  if (zoneDefined(activity)) { // atividade com área: escolhe onde ela fica antes de cobrar qualquer coisa
+    const point = await pickLocation({ shape: activity.zone.shape === "circle" ? "circle" : "rect", width: n(activity.zone.width), height: n(activity.zone.height), color: 0xffd27a, message: `${activity.name}: clique no mapa para posicionar a área (botão direito ou Esc cancela).` });
+    if (!point) return null;
+    out.zonePoint = point;
   }
   return out;
 }
@@ -442,7 +450,8 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   if (type === "reload") return applyReload(actor, item, activity, reloading);
   if (type === "light") return useLightActivity(actor, item, activity);
   if (type === "summon") return useSummonActivity(actor, item, activity, prep.summon);
-  if (type === "utility") { // utilidades só animam/soam se tiverem animação ou som escolhidos (ex.: Burburinho)
+  if (prep.zonePoint) await startArea(actor, item, activity, prep.zonePoint, animationFor(item, activity)); // animação e sinalizador da área; fica em campo se tiver duração
+  if (type === "utility" && !prep.zonePoint) { // utilidades só animam/soam se tiverem animação ou som escolhidos (ex.: Burburinho)
     const animation = animationFor(item, activity);
     if (animation) playActivityAnimation({ animation, attacker: actor, target: actor, hit: true });
   }
@@ -490,7 +499,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
     } : null,
     damage: damage ? { applies: activity.damage?.applies ?? "both", parts: damage.parts } : null,
     heal: heal ? { total: heal.total } : null, effects, save, applied: [],
-    animation: animationFor(item, activity)
+    animation: prep.zonePoint ? null : animationFor(item, activity) // atividade de área já animou no ponto escolhido
   };
   const needsApply = ["attack", "damage", "save", "heal", "effect"].includes(type);
   if (needsApply && !(selfTarget && ["heal", "effect"].includes(type))) {
