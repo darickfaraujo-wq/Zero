@@ -1,32 +1,33 @@
-# Sons próprios (opcional)
+# Sons do sistema
 
-O sistema sintetiza todos os efeitos sonoros, mas você pode trocar qualquer um por um arquivo de áudio de verdade
-(por exemplo, efeitos gratuitos da Pixabay). Coloque o arquivo com o **nome do som** em uma destas pastas:
+Todos os efeitos sonoros são **gravações reais livres (CC0)**, montadas em camadas, normalizadas e convertidas para `.ogg`
+(créditos em `CREDITS.md`). Cada som tem até 3 variações: `nome.ogg`, `nome-2.ogg` e `nome-3.ogg` (uma toca ao acaso).
 
-1. `Data/zero-sfx/` (na pasta de dados do Foundry; **sobrevive a atualizações do sistema**) — recomendado
-2. `systems/zero/assets/sfx/` (esta pasta)
+## Trocar por arquivos seus
 
-Formatos: `.ogg`, `.mp3`, `.wav` ou `.webm`. Exemplo: `Data/zero-sfx/thunder.mp3` troca o som de relâmpago.
+Coloque o arquivo com o **nome do som** em `Data/zero-sfx/` (pasta de dados do Foundry; vale no lugar do som do sistema e
+**sobrevive a atualizações**). Formatos: `.ogg`, `.mp3`, `.wav` ou `.webm`. Para variações use `nome-2` e `nome-3`.
+Exemplo: `Data/zero-sfx/thunder.mp3`. Uma atividade também pode apontar para qualquer arquivo pelo caminho («Arquivo de som»).
 
 ## Nomes dos sons
 
-| Nome | Para que serve |
+| Nome | Origem |
 | --- | --- |
-| `slash` / `slashHit` | corte de lâmina / chegada do golpe |
-| `arrow` / `arrowHit` | flecha e virote / cravar no alvo |
-| `shot` / `shotHit` | tiro de arma de fogo / impacto |
+| `slash` / `slashHit` | arma branca no ar / lâmina atingindo (carne, metal) |
+| `arrow` / `arrowHit` | arco e flecha / flecha cravando |
+| `shot` / `shotHit` | arma de fogo / bala atingindo |
 | `zap` / `zapHit` | orbe mágico / impacto elétrico |
 | `missile` | dardos mágicos |
-| `beam` | raio de energia contínuo |
+| `beam` | raio de energia |
 | `boom` | explosão |
 | `nova` | onda de energia |
 | `chime` | sino cristalino |
-| `murmur` | murmúrio e vozes (Burburinho) |
+| `murmur` | murmúrio e vozes |
 | `thunder` | relâmpago e trovão |
 | `electro` | arco elétrico |
 | `fireball` / `fireballHit` | bola de fogo / explosão |
 | `fire` | chamas |
-| `ice` | gelo (área) |
+| `ice` | gelo |
 | `frostray` / `frostHit` | raio de gelo / estilhaços |
 | `acid` / `acidHit` | ácido / respingo |
 | `force` | impacto de força |
@@ -42,5 +43,3 @@ Formatos: `.ogg`, `.mp3`, `.wav` ou `.webm`. Exemplo: `Data/zero-sfx/thunder.mp3
 | `arcane` | brilho arcano |
 | `trap` | armadilha |
 | `portal`, `earth`, `shadow`, `holy` | invocações |
-
-Uma atividade também pode usar **qualquer arquivo de áudio** pelo caminho (campo «Arquivo de som» da atividade).
