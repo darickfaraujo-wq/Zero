@@ -24,10 +24,12 @@ registerSocketHandler("zone", async (data, user) => {
   if (!scene) throw new Error("Cena não encontrada.");
   const grid = scene.grid.size, geom = zoneGeometry(data.zone, { x: data.x, y: data.y }, grid);
   const combat = game.combats.find(entry => entry.scene?.id === scene.id && entry.active) ?? null, state = combatState(combat);
+  // Sem duração informada: em combate a área dura 1 rodada; fora de combate (ou com duração mas sem combate) ela fica até ser removida à mão, como uma forma.
+  const duration = n(data.zone.duration) > 0 ? n(data.zone.duration) : (state ? 1 : 0);
   const shape = geom.shape === "circle" ? { type: "circle", x: geom.x, y: geom.y, radius: geom.r } : { type: "rectangle", x: Math.round(geom.x), y: Math.round(geom.y), width: Math.round(geom.w), height: Math.round(geom.h), rotation: 0 };
   const [region] = await scene.createEmbeddedDocuments("Region", [{
     name: data.name, color: hex(data.color), visibility: CONST.REGION_VISIBILITY?.ALWAYS ?? 2, shapes: [shape], behaviors: [], displayMeasurements: false,
-    flags: { [ZERO_ID]: { zone: { style: data.style, color: data.color, geom, unit: data.zone.unit, duration: n(data.zone.duration), combatId: state?.id ?? null, startRound: state?.round ?? 0, startAbs: state ? (Math.max(0, state.round - 1)) * state.turnCount + state.turn : 0, label: data.name, by: data.byUuid } } }
+    flags: { [ZERO_ID]: { zone: { style: data.style, color: data.color, geom, unit: duration > 0 ? data.zone.unit : "rounds", duration, combatId: state?.id ?? null, startRound: state?.round ?? 0, startAbs: state ? (Math.max(0, state.round - 1)) * state.turnCount + state.turn : 0, label: data.name, by: data.byUuid } } }
   }]);
   return { id: region?.id ?? null, inCombat: Boolean(state) };
 });
@@ -67,7 +69,11 @@ function startZoneLoop(zone) {
   const arcs = new PIXI.Graphics(); arcs.blendMode = ADD(); layer.addChild(arcs);
   const runes = new PIXI.Graphics(); runes.blendMode = ADD(); layer.addChild(runes);
   const squares = Math.max(1, (geom.shape === "circle" ? Math.PI * geom.r * geom.r : geom.w * geom.h) / (unit * unit)), count = Math.min(110, Math.max(12, Math.round(squares * style.density * 3)));
-  const spawn = (age = Math.random()) => { const p = randomPoint(geom), s = makeSprite(layer, style.tex, { x: p.x, y: p.y, color: pick(style.colors), scale: 0.01, alpha: 0 }); if (!style.add) s.blendMode = 0; return { s, x: p.x, y: p.y, size: rand(...style.size), life: rand(...style.life), age, rise: rand(...style.rise), vx: rand(-style.drift, style.drift) }; };
+  const spawn = (age = Math.random()) => { // visto de cima: as partículas se afastam lentamente em qualquer direção (nada sobe) e cintilam no lugar
+    const p = randomPoint(geom), s = makeSprite(layer, style.tex, { x: p.x, y: p.y, color: pick(style.colors), scale: 0.01, alpha: 0 }); if (!style.add) s.blendMode = 0;
+    const angle = rand(0, Math.PI * 2), speed = Math.abs(rand(...style.rise)) + rand(0, style.drift);
+    return { s, x: p.x, y: p.y, size: rand(...style.size), life: rand(...style.life), age, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, phase: rand(0, Math.PI * 2) };
+  };
   const particles = Array.from({ length: count }, () => spawn());
   let time = 0, fade = 0, stopping = false, nextArc = 0;
   const tick = () => {
@@ -79,9 +85,9 @@ function startZoneLoop(zone) {
     ground.lineStyle(3, style.ground, 0.55 * fade); shapePath(ground, geom);
     for (const p of particles) {
       p.age += dt / p.life; if (p.age >= 1) Object.assign(p, spawn(0));
-      p.x += p.vx * unit * dt; p.y -= p.rise * unit * dt;
+      p.x += p.vx * unit * dt; p.y += p.vy * unit * dt;
       const u = p.age, grow = style.grow ? 1 + u * style.grow : 1;
-      p.s.position.set(p.x, p.y); p.s.scale.set(unit * 0.0155 * p.size * grow * (style.tex === "glow" ? 1.6 : 1) * (style.tex === "star" ? 1 : 1)); p.s.alpha = style.alpha * Math.sin(Math.PI * Math.min(1, u)) * fade; p.s.rotation += dt * 0.6;
+      p.s.position.set(p.x, p.y); p.s.scale.set(unit * 0.0155 * p.size * grow * (style.tex === "glow" ? 1.6 : 1) * (1 + 0.18 * Math.sin(time * 14 + p.phase))); p.s.alpha = style.alpha * Math.sin(Math.PI * Math.min(1, u)) * fade; p.s.rotation += dt * 0.6;
     }
     runes.clear();
     if (style.runes) { const r = Math.min(geom.shape === "circle" ? geom.r : Math.min(geom.w, geom.h) / 2, 9999) * 0.85, cx = geom.shape === "circle" ? geom.x : geom.cx, cy = geom.shape === "circle" ? geom.y : geom.cy; runes.lineStyle(2, style.ground, 0.55 * fade).drawCircle(cx, cy, r); for (let i = 0; i < 24; i++) { const a = time * 0.5 + i * Math.PI / 12; runes.moveTo(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9).lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } }
@@ -116,6 +122,14 @@ export function registerZoneHooks() {
   });
 }
 
+/** Remove (à mão) as áreas em campo da cena atual: mestre. */
+export async function clearZones() {
+  if (!game.user.isGM || !canvas?.scene) return 0;
+  const regions = canvas.scene.regions.filter(region => region.flags?.[ZERO_ID]?.zone);
+  for (const region of regions) await region.delete();
+  return regions.length;
+}
+
 /* ---------- marcador rápido (área instantânea sem animação) ---------- */
 
 registerPreset("marker", async (layer, ctx) => {
@@ -137,7 +151,6 @@ export async function startArea(actor, item, activity, point, animation) {
   const visual = animation && animation.preset && animation.preset !== "none";
   const color = animation?.color ?? 0xffffff;
   if (visual || animation?.sound) broadcast({ sceneId, preset: animation.preset || "none", color, sound: animation.sound, from: point, to: point, hit: true, area });
-  if (!visual && !zonePersists(activity)) broadcast({ sceneId, preset: "marker", color, sound: "none", from: point, to: point, hit: true, area }); // sem animação: só o sinalizador da área
-  if (zonePersists(activity)) await requestGM("zone", { sceneId, x: point.x, y: point.y, zone: { shape: zone.shape, width: n(zone.width), height: n(zone.height), duration: n(zone.duration), unit: zone.unit || "rounds" }, style: zoneStyleFor(zone, animation?.preset), color, name: `${item.name}: ${activity.name}`, byUuid: actor.uuid });
+  await requestGM("zone", { sceneId, x: point.x, y: point.y, zone: { shape: zone.shape, width: n(zone.width), height: n(zone.height), duration: n(zone.duration), unit: zone.unit || "rounds" }, style: zoneStyleFor(zone, animation?.preset), color, name: `${item.name}: ${activity.name}`, byUuid: actor.uuid });
 }
 export { zoneDefined, zonePersists, clearAll };

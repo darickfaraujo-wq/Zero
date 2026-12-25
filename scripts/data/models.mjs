@@ -31,6 +31,7 @@ export function createActorModel() {
           deity: str(), castingAttribute: str("inteligencia"), created: bool(false), concept: str(), appearance: html(), raceChoices: obj(), raceChoiceEffects: obj(),
           lostLimbs: schema(Object.fromEntries(["ombro", "braco", "antebraco", "mao", "pe", "perna", "coxa", "quadril"].map(key => [key, int(0, { min: 0 })])))
         }),
+        size: str("medium"), // Tamanho da criatura (como no D&D): define as casas que o token ocupa; o padrão é Médio
         attributes: schema(Object.fromEntries(["forca", "destreza", "constituicao", "vontade", "inteligencia", "sabedoria", "carisma"].map(key => [key, attribute()]))),
         creation: schema({
           attributeRolls: list(),

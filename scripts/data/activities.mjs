@@ -47,7 +47,7 @@ export function newActivity(type, overrides = {}) {
     // Invocação: criatura (UUID da ficha), quantidade, estilo da aparição, disposição, e o efeito que fica no chão (decalque do estilo ou imagem própria).
     // Área: formato e tamanho em casas da grade ("" = sem área); `duration` > 0 deixa a área em campo por rodadas ou turnos; `style` = efeito contínuo ("" = pela animação).
     zone: { shape: "", width: 0, height: 0, duration: 0, unit: "rounds", style: "" },
-    summon: { actorUuid: "", count: 1, style: "circle", disposition: "", keepEffect: false, decal: "", decalImage: "", decalScale: 2 },
+    summon: { actorUuid: "", count: 1, style: "circle", disposition: "", keepEffect: false, decal: "", decalImage: "", decalScale: 1.3 },
     // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
     animation: { preset: "", sound: "", soundFile: "", customColor: false, color: "#ffffff" },
     effects: {}
