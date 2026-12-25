@@ -5,7 +5,7 @@
       <div class="zero-kicker"><img class="zero-logo" src="systems/zero/assets/blackcat-logo.jpeg" alt=""> Zero · <span class="badge ok">Criatura</span>
         {{#if canToggleEdit}}<button type="button" class="zero-edit-toggle {{#if editMode}}on{{/if}}" data-action="op" data-op="toggleEdit" title="{{#if editMode}}Edição ligada: clique para travar a ficha{{else}}Edição desligada: clique para editar a ficha{{/if}}"><i class="fa-solid {{#if editMode}}fa-lock-open{{else}}fa-lock{{/if}}"></i> Edição {{#if editMode}}ligada{{else}}desligada{{/if}}</button>{{/if}}</div>
       <input class="zero-name" type="text" name="name" value="{{actor.name}}" placeholder="Nome da criatura" {{#unless editable}}disabled{{/unless}}>
-      <p class="zero-subtitle">{{#if creature.creatureType}}{{creature.creatureType}}{{else}}Criatura{{/if}}{{#if creature.size}} · {{creature.size}}{{/if}}{{#if creature.challenge}} · ND {{creature.challenge}}{{/if}}</p>
+      <p class="zero-subtitle">{{#if creature.creatureType}}{{creature.creatureType}}{{else}}Criatura{{/if}}{{#if sizeName}} · {{sizeName}}{{/if}}{{#if creature.challenge}} · ND {{creature.challenge}}{{/if}}</p>
       {{#if combat}}<p class="zero-combat-chip {{#if combat.isMyTurn}}mine{{/if}}"><i class="fa-solid fa-hourglass-half"></i> {{combat.roundText}} · {{combat.status}}</p>{{/if}}
       {{#if fxNames.length}}<p class="zero-fx-chips">{{#each fxNames}}<span class="chip warn">{{this}}</span>{{/each}}</p>{{/if}}
       <div class="zero-stats">
@@ -56,7 +56,7 @@
         <h2>Criatura</h2>
         <div class="zero-fields">
           <label>Tipo <input type="text" name="system.details.creatureType" value="{{creature.creatureType}}" {{#unless editable}}disabled{{/unless}}></label>
-          <label>Tamanho <input type="text" name="system.details.size" value="{{creature.size}}" {{#unless editable}}disabled{{/unless}}></label>
+          <label>Tamanho <select name="system.size" title="Define quantas casas o token ocupa ao ser colocado no mapa ou invocado" {{#unless editable}}disabled{{/unless}}>{{#each sizeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
           <label>Nível de desafio <input type="text" name="system.details.challenge" value="{{creature.challenge}}" {{#unless editable}}disabled{{/unless}}></label>
           <label>Idiomas <input type="text" name="system.details.languages" value="{{creature.languages}}" {{#unless editable}}disabled{{/unless}}></label>
           <label class="wide">Sentidos (texto livre) <input type="text" name="system.details.senses" value="{{creature.senses}}" {{#unless editable}}disabled{{/unless}}></label>

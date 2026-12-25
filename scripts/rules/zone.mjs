@@ -6,7 +6,8 @@ export const ZONE_STYLES = [["", "Automático (pela animação)"], ["fire", "Cha
 
 const num = value => Number(value) || 0;
 export const zoneDefined = activity => Boolean(activity?.zone?.shape) && num(activity.zone.width) > 0;
-export const zonePersists = activity => zoneDefined(activity) && num(activity.zone.duration) > 0;
+/** Toda atividade com área deixa a área em campo: pela duração (rodadas/turnos); sem duração, 1 rodada em combate ou até ser removida à mão fora dele. */
+export const zonePersists = activity => zoneDefined(activity);
 
 /** Geometria em pixels: retângulo { x, y, w, h } (canto) ou círculo { x, y, r } (centro), conforme o ponto escolhido (centro). */
 export function zoneGeometry(zone, center, grid) {

@@ -69,7 +69,7 @@ async function sparks(layer, at, { count = 14, color = 0xffffff, speed = 160, ms
   let last = 0;
   await run(ms, t => {
     const dt = (t - last) * ms / 1000; last = t;
-    for (const p of list) { p.sprite.x += p.vx * dt; p.sprite.y += p.vy * dt + gravity * t * dt * 60; p.vx *= 0.97; p.vy *= 0.97; p.sprite.alpha = 1 - ease.in(t); p.sprite.scale.set(p.sprite.scale.x * 0.995); }
+    for (const p of list) { p.sprite.x += p.vx * dt; p.sprite.y += p.vy * dt; p.vx *= 0.97; p.vy *= 0.97; p.sprite.alpha = 1 - ease.in(t); p.sprite.scale.set(p.sprite.scale.x * 0.995); }
   });
   list.forEach(p => p.sprite.destroy());
 }
@@ -174,13 +174,13 @@ const PRESETS = {
   async arrow(layer, ctx) {
     const { from, to, unit, color } = ctx;
     const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1, reach = ctx.hit ? 1 : 1.3;
-    const lift = Math.min(dist * 0.1, unit * 1.2), ms = Math.min(1000, Math.max(220, dist * reach / 1300 * 1000));
+    const ms = Math.min(1000, Math.max(220, dist * reach / 1300 * 1000));
     const shaft = makeSprite(layer, "arrow", { x: from.x, y: from.y, color: color === 0xffffff ? 0xe8d9b5 : color, scale: unit / 130, anchorX: 0.92 });
     const glints = []; let next = 0, prev = { x: from.x, y: from.y };
     await run(ms, t => {
-      const x = from.x + dx * reach * t, y = from.y + dy * reach * t - Math.sin(Math.PI * Math.min(1, t * reach)) * lift;
+      const x = from.x + dx * reach * t, y = from.y + dy * reach * t;
       shaft.rotation = Math.atan2(y - prev.y, x - prev.x) || shaft.rotation; prev = { x, y };
-      shaft.position.set(x, y);
+      shaft.position.set(x, y); shaft.scale.set(unit / 130 * (1 + 0.3 * Math.sin(Math.PI * Math.min(1, t * reach)))); // vista de cima: a «altura» da flecha aparece como tamanho
       if (!ctx.hit) shaft.alpha = 1 - ease.in(Math.max(0, (t - 0.75) / 0.25));
       if (t >= next) { next = t + 0.05; glints.push({ s: makeSprite(layer, "dot", { x, y, color: 0xffffff, scale: 0.18, alpha: 0.5 }), born: t }); }
       for (const glint of glints) { const age = (t - glint.born) / 0.2; glint.s.alpha = Math.max(0, 0.5 * (1 - age)); }
@@ -216,8 +216,8 @@ const PRESETS = {
   async nova(layer, ctx) { await Promise.all([ring(layer, ctx.from, { color: ctx.color, radius: ctx.unit * 2.6, ms: 700 }), ring(layer, ctx.from, { color: ctx.color, radius: ctx.unit * 1.6, ms: 520, alpha: 0.6 }), flash(layer, ctx.from, { color: ctx.color, size: 2, ms: 420 })]); },
   async pulse(layer, ctx) {
     const at = ctx.to;
-    const motes = Array.from({ length: 10 }, () => ({ s: makeSprite(layer, "dot", { x: at.x + rand(-0.4, 0.4) * ctx.unit, y: at.y + rand(0, 0.4) * ctx.unit, color: ctx.color, scale: rand(0.35, 0.7) }), v: rand(40, 110) }));
-    await Promise.all([ring(layer, at, { color: ctx.color, radius: ctx.unit * 0.9, ms: 650 }), run(850, t => { for (const m of motes) { m.s.y -= m.v * (canvas.app.ticker.deltaMS / 1000); m.s.alpha = 1 - ease.in(t); } })]);
+    const motes = Array.from({ length: 10 }, () => ({ s: makeSprite(layer, "dot", { x: at.x, y: at.y, color: ctx.color, scale: rand(0.35, 0.7) }), a: rand(0, Math.PI * 2), v: rand(0.4, 1.0) * ctx.unit }));
+    await Promise.all([ring(layer, at, { color: ctx.color, radius: ctx.unit * 0.9, ms: 650 }), run(850, t => { for (const m of motes) { m.s.position.set(at.x + Math.cos(m.a) * m.v * ease.out(t), at.y + Math.sin(m.a) * m.v * ease.out(t)); m.s.alpha = 1 - ease.in(t); } })]);
     motes.forEach(m => m.s.destroy());
   }
 };
@@ -230,7 +230,7 @@ function missedAim(from, to, unit) {
 }
 
 /** Raio (em «unidades» de casa) que cada animação de área ocupa naturalmente; serve para encolhê-la até caber na área atingida. */
-const AREA_NOMINAL = { burst: 1.6, nova: 2.6, shockwave: 2.4, iceburst: 2.0, firepillar: 1.9, fireball: 2.4, tar: 1.3, silence: 1.9, seal: 1.0, chains: 1.5, barrier: 0.9, trap: 1.25, necro: 1.3, wind: 1.4, arcane: 1.4, heal: 1.2, bless: 1.0, haste: 1.2, pulse: 1.0, acid: 1.2 };
+const AREA_NOMINAL = { burst: 1.6, nova: 2.6, shockwave: 2.4, iceburst: 2.0, firepillar: 1.9, fireball: 2.4, tar: 1.3, silence: 1.9, seal: 1.0, chains: 1.5, barrier: 0.9, trap: 1.25, necro: 1.3, wind: 1.4, arcane: 1.4, heal: 1.2, bless: 1.0, haste: 1.2, pulse: 1.0, acid: 1.2, "summon-circle": 2.0, "summon-earth": 2.0, "summon-fire": 2.0, "summon-shadow": 2.0, "summon-holy": 2.0, "summon-ice": 2.0 };
 const HIT_SOUND = { slash: "slashHit", arrow: "arrowHit", shot: "shotHit", zap: "zapHit", thunder: "zapHit", fireball: "fireballHit", acid: "acidHit", necro: "necroHit", frostray: "frostHit", missile: "zapHit" };
 const TRAVELLING = new Set(["slash", "arrow", "projectile", "tracer", "bolt", "beam", "lightning", "missiles", "fireball", "frostray", "acid"]); // só estas têm «chegada» (som de impacto separado)
 

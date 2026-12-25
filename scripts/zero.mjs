@@ -25,7 +25,8 @@ import { registerLightHooks, dropItemOnMap } from "./documents/light.mjs";
 import { registerAnimationSocket } from "./vfx/animations.mjs";
 import { warmSounds } from "./vfx/sounds.mjs";
 import "./vfx/fantasy.mjs"; // animações de fantasia (relâmpago, bola de fogo, cura…)
-import { registerZoneHooks } from "./vfx/zones.mjs";
+import { registerZoneHooks, clearZones } from "./vfx/zones.mjs";
+import { registerTokenSizeHooks } from "./documents/token-size.mjs";
 import "./vfx/summon.mjs";
 import { registerGmSummon, openGmSummon, teleportTokens, banishTokens } from "./vfx/gm-summon.mjs"; // registra as animações de invocação e o pedido ao mestre
 import { registerItemMacroHook, useItemMacro } from "./apps/activity-picker.mjs";
@@ -71,6 +72,7 @@ registerActorSocketHandlers();
 registerDamageTypeHooks();
 registerLightHooks();
 registerZoneHooks();
+registerTokenSizeHooks();
 registerGmSummon();
 registerItemMacroHook();
 
@@ -164,7 +166,7 @@ Hooks.once("ready", async () => {
     grantPoints: (actor, amount, reason) => actor?.grantPoints?.(amount, reason), grantPointsDialog: openGrantPointsDialog,
     acquireItems: (actor, items, options) => actor?.acquireItems?.(items, options), toggleFavorite: (actor, id) => actor?.toggleFavorite?.(id),
     buyAttempt: (actor, araId) => actor?.buyAttempt?.(araId), generateAttempts: (actor, araId, options) => actor?.generateAttempts?.(araId, options), addInjury: (actor, data) => actor?.addInjury?.(data),
-    gmSummon: openGmSummon, teleportTokens, banishTokens, useItemMacro, dropItemOnMap: (item, position) => dropItemOnMap(item, position),
+    gmSummon: openGmSummon, clearZones, teleportTokens, banishTokens, useItemMacro, dropItemOnMap: (item, position) => dropItemOnMap(item, position),
     importItems: (payload, options) => importItemPayload(payload, options),
     syncOfficialCompendia: options => seedOfficialCompendia({ force: true, ...options })
   } };

@@ -21,6 +21,7 @@ import { woundOptions, activityRollsHit, consumableState } from "../rules/activi
 import { activitiesOf } from "../documents/activities.mjs";
 import { chooseActivity, runItemActivity } from "../apps/activity-picker.mjs";
 import { dropItemOnMap } from "../documents/light.mjs";
+import { ACTOR_SIZES, sizeLabel } from "../rules/size.mjs";
 import { TABS, attributeRows, treeRows, counterRows, injuryRows, deityInfo, deityOptions, itemRows, spellGroups, pct, overloadView, clampVitalsSubmit, pointsSubmit } from "./helpers.mjs";
 
 const ACTION_LABELS = { action: "Ação", bonus: "Rápida", movement: "Movimento", reaction: "Reação" };
@@ -109,6 +110,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
       raceName: race?.name ?? "", className: classes.find(entry => entry.id === currentClass)?.name ?? "",
       subclassName: subclasses.find(entry => entry.id === system.details.subclass)?.name ?? "",
       deities: deityOptions(system.details.deity), deity,
+      sizeOptions: ACTOR_SIZES.map(([id, name, squares]) => ({ id, name: `${name} · ${squares} ${squares === 1 ? "casa" : "casas"}`, selected: id === (system.size || "medium") })), sizeName: sizeLabel(system.size),
       attributesOptions: [["forca", "Força"], ["destreza", "Destreza"], ["constituicao", "Constituição"], ["vontade", "Vontade"], ["inteligencia", "Inteligência"], ["sabedoria", "Sabedoria"], ["carisma", "Carisma"]].map(([id, name]) => ({ id, name, selected: id === system.details.castingAttribute })),
       actions: Object.entries(ACTION_LABELS).map(([key, label]) => ({ key, label, available: n(system.actions[key]) >= 1 })),
       pias: treeRows(actor), greatSuccesses: system.skillTree.greatSuccesses,

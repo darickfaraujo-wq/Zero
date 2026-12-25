@@ -101,6 +101,7 @@
           <label>Subclasse <select data-zero-origin="subclasses" {{#unless editable}}disabled{{/unless}}>{{#each subclasses}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}} (×{{value}})</option>{{/each}}</select></label>
           <label>Divindade <select name="system.details.deity" {{#unless editable}}disabled{{/unless}}>{{#each deities}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
           <label>Atributo de conjuração <select name="system.details.castingAttribute" {{#unless editable}}disabled{{/unless}}>{{#each attributesOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+          <label>Tamanho <select name="system.size" title="Define quantas casas o token ocupa ao ser colocado no mapa ou invocado" {{#unless editable}}disabled{{/unless}}>{{#each sizeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
           <label>Jogador <input type="text" name="system.details.player" value="{{system.details.player}}" {{#unless editable}}disabled{{/unless}}></label>
         </div>
         {{#if deity}}
