@@ -638,6 +638,29 @@ async function askDecision(pending, target, attacker) {
 }
 
 /** Botão "Aplicar" do chat: usa os tokens selecionados agora e pergunta antes de aplicar em cada um. */
+/**
+ * Rodada de uma área em campo: rola de novo o dano da atividade (e os efeitos encadeados, como «Congelamento +1») e aplica em cada criatura
+ * dentro da área. Só o mestre chama (pelo botão do cartão da rodada). Retorna quantas criaturas foram atingidas.
+ */
+export async function applyZoneRound(actor, item, activity, targets) {
+  if (activity?.type !== "damage") return 0;
+  const data = rollDataFor(actor, item, attributeFor(item, activity));
+  const damage = await rollDamageParts(activity, data);
+  const chained = [];
+  for (const id of Object.keys(activity.calls ?? {}).filter(key => activity.calls[key])) {
+    const link = item.system.activities?.[id];
+    if (link?.type === "effect") { const evaluated = await evaluateEffects(link, data); chained.push({ activity: link, effects: evaluated.effects }); }
+  }
+  const base = { itemName: item.name, attackerName: actor.name, createdAt: n(game.time?.worldTime), melee: false, requiresHit: false, attack: null, heal: null, save: null, applied: [], animation: null };
+  const pending = { ...base, id: randomID(), kind: "damage", activityName: activity.name, damage: { applies: activity.damage?.applies ?? "both", parts: damage.parts }, effects: [] };
+  let applied = 0;
+  for (const target of targets) {
+    if (await performApplication({ attacker: actor, pending, target, decision: {} }) !== false) applied += 1;
+    for (const link of chained) await performApplication({ attacker: actor, pending: { ...base, id: randomID(), kind: "effect", activityName: link.activity.name, damage: null, effects: link.effects }, target, decision: {} });
+  }
+  return applied;
+}
+
 export async function applyPending(actor, pendingId) {
   const pending = (actor.system.pendingAttacks ?? []).find(entry => entry.id === pendingId);
   if (!pending) return warn("Esta aplicação não está mais disponível.");

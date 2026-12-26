@@ -178,6 +178,8 @@
             <label>Altura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.height" value="{{zone.height}}" {{#unless @root.editable}}disabled{{/unless}}></label>
             <label>Duração (0 = sem duração) <input type="number" min="0" name="system.activities.{{id}}.zone.duration" value="{{zone.duration}}" {{#unless @root.editable}}disabled{{/unless}}></label>
             <label>Contada em <select name="system.activities.{{id}}.zone.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneUnitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Manutenção por rodada (essência) <input type="number" min="0" name="system.activities.{{id}}.zone.upkeep" value="{{zone.upkeep}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.perRound" {{#if zone.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada em quem estiver na área (menos quem usou)</label>
             <label>Efeito contínuo <select name="system.activities.{{id}}.zone.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           </div>
         </fieldset>{{/if}}
