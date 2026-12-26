@@ -2,7 +2,7 @@
 
 export const ZONE_SHAPES = [["", "Sem área"], ["rect", "Quadrado / retângulo"], ["circle", "Círculo (diâmetro = largura)"]];
 export const ZONE_UNITS = [["rounds", "Rodadas"], ["turns", "Turnos"]];
-export const ZONE_STYLES = [["", "Automático (pela animação)"], ["fire", "Chamas"], ["ice", "Gelo"], ["acid", "Ácido"], ["shadow", "Sombras"], ["holy", "Luz sagrada"], ["nature", "Natureza"], ["arcane", "Arcano"], ["storm", "Tempestade"]];
+export const ZONE_STYLES = [["", "Automático (pela animação)"], ["fire", "Chamas"], ["ice", "Gelo"], ["acid", "Ácido"], ["shadow", "Sombras"], ["holy", "Luz sagrada"], ["wall", "Parede de terra e pedra"], ["nature", "Natureza"], ["arcane", "Arcano"], ["storm", "Tempestade"]];
 
 const num = value => Number(value) || 0;
 export const zoneDefined = activity => Boolean(activity?.zone?.shape) && num(activity.zone.width) > 0;
@@ -26,4 +26,25 @@ export const absoluteTurn = combat => Math.max(0, (num(combat.round) - 1)) * Mat
 export function zoneExpired(zone, combat) {
   if (!zone || !combat || zone.combatId !== combat.id || num(zone.duration) <= 0) return false;
   return zone.unit === "turns" ? absoluteTurn(combat) >= num(zone.startAbs) + num(zone.duration) : num(combat.round) >= num(zone.startRound) + num(zone.duration);
+}
+
+/** Rodadas (ou turnos) que ainda restam à área; null se ela não conta tempo (sem combate ou sem duração). */
+export function zoneRemaining(zone, combat) {
+  if (!zone || !combat || zone.combatId !== combat.id || num(zone.duration) <= 0) return null;
+  return zone.unit === "turns" ? num(zone.startAbs) + num(zone.duration) - absoluteTurn(combat) : num(zone.startRound) + num(zone.duration) - num(combat.round);
+}
+
+/** O retângulo de um token (px) toca a área? `geom`: { shape: "rect", x, y, w, h } ou { shape: "circle", x, y, r }. */
+export function rectTouchesZone(rect, geom) {
+  if (geom.shape === "circle") {
+    const cx = Math.max(rect.x, Math.min(geom.x, rect.x + rect.w)), cy = Math.max(rect.y, Math.min(geom.y, rect.y + rect.h));
+    return Math.hypot(cx - geom.x, cy - geom.y) <= geom.r;
+  }
+  return rect.x < geom.x + geom.w && rect.x + rect.w > geom.x && rect.y < geom.y + geom.h && rect.y + rect.h > geom.y;
+}
+
+/** Intensidade visual (0,45 a 1) conforme o que resta da duração: a área enfraquece até o fim. */
+export function zonePower(zone) {
+  if (!zone || num(zone.duration) <= 0 || zone.remaining === null || zone.remaining === undefined) return 1;
+  return 0.45 + 0.55 * Math.max(0, Math.min(1, num(zone.remaining) / num(zone.duration)));
 }

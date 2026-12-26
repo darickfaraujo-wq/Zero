@@ -45,8 +45,8 @@ export function newActivity(type, overrides = {}) {
     // Rolagem de utilidade (talentos de bônus em dado): rola a fórmula e mostra no chat com a observação.
     roll: { formula: "", note: "" },
     // Invocação: criatura (UUID da ficha), quantidade, estilo da aparição, disposição, e o efeito que fica no chão (decalque do estilo ou imagem própria).
-    // Área: formato e tamanho em casas da grade ("" = sem área); `duration` > 0 deixa a área em campo por rodadas ou turnos; `style` = efeito contínuo ("" = pela animação).
-    zone: { shape: "", width: 0, height: 0, duration: 0, unit: "rounds", style: "" },
+    // Área: formato e tamanho em casas da grade ("" = sem área); `duration` = rodadas ou turnos em campo; `style` = aparência contínua ("" = pela animação); `perRound` = a cada rodada o dano da atividade pode ser aplicado a quem estiver na área; `upkeep` = essência gasta por rodada para manter.
+    zone: { shape: "", width: 0, height: 0, duration: 0, unit: "rounds", style: "", perRound: false, upkeep: 0 },
     summon: { actorUuid: "", count: 1, style: "circle", disposition: "", keepEffect: false, decal: "", decalImage: "", decalScale: 1.3 },
     // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
     animation: { preset: "", sound: "", soundFile: "", customColor: false, color: "#ffffff" },
