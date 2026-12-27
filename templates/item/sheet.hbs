@@ -182,6 +182,14 @@
             <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.perRound" {{#if zone.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada em quem estiver na área (menos quem usou)</label>
             <label>Efeito contínuo <select name="system.activities.{{id}}.zone.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           </div>
+          <p class="zero-hint">Com uma melhoria da magia, a mesma atividade passa a ter duração, manutenção e dano por rodada (sem criar outra atividade):</p>
+          <div class="zero-fields">
+            <label>Melhoria que dá duração <select name="system.activities.{{id}}.zone.extended.upgrade" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneUpgradeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Duração com a melhoria <input type="number" min="0" name="system.activities.{{id}}.zone.extended.duration" value="{{zone.extended.duration}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Contada em <select name="system.activities.{{id}}.zone.extended.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneExtendedUnitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Manutenção por rodada (essência) <input type="number" min="0" name="system.activities.{{id}}.zone.extended.upkeep" value="{{zone.extended.upkeep}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.extended.perRound" {{#if zone.extended.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada com a melhoria</label>
+          </div>
         </fieldset>{{/if}}
         {{#if isSummon}}<fieldset class="zero-summon"><legend>Invocação</legend>
           <p class="zero-hint">Ao usar, você escolhe o local no mapa: a criatura aparece com animação e som, e o efeito pode ficar no chão. A ficha da criatura fica no mundo (importada do compêndio se preciso); o mestre controla o token.</p>

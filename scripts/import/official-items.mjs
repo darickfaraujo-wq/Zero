@@ -263,9 +263,7 @@ const SPELL_SPECS = {
   "raio-de-gelo": spell => [save(spell, { id: "raio", name: "Raio de gelo", damage: "1d8", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1", activation: "", effects: aspectEffect("congelamento") })],
   "resfriamento": spell => [save(spell, { id: "resfriar", name: "Resfriar", damage: "1d4", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (se falhar)", activation: "", effects: aspectEffect("congelamento") })],
   "projetil-necrosado": spell => [newActivity("attack", { id: "projetil", name: "Projétil", activation: spell.activation, attack: castAttr, damage: spellDamage("1d4"), calls: { necrose: true } }), save(spell, { id: "necrose", name: "Necrose (por rodada, até 4)", activation: "", damage: "1d4", onSuccess: "none" })],
-  "torre-de-fogo": spell => [newActivity("damage", { id: "torre", name: "Pilar de chamas", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 2, height: 2, duration: 0, unit: "rounds", style: "fire", perRound: false, upkeep: 0 }, damage: spellDamage("1d8", "em área"), calls: { quentura: true } }),
-    // Melhoria «Duração»: o pilar fica até 4 rodadas, gastando 5 de essência por rodada, e causa dano a quem passar na área a cada rodada
-    newActivity("damage", { id: "torre-duracao", name: "Pilar de chamas (Duração: 4 rodadas, −5 essência/rodada)", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 2, height: 2, duration: 4, unit: "rounds", style: "fire", perRound: true, upkeep: 5 }, damage: spellDamage("1d8", "em área, a cada rodada"), calls: { quentura: true } }),
+  "torre-de-fogo": spell => [newActivity("damage", { id: "torre", name: "Pilar de chamas", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 2, height: 2, duration: 0, unit: "rounds", style: "fire", perRound: false, upkeep: 0, extended: { upgrade: spell.upgradeIndex("dura"), duration: 4, unit: "rounds", perRound: true, upkeep: 5 } }, damage: spellDamage("1d8", "em área"), calls: { quentura: true } }),
     newActivity("effect", { id: "quentura", name: "Quentura +1 (por dano)", activation: "", effects: aspectEffect("quentura") })],
   "area-congelada": spell => [newActivity("damage", { id: "area", name: "Área congelada", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 3, height: 3, duration: 4, unit: "rounds", style: "ice", perRound: true, upkeep: 0 }, damage: spellDamage("1d6", "por alvo na área"), calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (a cada dano)", activation: "", effects: aspectEffect("congelamento") })],
   "imobilizar": spell => [save(spell, { id: "teste" })],
@@ -320,7 +318,7 @@ function markActivity(record) {
 /** Acrescenta a ativação e as atividades de uma magia do grimório. */
 export function enhanceSpell(record, item) {
   const system = item.system, id = slugName(record.nome);
-  const spell = { activation: activationOf(record.custo_acao) };
+  const spell = { activation: activationOf(record.custo_acao), upgradeIndex: part => { const index = (record.upgrades ?? []).findIndex(entry => slug(entry.nome ?? entry.name ?? "").includes(part)); return index < 0 ? "" : String(index); } };
   if (/^especial$/i.test(text(record.nivel))) { system.level = 0; system.levelLabel = "Especial"; system.overload = 0; }
   const tags = (record.tags ?? []).map(slug);
   let list = null;
@@ -384,6 +382,28 @@ export function enhanceTalent(record, item) {
 /* Ponto de entrada                                                    */
 /* ------------------------------------------------------------------ */
 
+/** Títulos de atividade são só o nome; os detalhes vão para a descrição. */
+const TITLES = {
+  "Vida temporária (2d4+2)": ["Vida temporária", "Concede 2d4+2 de vida temporária ao alvo."], "Vida temporária (1d4)": ["Vida temporária", "Concede 1d4 de vida temporária ao alvo."],
+  "Quentura +1 (se falhar)": ["Quentura", "Soma 1 de Quentura em quem falhar na salvaguarda."], "Quentura +1 (por dano)": ["Quentura", "Soma 1 de Quentura a cada dano sofrido."],
+  "Necrose (por rodada, até 4)": ["Necrose", "Causa dano a cada rodada, por até 4 rodadas."], "Congelamento +1": ["Congelamento", "Soma 1 de Congelamento ao alvo."],
+  "Congelamento +1 (se falhar)": ["Congelamento", "Soma 1 de Congelamento em quem falhar na salvaguarda."], "Congelamento +1 (a cada dano)": ["Congelamento", "Soma 1 de Congelamento a cada dano sofrido."],
+  "Mudo (2 rodadas)": ["Mudo", "O alvo fica mudo por 2 rodadas."], "Contido (1 rodada)": ["Contido", "O alvo fica contido por 1 rodada."],
+  "Rajada (2 tiros)": ["Rajada", "Dispara 2 tiros de uma vez."], "Rajada (3 tiros)": ["Rajada", "Dispara 3 tiros de uma vez."], "Rajada (6 tiros)": ["Rajada", "Dispara 6 tiros de uma vez."],
+  "Vida extra (2d4)": ["Vida extra", "Concede até 2d4 de vida extra em um descanso longo."], "Condensador de Magia (+1d4 por objeto)": ["Condensador de Magia", "Soma 1d4 ao dano da magia por objeto flutuante gasto (máximo 2 por magia)."],
+  "Sutura rápida (ação completa)": ["Sutura rápida", "Cura 2d6 de uma ferida e gasta a ação completa."], "Vida temporária (Remendar)": ["Vida temporária", "Concede 1d4 de vida temporária ao usar Remendar."],
+  "Inspirar (+1d4)": ["Inspirar", "Rola 1d4 para somar em uma salvaguarda sua ou de um aliado à vista."], "Cuidar no descanso (até 3 aliados)": ["Cuidar no descanso", "Cura 1d4 mais o nível de Primeiros Socorros em até 3 aliados."]
+};
+function tidyTitles(item) {
+  for (const activity of Object.values(item?.system?.activities ?? {})) {
+    const known = TITLES[activity.name];
+    if (known) { activity.name = known[0]; if (!activity.description) activity.description = `<p>${known[1]}</p>`; continue; }
+    const match = /^(.+?)\s*\((.+)\)\s*$/.exec(activity.name ?? ""); // qualquer outro «Título (detalhe)»
+    if (match) { activity.name = match[1].trim(); if (!activity.description) activity.description = `<p>${match[2].charAt(0).toUpperCase()}${match[2].slice(1)}.</p>`; }
+  }
+  return item;
+}
+
 export function enhanceOfficial(kind, record, item, ctx = null) {
   if (kind === "equipamentos") {
     enhanceEquipment(record, item); applyFirearmVariant(record, item);
@@ -392,7 +412,7 @@ export function enhanceOfficial(kind, record, item, ctx = null) {
   else if (kind === "magias") enhanceSpell(record, item);
   else if (kind === "talentos") enhanceTalent(record, item);
   if (kind === "magias" || kind === "equipamentos" || kind === "talentos") applyOfficialAnimation(record.nome, item); // animação e cor próprias de cada item
-  return item;
+  return tidyTitles(item);
 }
 
 /** Todos os registros oficiais (grimório + contêineres + variantes das armas de fogo) prontos para o importador. */
