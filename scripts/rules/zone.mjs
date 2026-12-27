@@ -48,3 +48,15 @@ export function zonePower(zone) {
   if (!zone || num(zone.duration) <= 0 || zone.remaining === null || zone.remaining === undefined) return 1;
   return 0.45 + 0.55 * Math.max(0, Math.min(1, num(zone.remaining) / num(zone.duration)));
 }
+
+/**
+ * Área efetiva da atividade: com a melhoria indicada em `zone.extended.upgrade` adquirida, a própria atividade passa a ter a duração, a
+ * manutenção de essência e o dano por rodada da melhoria (em vez de existir uma atividade à parte).
+ */
+export function effectiveZone(system, activity) {
+  const zone = activity?.zone ?? {}, extended = zone.extended ?? {}, raw = extended.upgrade;
+  if (raw === "" || raw === undefined || raw === null) return zone;
+  const index = Number(raw), bought = Number.isInteger(index) && (system?.upgradesBought ?? []).map(Number).includes(index);
+  if (!bought) return zone;
+  return { ...zone, duration: num(extended.duration) > 0 ? num(extended.duration) : zone.duration, unit: extended.unit || zone.unit, perRound: Boolean(extended.perRound) || Boolean(zone.perRound), upkeep: num(extended.upkeep) || num(zone.upkeep) };
+}

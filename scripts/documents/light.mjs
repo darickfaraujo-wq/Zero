@@ -147,7 +147,7 @@ registerSocketHandler("dropItemOnMap", async ({ itemUuid, sceneId, x, y }, user)
   if (data.flags?.[ZERO_ID]) delete data.flags[ZERO_ID][FLAG]; // o estado ligado passa para o token
   const tokenData = {
     name: item.name, actorId: holder.id, actorLink: false, x: Math.round(x), y: Math.round(y), width: 1, height: 1, texture: { src: item.img },
-    disposition: 0, displayName: CONST.TOKEN_DISPLAY_MODES?.HOVER ?? 30, sight: { enabled: false },
+    disposition: 0, displayName: CONST.TOKEN_DISPLAY_MODES?.NONE ?? 0, sight: { enabled: false },
     light: activity ? tokenLightUpdate(activity.light).light : darkLight(),
     flags: { [ZERO_ID]: { mapItem: { item: data, lit: Boolean(activity), activityId: activity?.id ?? lightActivities(item)[0]?.id ?? "" } } }
   };
