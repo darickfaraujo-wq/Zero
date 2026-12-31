@@ -3,6 +3,8 @@
  */
 import { consumableState } from "../rules/activities.mjs";
 import { canStore, carriedWeight, carryCapacity, carryView, containerSummaries } from "../rules/carry.mjs";
+import { anchorFor, combatState, durationLeft, unitLabel } from "../rules/duration.mjs";
+import { combatOf } from "../combat/durations.mjs";
 import { ASPECT_MAX_KEYS, ATTRIBUTES, CLASS_VALUE_FALLBACK, COUNTER_DEFINITIONS, DEFAULT_ASPECT_MAX, SPELL_COSTS, TREE_INDEX, BLOOD_REGEN, ZERO_ID, defaultCounters, defaultSkillTree } from "../data/zero-data.mjs";
 import { n, integer, clamp, clone, esc, signed, slug, mergeDefaults, modifier as attrModifier, objectUpdate, parseAdjust, specKey } from "../util.mjs";
 import {
@@ -993,6 +995,7 @@ export class ZeroActor extends ActorBase() {
     const active = new Set(this.system.conditions.active ?? []);
     const had = active.has(id);
     if (on) active.add(id); else active.delete(id);
+    if (!on) await this.clearEffectTimer("condition", id); // tirada à mão: a contagem antiga não pode encurtar a próxima
     if (had === Boolean(on)) return true;
     const update = { "system.conditions.active": [...active] };
     if (id === "inconsciente") update["system.conditions.unconscious"] = Boolean(on);
@@ -1043,15 +1046,15 @@ export class ZeroActor extends ActorBase() {
    * Marcas ativas no corpo: { id, name, uses (restantes), maxUses, duration, note, source }. Marcar de novo com o mesmo nome
    * renova a marca (não acumula).
    */
-  async addMark({ name = "", uses = 0, duration = "", note = "", source = "", rounds = 0 } = {}) {
+  async addMark({ name = "", uses = 0, duration = "", note = "", source = "", rounds = 0, unit = "rounds" } = {}) {
     const clean = String(name ?? "").trim();
     if (!clean) return warn("A marca precisa de um nome.");
     const count = Math.max(0, Math.trunc(n(uses)));
-    const mark = { id: randomID(), name: clean, uses: count, maxUses: count, duration: String(duration || (Number(rounds) > 0 ? `${rounds} rodada${Number(rounds) === 1 ? "" : "s"}` : "")), note: String(note ?? ""), source: String(source ?? ""), time: game.time?.worldTime ?? 0 };
+    const mark = { id: randomID(), name: clean, uses: count, maxUses: count, duration: String(duration || (Number(rounds) > 0 ? `${rounds} ${unitLabel(unit, Number(rounds))}` : "")), note: String(note ?? ""), source: String(source ?? ""), time: game.time?.worldTime ?? 0 };
     const others = (this.system.marks ?? []).filter(entry => entry.name !== clean);
     const replaced = others.length !== (this.system.marks ?? []).length;
     await this.update({ "system.marks": [...others, mark] });
-    if (Number(rounds) > 0) await this.addEffectTimer({ kind: "mark", key: clean, rounds, label: clean, source }); else await this.clearEffectTimer("mark", clean);
+    if (Number(rounds) > 0) await this.addEffectTimer({ kind: "mark", key: clean, rounds, unit, label: clean, source }); else await this.clearEffectTimer("mark", clean);
     await chat(this, replaced ? "Marca renovada" : "Marca no corpo", `<p><b>${esc(clean)}</b>${count ? ` · ${count} uso(s)` : ""}${mark.duration ? ` · ${esc(mark.duration)}` : ""}</p>`, { kind: "applied" });
     return mark;
   }
@@ -1062,6 +1065,7 @@ export class ZeroActor extends ActorBase() {
     if (!mark) return warn("A marca não existe mais.");
     if (!(n(mark.uses) > 0)) return warn(`${mark.name} não tem usos contados: remova a marca quando acabar.`);
     const left = n(mark.uses) - 1;
+    if (left <= 0) await this.clearEffectTimer("mark", mark.name);
     await this.update({ "system.marks": left > 0 ? marks.map(entry => entry.id === id ? { ...entry, uses: left } : entry) : marks.filter(entry => entry.id !== id) });
     await chat(this, left > 0 ? "Marca usada" : "Marca esgotada", `<p><b>${esc(mark.name)}</b>${left > 0 ? `: restam ${left} uso(s)` : " acabou e saiu do corpo"}</p>`, { kind: "applied" });
     return left;
@@ -1069,7 +1073,9 @@ export class ZeroActor extends ActorBase() {
 
   async removeMark(id) {
     const marks = this.system.marks ?? [];
-    if (!marks.some(entry => entry.id === id)) return false;
+    const mark = marks.find(entry => entry.id === id);
+    if (!mark) return false;
+    await this.clearEffectTimer("mark", mark.name);
     await this.update({ "system.marks": marks.filter(entry => entry.id !== id) });
     return true;
   }
@@ -1400,27 +1406,31 @@ export class ZeroActor extends ActorBase() {
     return lines.map(esc).join("<br>");
   }
 
-  /** Condição ou marca com duração em rodadas: guarda a contagem (reaplicar reinicia). */
-  async addEffectTimer({ kind, key, rounds, label = "", source = "" }) {
+  /** Contagens de duração (condições e marcas) deste personagem, com o que ainda resta. */
+  get effectTimers() { return this.getFlag(ZERO_ID, "timers") ?? []; }
+
+  async _saveTimers(timers) {
+    if (timers.length) await this.setFlag(ZERO_ID, "timers", timers);
+    else await this.unsetFlag(ZERO_ID, "timers");
+  }
+
+  /** Condição ou marca com duração em rodadas ou turnos: guarda a contagem (reaplicar reinicia). */
+  async addEffectTimer({ kind, key, rounds, unit = "rounds", label = "", source = "" }) {
     const count = Math.trunc(Number(rounds) || 0);
     if (count <= 0 || !key) return;
-    const timers = (this.getFlag(ZERO_ID, "timers") ?? []).filter(timer => !(timer.kind === kind && timer.key === key));
-    timers.push({ id: foundry.utils.randomID(), kind, key, remaining: count, label: label || key, source });
-    await this.setFlag(ZERO_ID, "timers", timers);
+    const timers = this.effectTimers.filter(timer => !(timer.kind === kind && timer.key === key));
+    timers.push({ id: foundry.utils.randomID(), kind, key, duration: count, remaining: count, unit, ...anchorFor(combatState(combatOf(this))), label: label || key, source });
+    await this._saveTimers(timers);
   }
 
   async clearEffectTimer(kind, key) {
-    const timers = this.getFlag(ZERO_ID, "timers") ?? [];
-    if (timers.some(timer => timer.kind === kind && timer.key === key)) await this.setFlag(ZERO_ID, "timers", timers.filter(timer => !(timer.kind === kind && timer.key === key)));
+    const timers = this.effectTimers;
+    if (timers.some(timer => timer.kind === kind && timer.key === key)) await this._saveTimers(timers.filter(timer => !(timer.kind === kind && timer.key === key)));
   }
 
-  /** Passa `rounds` rodadas nas condições e marcas com duração; as que acabam são removidas e avisadas no chat. */
-  async advanceEffectTimers(rounds = 1) {
-    const timers = this.getFlag(ZERO_ID, "timers") ?? [];
-    if (!timers.length || !rounds) return;
-    const keep = [], ended = [];
-    for (const timer of timers) { const remaining = timer.remaining - rounds; (remaining > 0 ? keep : ended).push({ ...timer, remaining }); }
-    if (keep.length) await this.setFlag(ZERO_ID, "timers", keep); else await this.unsetFlag(ZERO_ID, "timers");
+  /** Grava as contagens que continuam e encerra (removendo a condição ou marca) as que acabaram. */
+  async _settleTimers(keep, ended) {
+    await this._saveTimers(keep);
     for (const timer of ended) {
       if (timer.kind === "condition") await this.setCondition(timer.key, false);
       else { const mark = (this.system.marks ?? []).find(entry => entry.name === timer.key); if (mark) await this.removeMark(mark.id); }
@@ -1428,10 +1438,47 @@ export class ZeroActor extends ActorBase() {
     }
   }
 
-  async advanceCounterRounds(rounds = 1) {
+  /** Acompanha o combate a cada mudança de turno ou rodada. */
+  async syncEffectTimers(state) {
+    const timers = this.effectTimers;
+    if (!timers.length || !state || state.round < 1) return;
+    const keep = [], ended = [];
+    let changed = false;
+    for (const timer of timers) {
+      if (!timer.combatId) { // aplicada fora de combate (ou de versão anterior): começa a contar agora
+        const count = Math.trunc(n(timer.remaining));
+        keep.push({ ...timer, duration: count, remaining: count, unit: timer.unit ?? "rounds", ...anchorFor(state) }); changed = true;
+        continue;
+      }
+      const left = durationLeft(timer, state);
+      if (left === null || (left > 0 && left === timer.remaining)) { keep.push(timer); continue; }
+      (left > 0 ? keep : ended).push({ ...timer, remaining: left }); changed = true;
+    }
+    if (changed) await this._settleTimers(keep, ended);
+  }
+
+  /** O combate acabou: as durações contadas nele terminam. */
+  async endEffectTimers(combatId) {
+    const timers = this.effectTimers, ended = timers.filter(timer => timer.combatId === combatId);
+    if (ended.length) await this._settleTimers(timers.filter(timer => timer.combatId !== combatId), ended);
+  }
+
+  /** Avanço manual de rodadas (botão da ficha). */
+  async advanceEffectTimers(rounds = 1) {
+    const timers = this.effectTimers;
+    if (!timers.length || !rounds) return;
+    const keep = [], ended = [];
+    for (const timer of timers) {
+      const remaining = timer.remaining - rounds;
+      (remaining > 0 ? keep : ended).push({ ...timer, remaining, ...(timer.combatId ? { startRound: timer.startRound - rounds } : {}) });
+    }
+    await this._settleTimers(keep, ended);
+  }
+
+  async advanceCounterRounds(rounds = 1, { timers = true } = {}) {
     const count = Math.max(0, integer(rounds));
     if (!count) return;
-    await this.advanceEffectTimers(count);
+    if (timers) await this.advanceEffectTimers(count); // no combate as durações seguem o turno (syncEffectTimers)
     const damageDice = { heatD6: 0, heatD10: 0, coldD4: 0 };
     const roundCards = this.system.counterCards ?? counterCards(this.system);
     const coldRank = roundCards.find(card => card.key === "congelamento")?.rank ?? 0;

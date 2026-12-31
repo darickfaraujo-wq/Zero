@@ -13,6 +13,7 @@ import { openWoundEffectsDialog } from "../apps/wound-effects.mjs";
 import { RACE_DETAILS } from "../data/races.mjs";
 import { INTERACTION_INFO } from "../data/aspects.mjs";
 import { CONDITIONS, SENSES, EXHAUSTION_LINES, SENSE_TESTS } from "../data/conditions.mjs";
+import { unitLabel } from "../rules/duration.mjs";
 import { ACTIVITY_ICONS, ACTIVITY_TYPES, ACTIVATIONS } from "../data/activities.mjs";
 const ACTIVATION_LABELS = Object.fromEntries(ACTIVATIONS);
 import { getTree, duraLevel } from "../rules/tree.mjs";
@@ -26,6 +27,12 @@ import { TABS, attributeRows, treeRows, counterRows, injuryRows, deityInfo, deit
 
 const ACTION_LABELS = { action: "Ação", bonus: "Rápida", movement: "Movimento", reaction: "Reação" };
 const pointsAvailable = system => Math.max(0, n(system.points.total) - n(system.points.spent));
+
+/** «2 rodadas» que ainda restam à condição ou marca (vazio se não tem contagem). */
+const timeLeft = (actor, kind, key) => {
+  const timer = (actor.effectTimers ?? []).find(entry => entry.kind === kind && entry.key === key);
+  return timer ? `${timer.remaining} ${unitLabel(timer.unit, timer.remaining)}` : "";
+};
 
 export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
   static DEFAULT_OPTIONS = {
@@ -82,7 +89,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
       playable: permission && created,            // jogar: testes, ataques, magias, descansos
       tabs: this.tabList.map(tab => ({ ...tab, active: tab.id === this.#tab })), activeTab: this.#tab,
       points: { total: n(system.points.total), spent: n(system.points.spent), available: n(system.points.available), over: n(system.points.spent) > n(system.points.total) },
-      marks: (system.marks ?? []).map(mark => ({ ...mark, counted: n(mark.uses) > 0, pct: n(mark.maxUses) > 0 ? Math.round(n(mark.uses) / n(mark.maxUses) * 100) : 0 })),
+      marks: (system.marks ?? []).map(mark => ({ ...mark, left: timeLeft(actor, "mark", mark.name), counted: n(mark.uses) > 0, pct: n(mark.maxUses) > 0 ? Math.round(n(mark.uses) / n(mark.maxUses) * 100) : 0 })),
       carry: system.carry ? { ...system.carry, unit: WEIGHT_UNIT, perStrength: CARRY_PER_STRENGTH } : null,
       vitals: {
         life: { value: Math.round(n(life.value)), max: Math.round(n(life.max)), pct: pct(life.value, life.max), maxLoss: n(life.maxLoss) },
@@ -156,7 +163,7 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   #conditionRows(actor) {
     const active = new Set(actor.system.conditions.active ?? []);
-    return CONDITIONS.map(condition => ({ id: condition.id, name: condition.name, icon: condition.icon, active: active.has(condition.id), tooltip: condition.lines.join("\n") }));
+    return CONDITIONS.map(condition => ({ id: condition.id, name: condition.name, icon: condition.icon, active: active.has(condition.id), left: active.has(condition.id) ? timeLeft(actor, "condition", condition.id) : "", tooltip: condition.lines.join("\n") }));
   }
 
   #senseRows(actor) {

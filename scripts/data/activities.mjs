@@ -28,6 +28,8 @@ export function newActivity(type, overrides = {}) {
   const base = {
     id, type, name: ACTIVITY_TYPES[type] ?? "Atividade", sort: 0, activation: type === "utility" ? "" : type === "light" ? "free" : "action",
     target: { type: "creature", count: 1 }, range: "", description: "",
+    img: "", // ícone próprio (vazio = o do tipo)
+    duration: { value: 0, unit: "rounds" }, // vale para as condições e marcas aplicadas (com área, vale a duração da área)
     cost: { resource: "none", mode: "item", amount: 0, item: "" },
     calls: {}, requiresHit: false, upgrade: "", // upgrade: índice da melhoria que libera esta atividade ("" = sempre disponível)
     // Multi-ataque: até dois ataques (atividades de ataque deste item) usados de uma vez; cada um pode se repetir `count` vezes.
@@ -53,13 +55,13 @@ export function newActivity(type, overrides = {}) {
     effects: {}
   };
   const merged = { ...base, ...overrides, id };
-  for (const key of ["target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation", "roll", "summon", "zone"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
+  for (const key of ["duration", "target", "attack", "save", "damage", "heal", "calls", "multi", "consumable", "reload", "animation", "roll", "summon", "zone"]) merged[key] = { ...base[key], ...(overrides[key] ?? {}) };
   merged.light = newLight(overrides.light ?? {});
   return merged;
 }
 
 export const newDamagePart = (formula = "", type = "", note = "") => ({ formula, type, note, sort: 0 });
-export const newEffect = (kind = "aspect") => ({ kind, aspect: "veneno", mode: kind === "temp" ? "highest" : "increase", amount: "1", condition: "", stamina: "", markName: "", uses: 0, duration: "", note: "", rounds: 0 }); // rounds: duração em rodadas de condições e marcas (0 = até remover); some sozinha ao fim da contagem do combate
+export const newEffect = (kind = "aspect") => ({ kind, aspect: "veneno", mode: kind === "temp" ? "highest" : "increase", amount: "1", condition: "", stamina: "", markName: "", uses: 0, duration: "", note: "", rounds: 0, unit: "rounds" }); // rounds: duração em rodadas de condições e marcas (0 = até remover); some sozinha ao fim da contagem do combate
 
 /** Partes de dano e efeitos ordenados (os dois são objetos indexados por id, para o formulário). */
 export const orderedEntries = (record = {}) => Object.entries(record ?? {}).map(([id, value]) => ({ id, ...value })).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));

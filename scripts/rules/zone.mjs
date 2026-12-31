@@ -4,6 +4,8 @@ export const ZONE_SHAPES = [["", "Sem área"], ["rect", "Quadrado / retângulo"]
 export const ZONE_UNITS = [["rounds", "Rodadas"], ["turns", "Turnos"]];
 export const ZONE_STYLES = [["", "Automático (pela animação)"], ["fire", "Chamas"], ["ice", "Gelo"], ["acid", "Ácido"], ["shadow", "Sombras"], ["holy", "Luz sagrada"], ["wall", "Parede de terra e pedra"], ["nature", "Natureza"], ["arcane", "Arcano"], ["storm", "Tempestade"]];
 
+import { durationLeft } from "./duration.mjs";
+
 const num = value => Number(value) || 0;
 export const zoneDefined = activity => Boolean(activity?.zone?.shape) && num(activity.zone.width) > 0;
 /** Toda atividade com área deixa a área em campo: pela duração (rodadas/turnos); sem duração, 1 rodada em combate ou até ser removida à mão fora dele. */
@@ -19,20 +21,11 @@ export function zoneGeometry(zone, center, grid) {
 const STYLE_BY_PRESET = { fireball: "fire", firepillar: "fire", burst: "arcane", iceburst: "ice", frostray: "ice", acid: "acid", tar: "shadow", necro: "shadow", silence: "shadow", bless: "holy", heal: "holy", wind: "nature", lightning: "storm", shockwave: "arcane" };
 export const zoneStyleFor = (zone, preset) => zone?.style || STYLE_BY_PRESET[preset] || "arcane";
 
-/** Contagem de turnos do combate (para a unidade «turnos»). */
-export const absoluteTurn = combat => Math.max(0, (num(combat.round) - 1)) * Math.max(1, num(combat.turnCount)) + num(combat.turn);
-
-/** A área já acabou? `zone` = dados gravados na criação; `combat` = { id, round, turn, turnCount }. */
-export function zoneExpired(zone, combat) {
-  if (!zone || !combat || zone.combatId !== combat.id || num(zone.duration) <= 0) return false;
-  return zone.unit === "turns" ? absoluteTurn(combat) >= num(zone.startAbs) + num(zone.duration) : num(combat.round) >= num(zone.startRound) + num(zone.duration);
-}
+/** A área já acabou? `zone` = dados gravados na criação; `combat` = { id, round, turn, turnIds }. */
+export const zoneExpired = (zone, combat) => zoneRemaining(zone, combat) === 0;
 
 /** Rodadas (ou turnos) que ainda restam à área; null se ela não conta tempo (sem combate ou sem duração). */
-export function zoneRemaining(zone, combat) {
-  if (!zone || !combat || zone.combatId !== combat.id || num(zone.duration) <= 0) return null;
-  return zone.unit === "turns" ? num(zone.startAbs) + num(zone.duration) - absoluteTurn(combat) : num(zone.startRound) + num(zone.duration) - num(combat.round);
-}
+export const zoneRemaining = (zone, combat) => durationLeft(zone, combat);
 
 /** O retângulo de um token (px) toca a área? `geom`: { shape: "rect", x, y, w, h } ou { shape: "circle", x, y, r }. */
 export function rectTouchesZone(rect, geom) {

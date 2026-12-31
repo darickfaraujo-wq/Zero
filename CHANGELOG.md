@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.18
+- **Duração corrigida:** condições, marcas e áreas contavam na virada da rodada e acabavam antes da hora. Agora N rodadas acabam quando o turno em que foram aplicadas volta N rodadas depois.
+- A contagem vale também para alvos fora do rastreador de combate; o que é aplicado ou erguido fora de combate começa a contar quando o combate começa; o fim do combate encerra as contagens dele.
+- Marcas com duração escrita («4 rodadas») passam a contar; remover uma condição ou marca à mão apaga a contagem antiga.
+- Campo **Duração** (rodadas ou turnos) em cada atividade; em 0 vale a duração escrita no item. O que resta aparece nas marcas e condições da ficha.
+- **Ficha de item** com abas, editor de descrição do Foundry, lista de atividades e editor por atividade (Identidade, Ativação, Efeito, Visual e som).
+- Som próprio, imagem no chão e ícone da atividade escolhidos pelo navegador de arquivos do Foundry. Som próprio agora funciona em invocações e com endereços http.
+
 ## 0.9.17
 - **Magias com uma atividade só:** ao atualizar os itens oficiais, as atividades oficiais que saíram das definições (como a antiga «Pilar de chamas (Duração)» da Torre de Fogo, que duplicava a área) são removidas sozinhas; as atividades criadas pelo mestre são preservadas.
 - **Duração em rodadas dentro da própria atividade:** efeitos de **condição e marca** ganharam o campo **Rodadas** no editor do efeito. A condição ou marca aplicada some sozinha ao fim da contagem do combate (e avisa no chat), e reaplicar reinicia a contagem. Magias oficiais configuradas: Silêncio (Mudo, 2 rodadas), Imobilizar (Contido, 1), Breu (Parcialmente cego, 1), Selar Magia (Magia selada, 1), Projétil Necrosado (marca de Necrose, 4), Leve proteção (4) e Duplicata (área de 1×1, 4 rodadas, 5 de essência por rodada).

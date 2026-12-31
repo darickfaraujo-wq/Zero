@@ -201,7 +201,7 @@ export async function useSummonActivity(actor, item, activity, prep) {
   const config = activity.summon ?? {};
   const result = await requestGM("summon", {
     actorUuid: config.actorUuid, sceneId: canvas.scene.id, x: prep.point.x, y: prep.point.y, count: Math.max(1, n(config.count, 1)), style: config.style || "circle",
-    disposition: config.disposition ?? "", sound: activity.animation?.sound ?? "", byUuid: actor.uuid, label: item.name,
+    disposition: config.disposition ?? "", sound: activity.animation?.soundFile || (activity.animation?.sound ?? ""), byUuid: actor.uuid, label: item.name,
     keep: { enabled: Boolean(config.keepEffect), decal: config.decal || "", image: config.decalImage || "", scale: n(config.decalScale, 1.3) }
   });
   await chat(actor, `${item.name}: ${activity.name}`, `<p><b>${esc(actor.name)}</b> invocou <b>${esc((result?.names ?? [prep.name]).join(", "))}</b>${config.keepEffect ? " · o efeito fica no chão" : ""}.</p>`, { kind: "activity" });

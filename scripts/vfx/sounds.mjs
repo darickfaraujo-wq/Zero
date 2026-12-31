@@ -48,7 +48,7 @@ const wetFor = name => WET[name] ?? 0.07;
 /* ---------- arquivos ---------- */
 const EXTENSIONS = ["ogg", "mp3", "wav", "webm"], VARIANTS = ["", "-2", "-3"];
 const cache = new Map(); // nome → Promise<AudioBuffer[]>
-const route = path => { try { return foundry.utils.getRoute(path); } catch { return path; } };
+const route = path => { if (/^(https?|data|blob):/i.test(path)) return path; try { return foundry.utils.getRoute(path); } catch { return path; } };
 async function exists(path) { try { return await foundry.utils.srcExists(path); } catch { return false; } }
 async function decode(ctx, path) {
   try { const response = await fetch(route(path)); if (!response.ok) return null; return await ctx.decodeAudioData(await response.arrayBuffer()); }

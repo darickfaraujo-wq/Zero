@@ -15,6 +15,8 @@ import {
 import { damageTypeOptions } from "../documents/damage-types.mjs";
 import { ANIMATION_PRESETS } from "../rules/animation.mjs";
 import { previewAnimation } from "../vfx/animations.mjs";
+import { runItemActivity } from "../apps/activity-picker.mjs";
+import { DURATION_UNITS, activityDuration, effectDuration, unitLabel } from "../rules/duration.mjs";
 import { SOUND_OPTIONS } from "../vfx/sounds.mjs";
 import { SUMMON_STYLES, SUMMON_DISPOSITIONS } from "../rules/summon.mjs";
 import { ZONE_SHAPES, ZONE_UNITS, ZONE_STYLES } from "../rules/zone.mjs";
@@ -39,16 +41,64 @@ const summonActors = current => {
 };
 const SAVE_DURAS = [["forca_magica", "Força mágica"], ...ATTACK_SKILLS.filter(([id]) => id !== "acerto_armado"), ["acerto_armado", "Acerto Armado"]];
 
+const ITEM_TYPE_NAMES = { weapon: "Arma", equipment: "Equipamento", spell: "Magia", talent: "Talento", feature: "Característica", modification: "Modificação", race: "Raça", class: "Classe", subclass: "Subclasse", condition: "Condição", damagetype: "Tipo de dano" };
+const TYPE_HINTS = {
+  attack: "Rola acerto e dano", multiattack: "Dois ataques de uma vez", damage: "Rola dano sem acerto", save: "O alvo testa contra a sua CD",
+  heal: "Cura vida ou feridas", effect: "Aplica condição, marca ou aspecto", reload: "Recarrega munição ou cargas", light: "Liga luz e visão do token",
+  summon: "Coloca uma criatura no mapa", utility: "Outros usos e rolagens"
+};
+const ACTIVATION_NAMES = Object.fromEntries(ACTIVATIONS);
+const fileName = path => { const last = String(path ?? "").split("/").pop(); try { return decodeURIComponent(last); } catch { return last; } };
+const formatDuration = time => time.value > 0 ? `${time.value} ${unitLabel(time.unit, time.value)}` : "";
+
+/** Linha de resumo de uma atividade: ativação, dano ou cura, área, duração e custo. */
+function activitySummary(system, activity) {
+  const out = [ACTIVITY_TYPES[activity.type]];
+  if (activity.activation) out.push(ACTIVATION_NAMES[activity.activation]);
+  if (["attack", "damage", "save"].includes(activity.type)) out.push(orderedEntries(activity.damage?.parts).map(part => part.formula).filter(Boolean).join(" + "));
+  if (activity.type === "heal") out.push(activity.heal?.formula);
+  if (activity.range) out.push(activity.range);
+  if (activity.zone?.shape) out.push(`área ${activity.zone.width}×${activity.zone.shape === "circle" ? activity.zone.width : activity.zone.height || activity.zone.width}`);
+  const times = activity.type === "effect" ? orderedEntries(activity.effects).map(effect => formatDuration(effectDuration(system, activity, effect))).filter(Boolean)
+    : activity.zone?.shape ? [formatDuration(activityDuration(system, activity))] : [];
+  if (times[0]) out.push(`dura ${times[0]}`);
+  return out.filter(Boolean).join(" · ");
+}
+
+/** O que a duração da atividade vai fazer de fato (mostrado abaixo do campo). */
+function effectHint(system, activity) {
+  const own = activity.zone?.shape ? Number(activity.zone.duration) : Number(activity.duration?.value);
+  if (own > 0) return "Começa no turno em que a atividade é usada e acaba quando esse turno volta.";
+  const time = activityDuration(system, activity);
+  if (time.value > 0) return `Em 0, vale a duração escrita no item: ${formatDuration(time)}.`;
+  return activity.zone?.shape ? "Sem duração: a área fica 1 rodada em combate." : "Sem duração: condições e marcas ficam até serem removidas.";
+}
+
+/** Dados principais do item, no cabeçalho. */
+function itemFacts(item) {
+  const system = item.system, facts = [];
+  const add = (label, value) => { if (value !== undefined && value !== null && String(value) !== "") facts.push({ label, value }); };
+  if (item.type === "spell") { add("Nível", system.levelLabel || system.level); add("Essência", system.essenceCost); add("Ação", system.time); add("Alcance", system.range); add("Alvos", system.target); add("Duração", system.duration); }
+  if (["weapon", "equipment"].includes(item.type)) { add("Categoria", system.category); add("Alcance", system.range); add("Qtd.", system.quantity); if (Number(system.weight) > 0) add("Peso", `${system.weight} kg`); }
+  if (["talent", "spell", "weapon", "equipment"].includes(item.type) && Number(system.cost) > 0) add("Pontos", system.cost);
+  if (Number(system.staminaCost) > 0) add("Stamina", system.staminaCost);
+  if (item.type === "talent") add("Requisitos", system.prerequisites);
+  return facts;
+}
+
 export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
   static DEFAULT_OPTIONS = {
     classes: ["zero", "sheet", "item-sheet"],
-    position: { width: 680, height: 760 },
+    position: { width: 700, height: 780 },
     window: { resizable: true, icon: "fa-solid fa-scroll" },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
       editImage: ZeroItemSheet.editImage, addActivity: ZeroItemSheet.addActivity, deleteActivity: ZeroItemSheet.deleteActivity,
       addPart: ZeroItemSheet.addPart, deletePart: ZeroItemSheet.deletePart, addEffect: ZeroItemSheet.addEffect, deleteEffect: ZeroItemSheet.deleteEffect,
-      addAspectModifier: ZeroItemSheet.addAspectModifier, deleteAspectModifier: ZeroItemSheet.deleteAspectModifier, removeFromContainer: ZeroItemSheet.removeFromContainer, previewAnimation: ZeroItemSheet.previewAnimation
+      addAspectModifier: ZeroItemSheet.addAspectModifier, deleteAspectModifier: ZeroItemSheet.deleteAspectModifier, removeFromContainer: ZeroItemSheet.removeFromContainer, previewAnimation: ZeroItemSheet.previewAnimation,
+      showTab: ZeroItemSheet.showTab, showSubTab: ZeroItemSheet.showSubTab, openActivity: ZeroItemSheet.openActivity, closeActivity: ZeroItemSheet.closeActivity,
+      toggleTypes: ZeroItemSheet.toggleTypes, duplicateActivity: ZeroItemSheet.duplicateActivity, useActivity: ZeroItemSheet.useActivity,
+      pickFile: ZeroItemSheet.pickFile, clearFile: ZeroItemSheet.clearFile, playFile: ZeroItemSheet.playFile
     }
   };
 
@@ -57,6 +107,50 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
   static async editImage() {
     const picker = new foundry.applications.apps.FilePicker.implementation({ type: "image", current: this.document.img, callback: path => this.document.update({ img: path }) });
     return picker.browse();
+  }
+
+  /* ---- navegação (fica guardada na janela: a ficha é redesenhada a cada alteração) ---- */
+  #tab = null;
+  #subTab = "identity";
+  #activityId = null;
+  #choosing = false;
+
+  static showTab(event, target) { this.#tab = target.dataset.tab; this.#activate("tab", this.#tab); }
+  static showSubTab(event, target) { this.#subTab = target.dataset.tab; this.#activate("subtab", this.#subTab); }
+  /** Troca de aba sem redesenhar (não perde o que está sendo digitado). */
+  #activate(group, id) {
+    for (const element of this.element.querySelectorAll(`[data-${group}-button]`)) element.classList.toggle("active", element.dataset.tab === id);
+    for (const element of this.element.querySelectorAll(`[data-${group}-panel]`)) element.classList.toggle("active", element.dataset[`${group}Panel`] === id);
+  }
+  static openActivity(event, target) { this.#activityId = target.dataset.activity; this.#subTab = "identity"; this.#tab = "activities"; return this.render(); }
+  static closeActivity() { this.#activityId = null; return this.render(); }
+  static toggleTypes() { this.#choosing = !this.#choosing; return this.render(); }
+
+  static async duplicateActivity(event, target) {
+    const source = this.item.system.activities?.[target.dataset.activity];
+    if (!source) return;
+    const id = randomID(), copy = foundry.utils.deepClone(source);
+    Object.assign(copy, { id, name: `${source.name} (cópia)`, sort: Object.keys(this.item.system.activities).length, official: false });
+    await this.item.update({ [`system.activities.${id}`]: copy });
+  }
+
+  static async useActivity(event, target) {
+    const actor = this.item.parent, id = target.dataset.activity, activity = this.item.system.activities?.[id];
+    if (!actor || !activity) return;
+    return runItemActivity(actor, this.item, { ...activity, id }, { cast: this.item.type === "spell" });
+  }
+
+  /* ---- arquivos: o navegador de arquivos do próprio Foundry ---- */
+  static async pickFile(event, target) {
+    const { path, kind } = target.dataset;
+    const Picker = foundry.applications.apps.FilePicker.implementation;
+    const picker = new Picker({ type: kind, current: foundry.utils.getProperty(this.item, path) || "", callback: file => this.item.update({ [path]: file }) });
+    return picker.browse();
+  }
+  static async clearFile(event, target) { await this.item.update({ [target.dataset.path]: "" }); }
+  static async playFile(event, target) {
+    const src = foundry.utils.getProperty(this.item, target.dataset.path);
+    if (src) await foundry.audio.AudioHelper.play({ src, volume: 0.8, loop: false }, false);
   }
 
   /* ---- atividades ---- */
@@ -68,6 +162,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
     if (["attack", "damage", "save"].includes(type)) activity.damage.parts = { [randomID()]: newDamagePart("1d6 + @mod") };
     if (type === "heal") activity.heal.formula = "1d6";
     if (type === "effect") activity.effects = { [randomID()]: newEffect("aspect") };
+    this.#choosing = false; this.#activityId = activity.id; this.#subTab = "identity";
     await this.item.update({ [`system.activities.${activity.id}`]: activity });
   }
   static async deleteActivity(event, target) {
@@ -84,6 +179,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
       if (activity?.multi?.second === id) updates[`system.activities.${otherId}.multi.second`] = "";
       if (activity?.reload?.activityId === id && !activity.reload.itemId) updates[`system.activities.${otherId}.reload.activityId`] = "";
     }
+    if (this.#activityId === id) this.#activityId = null;
     await this.item.update(updates);
   }
   /** Modificadores de máximo do talento: lista gravada inteira a cada alteração (listas são substituídas, não mescladas). */
@@ -139,7 +235,11 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
       const full = newActivity(activity.type, activity);
       const cost = full.cost ?? { resource: "none", mode: "item", amount: 0 };
       return {
-        ...full, icon: ACTIVITY_ICONS[activity.type] ?? "fa-circle", typeLabel: ACTIVITY_TYPES[activity.type] ?? activity.type,
+        ...full, summary: activitySummary(this.item.system, full), effectHint: effectHint(this.item.system, full),
+        durationPath: full.zone.shape ? "zone" : "duration", durationValue: full.zone.shape ? full.zone.duration : full.duration.value,
+        durationUnitOptions: sel(DURATION_UNITS, full.zone.shape ? full.zone.unit : full.duration.unit),
+        soundName: fileName(full.animation.soundFile), decalName: fileName(full.summon.decalImage),
+        icon: ACTIVITY_ICONS[activity.type] ?? "fa-circle", typeLabel: ACTIVITY_TYPES[activity.type] ?? activity.type,
         cost: {
           resource: cost.resource ?? "none", mode: cost.mode ?? "item", amount: n(cost.amount),
           resourceNone: (cost.resource ?? "none") === "none",
@@ -176,7 +276,8 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
         parts: orderedEntries(activity.damage?.parts).map(part => ({ ...part, typeOptions: damageTypeOptions(part.type) })),
         effects: orderedEntries(activity.effects).map(effect => ({
           ...effect, isAspect: effect.kind === "aspect", isCondition: effect.kind === "condition", isMark: effect.kind === "mark", isNumeric: !["condition", "mark"].includes(effect.kind),
-          kindOptions: sel(EFFECT_KINDS, effect.kind),
+          kindOptions: sel(EFFECT_KINDS, effect.kind), isTimed: effect.kind === "mark" || (effect.kind === "condition" && effect.mode !== "remove"),
+          unitOptions: sel(DURATION_UNITS, effect.unit ?? "rounds"),
           aspectOptions: sel(Object.entries(COUNTER_DEFINITIONS).map(([key, def]) => [key, def.label]), effect.aspect),
           conditionOptions: sel(CONDITIONS.map(condition => [condition.id, condition.name]), effect.condition),
           modeOptions: sel(effect.kind === "temp" ? [["highest", "Vale a maior"], ["add", "Somar à atual"]] : effect.kind === "condition" ? EFFECT_MODES.filter(([id]) => id === "apply" || id === "remove") : EFFECT_MODES.filter(([id]) => id === "increase" || id === "decrease"), effect.mode)
@@ -188,11 +289,30 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const item = this.item, type = item.type, system = item.system;
+    const hasActivities = ITEM_TYPES_WITH_ACTIVITIES.includes(type);
+    const activities = this.activityViews();
+    const current = activities.find(entry => entry.id === this.#activityId) ?? null;
+    if (current) current.descriptionHTML = await enrichHTML(current.description, { relativeTo: item, secrets: item.isOwner });
+    else this.#activityId = null;
+    const tabs = [
+      { id: "description", label: "Descrição", icon: "fa-book-open" },
+      ...(this.isEditable ? [{ id: "details", label: "Detalhes", icon: "fa-sliders" }] : []),
+      ...(hasActivities ? [{ id: "activities", label: "Atividades", icon: "fa-bolt", count: activities.length }] : []),
+      ...(isContainer(system) && item.parent?.items ? [{ id: "contents", label: "Conteúdo", icon: "fa-box-open" }] : [])
+    ];
+    if (!tabs.some(tab => tab.id === this.#tab)) this.#tab = tabs.some(tab => tab.id === "contents") ? "contents" : "description";
+    const subTabs = [{ id: "identity", label: "Identidade", icon: "fa-tag" }, { id: "activation", label: "Ativação", icon: "fa-hourglass-half" }, { id: "effect", label: "Efeito", icon: "fa-burst" }, { id: "visual", label: "Visual e som", icon: "fa-volume-high" }]
+      .filter(tab => tab.id !== "visual" || current?.canAnimate || current?.isSummon);
+    if (!subTabs.some(tab => tab.id === this.#subTab)) this.#subTab = "identity";
     return Object.assign(context, {
+      tabs: tabs.map(tab => ({ ...tab, active: tab.id === this.#tab })), on: Object.fromEntries(tabs.map(tab => [tab.id, tab.id === this.#tab])),
+      subTabs: subTabs.map(tab => ({ ...tab, active: tab.id === this.#subTab })), sub: Object.fromEntries(subTabs.map(tab => [tab.id, tab.id === this.#subTab])),
+      current, choosing: this.#choosing, onActor: Boolean(item.parent) && item.isOwner, facts: itemFacts(item),
+      typeName: ITEM_TYPE_NAMES[type] ?? type,
       item, system, editable: this.isEditable, type,
       is: Object.fromEntries(["spell", "talent", "weapon", "equipment", "race", "class", "subclass", "feature", "condition", "modification", "damagetype"].map(key => [key, key === type])),
       hasPoints: ["spell", "talent", "weapon", "equipment"].includes(type), hasUpgrades: ["spell", "talent"].includes(type),
-      hasActivities: ITEM_TYPES_WITH_ACTIVITIES.includes(type),
+      hasActivities,
       tagsText: (system.tags ?? []).join(", "),
       upgradesJson: JSON.stringify(system.upgrades ?? [], null, 2), refsJson: JSON.stringify(system.prerequisiteRefs ?? [], null, 2),
       attackAttributes: sel(ATTACK_ATTRIBUTES_ITEM, system.attackAttribute),
@@ -207,7 +327,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
         index, valor: entry.valor,
         aspectOptions: sel(ASPECT_MAX_KEYS.map(key => [key, COUNTER_DEFINITIONS[key].label]), entry.aspecto), modeOptions: sel([["somar", "Somar"], ["definir", "Definir"]], entry.modo)
       })),
-      activities: this.activityViews(), activityTypes: Object.entries(ACTIVITY_TYPES).map(([id, label]) => ({ id, label, icon: ACTIVITY_ICONS[id] })),
+      activities, activityTypes: Object.entries(ACTIVITY_TYPES).map(([id, label]) => ({ id, label, icon: ACTIVITY_ICONS[id], hint: TYPE_HINTS[id] })),
       descriptionHTML: await enrichHTML(system.description, { relativeTo: item, secrets: item.isOwner })
     });
   }

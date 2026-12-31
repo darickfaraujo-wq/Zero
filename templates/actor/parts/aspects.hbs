@@ -1,7 +1,7 @@
     <div class="zero-panel zero-marks">
       <h2>Marcas no corpo <small>{{marks.length}}</small></h2>
       {{#each marks}}<div class="zero-mark-row" data-mark-id="{{id}}">
-        <div class="mark-main"><b>{{name}}</b>{{#if counted}} <span class="mark-uses" title="Usos restantes">{{uses}}{{#if maxUses}} / {{maxUses}}{{/if}}</span>{{/if}}{{#if duration}} <span class="mark-duration">{{duration}}</span>{{/if}}{{#if note}}<small>{{note}}</small>{{/if}}{{#if source}}<small class="mark-source">{{source}}</small>{{/if}}</div>
+        <div class="mark-main"><b>{{name}}</b>{{#if counted}} <span class="mark-uses" title="Usos restantes">{{uses}}{{#if maxUses}} / {{maxUses}}{{/if}}</span>{{/if}}{{#if duration}} <span class="mark-duration">{{duration}}</span>{{/if}}{{#if left}}<span class="zero-time-left">restam {{left}}</span>{{/if}}{{#if note}}<small>{{note}}</small>{{/if}}{{#if source}}<small class="mark-source">{{source}}</small>{{/if}}</div>
         {{#if counted}}<div class="zero-bar-track mark-bar"><i style="width:{{pct}}%"></i></div>{{/if}}
         {{#if @root.permission}}<div class="mark-tools">
           {{#if counted}}<button type="button" class="mini" data-action="op" data-op="useMark" data-mark-id="{{id}}" title="Usar (gasta 1 uso)"><i class="fa-solid fa-hand-pointer"></i></button>{{/if}}
@@ -45,7 +45,7 @@
       <div class="zero-panel">
         <h2>Condições</h2>
         <div class="zero-chip-grid">
-          {{#each conditions}}<button type="button" class="zero-cond {{#if active}}on{{/if}}" data-action="op" data-op="toggleCondition" data-id="{{id}}" title="{{tooltip}}" {{#unless @root.editable}}disabled{{/unless}}><i class="fa-solid {{icon}}"></i> {{name}}</button>{{/each}}
+          {{#each conditions}}<button type="button" class="zero-cond {{#if active}}on{{/if}}" data-action="op" data-op="toggleCondition" data-id="{{id}}" title="{{tooltip}}" {{#unless @root.editable}}disabled{{/unless}}><i class="fa-solid {{icon}}"></i> {{name}}{{#if left}} <span class="zero-time-left" title="Duração restante">{{left}}</span>{{/if}}</button>{{/each}}
         </div>
         <details class="zero-fold" data-zero-open="exaustao"><summary>Exaustão (nível {{vitals.exhaustion}})</summary>
           {{#each exhaustionLines}}<p class="{{#if active}}ativo{{/if}}"><b>Nível {{level}}:</b> {{line}}</p>{{/each}}</details>

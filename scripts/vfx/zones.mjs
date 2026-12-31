@@ -11,16 +11,15 @@ import { n, esc } from "../util.mjs";
 import { chat } from "../chat/chat.mjs";
 import { requestGM, registerSocketHandler } from "../socket/socket.mjs";
 import { zoneGeometry, zoneStyleFor, zoneExpired, zoneRemaining, zonePower, rectTouchesZone, zoneDefined, zonePersists, effectiveZone } from "../rules/zone.mjs";
+import { anchorFor, combatState, activityDuration, unitLabel } from "../rules/duration.mjs";
 import { fx, registerPreset, broadcast } from "./animations.mjs";
 import { LOOKS, boundsOf, centerOfGeom, shapePath } from "./zone-looks.mjs";
 
 const { run, rand } = fx;
 const hex = value => `#${(Number(value) & 0xffffff).toString(16).padStart(6, "0")}`;
 const isActiveGM = () => game.users.activeGM?.id === game.user.id;
-const combatState = combat => combat ? { id: combat.id, round: combat.round ?? 0, turn: combat.turn ?? 0, turnCount: combat.turns?.length ?? 1 } : null;
-/** Combate ativo desta cena (ou o combate ativo sem cena definida). */
-const combatFor = scene => game.combats.find(entry => entry.active && (entry.scene?.id === scene.id || !entry.scene)) ?? ((game.combat && (game.combat.scene?.id === scene.id || !game.combat.scene)) ? game.combat : null);
-const unitName = (zone, count) => zone.unit === "turns" ? (count === 1 ? "turno" : "turnos") : (count === 1 ? "rodada" : "rodadas");
+/** Combate ativo e iniciado desta cena (ou sem cena definida). */
+const combatFor = scene => [...game.combats].find(entry => entry.active && entry.started && (entry.scene?.id === scene.id || !entry.scene)) ?? null;
 
 /* ---------- criação (mestre) ---------- */
 
@@ -37,8 +36,8 @@ registerSocketHandler("zone", async (data, user) => {
   const [region] = await scene.createEmbeddedDocuments("Region", [{
     name: data.name, color: hex(data.color), visibility: CONST.REGION_VISIBILITY?.ALWAYS ?? 2, shapes: [shape], behaviors: [], displayMeasurements: false,
     flags: { [ZERO_ID]: { zone: {
-      style: data.style, color: data.color, geom, unit: duration > 0 ? data.zone.unit : "rounds", duration, combatId: state?.id ?? null, startRound: state?.round ?? 0,
-      startAbs: state ? (Math.max(0, state.round - 1)) * state.turnCount + state.turn : 0, remaining: state && duration > 0 ? duration : null,
+      style: data.style, color: data.color, geom, unit: duration > 0 ? data.zone.unit : "rounds", duration, combatId: null, ...(duration > 0 ? anchorFor(state) : null),
+      remaining: state && duration > 0 ? duration : null, low: duration,
       label: data.name, by: data.byUuid, ref: data.ref ?? null, perRound: Boolean(data.zone.perRound), upkeep: n(data.zone.upkeep)
     } } }
   }]);
@@ -56,7 +55,7 @@ function creaturesInside(scene, zone, caster) {
 
 async function roundCard(region, zone, caster, remaining, upkeepLine) {
   const scene = region.parent, inside = creaturesInside(scene, zone, caster);
-  let body = `<p><b>${esc(zone.label)}</b>: ${remaining > 0 ? `restam <b>${remaining}</b> ${unitName(zone, remaining)}` : "última contagem"}.</p>${upkeepLine}`;
+  let body = `<p><b>${esc(zone.label)}</b>: ${remaining > 0 ? `restam <b>${remaining}</b> ${unitLabel(zone.unit, remaining)}` : "última contagem"}.</p>${upkeepLine}`;
   if (zone.perRound) {
     body += inside.length ? `<p>Na área: ${inside.map(token => esc(token.name)).join(", ")}.</p>` : "<p>Ninguém está na área agora.</p>";
     if (inside.length) body += `<div class="zero-chat-actions"><button type="button" data-zero-zone-round="${region.id}" data-scene="${scene.id}">Rolar e aplicar o dano desta rodada</button></div>`;
@@ -65,19 +64,28 @@ async function roundCard(region, zone, caster, remaining, upkeepLine) {
 }
 
 async function tickZones(combat) {
-  if (!isActiveGM() || !combat) return;
+  if (!isActiveGM() || !combat?.started) return;
   const state = combatState(combat);
-  const regions = game.scenes.contents.flatMap(scene => scene.regions.contents).filter(region => region.flags?.[ZERO_ID]?.zone?.combatId === combat.id); // em qualquer cena, mesmo se o combate não tiver cena
-  for (const region of regions) {
-    const zone = region.flags[ZERO_ID].zone;
+  for (const scene of game.scenes.contents) for (const region of [...scene.regions.contents]) {
+    let zone = region.flags?.[ZERO_ID]?.zone;
+    if (!zone || n(zone.duration) <= 0) continue;
+    if (!zone.combatId) { // criada fora de combate: a contagem começa agora
+      if (combatFor(scene)?.id !== combat.id) continue;
+      await region.update({ [`flags.${ZERO_ID}.zone`]: { ...anchorFor(state), remaining: n(zone.duration), low: n(zone.duration) } });
+      continue;
+    }
+    if (zone.combatId !== combat.id) continue;
     const caster = zone.by ? await fromUuid(zone.by).catch(() => null) : null;
     if (zoneExpired(zone, state)) {
       if (caster) await chat(caster, `Área em campo: ${zone.label}`, `<p><b>${esc(zone.label)}</b> terminou.</p>`, { kind: "zone", whisper: caster._notifyIds() });
       await region.delete(); continue;
     }
     const remaining = zoneRemaining(zone, state);
-    if (remaining === null || remaining === zone.remaining) continue; // a rodada (ou turno) não mudou para esta área
-    await region.update({ [`flags.${ZERO_ID}.zone.remaining`]: remaining });
+    if (remaining === null || remaining === zone.remaining) continue; // a contagem não mudou para esta área
+    const low = zone.low ?? zone.remaining ?? n(zone.duration), spent = remaining < low; // voltar o combate não cobra de novo
+    await region.update({ [`flags.${ZERO_ID}.zone.remaining`]: remaining, [`flags.${ZERO_ID}.zone.low`]: Math.min(low, remaining) });
+    if (!spent) continue;
+    zone = { ...zone, remaining };
     let upkeepLine = "";
     if (zone.upkeep > 0 && zone.unit === "rounds" && caster?.system?.magic?.essence) {
       const essence = n(caster.system.magic.essence.value);
@@ -199,11 +207,11 @@ export const areaPayload = zone => ({ shape: zone.shape, width: n(zone.width), h
 
 /** Toca a animação no ponto (limitada ao tamanho da área) e deixa a área em campo, com a aparência da magia. */
 export async function startArea(actor, item, activity, point, animation) {
-  const zone = effectiveZone(item.system, activity), area = areaPayload(zone), sceneId = canvas.scene.id; // com a melhoria adquirida, a duração vale na própria atividade
+  const zone = effectiveZone(item.system, activity), area = areaPayload(zone), sceneId = canvas.scene.id, time = activityDuration(item.system, { ...activity, zone }); // com a melhoria adquirida, a duração vale na própria atividade
   const visual = animation && animation.preset && animation.preset !== "none", color = animation?.color ?? 0xffffff;
   if (visual || animation?.sound) broadcast({ sceneId, preset: animation.preset || "none", color, sound: animation.sound, from: point, to: point, hit: true, area });
   await requestGM("zone", {
-    sceneId, x: point.x, y: point.y, zone: { shape: zone.shape, width: n(zone.width), height: n(zone.height), duration: n(zone.duration), unit: zone.unit || "rounds", perRound: Boolean(zone.perRound), upkeep: n(zone.upkeep) },
+    sceneId, x: point.x, y: point.y, zone: { shape: zone.shape, width: n(zone.width), height: n(zone.height), duration: time.value, unit: time.unit, perRound: Boolean(zone.perRound), upkeep: n(zone.upkeep) },
     style: zoneStyleFor(zone, animation?.preset), color, name: `${item.name}: ${activity.name}`, byUuid: actor.uuid, ref: { itemId: item.id, activityId: activity.id }
   });
   if (activity.type !== "utility") await promptAreaTargets(actor, zoneGeometry(zone, point, canvas.scene.grid.size)); // quem está na área é alvo ou é perguntado

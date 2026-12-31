@@ -3,6 +3,7 @@
  */
 import { integer } from "../util.mjs";
 import { isActiveGM } from "../compat.mjs";
+import { registerDurationHooks } from "./durations.mjs";
 
 const combatRounds = new Map();
 
@@ -43,6 +44,7 @@ export async function moveProneInitiativeLast(actor) {
 }
 
 export function registerCombatHooks() {
+  registerDurationHooks();
   for (const name of ["updateCombat", "deleteCombat", "createCombat", "createCombatant", "updateCombatant", "deleteCombatant"]) {
     Hooks.on(name, () => refreshOpenSheets());
   }
@@ -55,7 +57,7 @@ export function registerCombatHooks() {
       const delta = Math.max(0, current - previous);
       combatRounds.set(combat.id, current);
       for (const combatant of combat.combatants) if (isZero(combatant.actor)) {
-        if (delta) await combatant.actor.advanceCounterRounds(delta);
+        if (delta) await combatant.actor.advanceCounterRounds(delta, { timers: false });
       }
     }
     if (combat.started && (changed.turn !== undefined || changed.round !== undefined)) {

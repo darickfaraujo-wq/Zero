@@ -2,29 +2,23 @@
   <header class="zero-header slim">
     <img class="zero-portrait small" src="{{item.img}}" alt="" data-action="editImage" title="Alterar imagem">
     <div class="zero-identity">
-      <div class="zero-kicker">{{item.type}}{{#if system.levelLabel}} · nível {{system.levelLabel}}{{/if}}{{#if hasPoints}}{{#if system.learned}} · <span class="badge ok">aprendido</span>{{/if}}{{/if}}</div>
+      <div class="zero-kicker">{{typeName}}{{#if hasPoints}}{{#if system.learned}} <span class="badge ok">aprendido</span>{{/if}}{{/if}}</div>
       <input class="zero-name" type="text" name="name" value="{{item.name}}" {{#unless editable}}disabled{{/unless}}>
     </div>
   </header>
+  {{#if facts.length}}<dl class="zero-facts">{{#each facts}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>{{/if}}
+  <nav class="zero-item-tabs">
+    {{#each tabs}}<button type="button" data-action="showTab" data-tab="{{id}}" data-tab-button class="{{#if active}}active{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}{{#if count}} <span class="count">{{count}}</span>{{/if}}</button>{{/each}}
+  </nav>
   <div class="zero-item-body">
-    {{#if containerView}}
-    <div class="zero-panel zero-container-panel {{#if containerView.over}}over{{/if}}" data-zero-container-drop>
-      <h2>Conteúdo <span class="carry-total">{{containerView.slotsUsed}}{{#if containerView.slotsMax}} / {{containerView.slotsMax}}{{/if}} slots · {{containerView.kgUsed}}{{#if containerView.kgMax}} / {{containerView.kgMax}}{{/if}} kg</span></h2>
-      {{#if containerView.kgMax}}<div class="zero-bar carry"><div class="zero-bar-track"><i style="width:{{containerView.kgPct}}%"></i></div></div>{{/if}}
-      {{#if containerView.retrievalLabel}}<small>{{containerView.retrievalLabel}}</small>{{/if}}{{#if containerView.accepts}}<small>Só guarda: {{containerView.accepts}}</small>{{/if}}
-      <div class="zero-slot-grid" style="--cols: {{containerView.columns}}">
-        {{#each containerView.cells}}<div class="slot {{#if filled}}filled tone-{{tone}}{{#if first}} first{{/if}}{{/if}}" title="{{name}}">{{#if first}}<span>{{name}}</span>{{/if}}</div>{{/each}}
-      </div>
-      <ul class="zero-container-items">
-        {{#each containerView.entries}}<li><img src="{{img}}" alt=""><b>{{name}}</b> <small>{{#if sizeCode}}{{sizeCode}} · {{/if}}{{slots}} slot(s) · {{kg}} kg{{#if quantity}} · ×{{quantity}}{{/if}}</small>
-          <button type="button" class="mini" data-action="removeFromContainer" data-item-id="{{id}}" title="Tirar do contêiner"><i class="fa-solid fa-arrow-up-from-bracket"></i></button></li>{{/each}}
-      </ul>
-      <p class="hint-drop"><i class="fa-solid fa-hand"></i> Arraste itens do inventário para cá</p>
-    </div>
-    {{/if}}
-    {{#if editable}}
+    <section class="zero-tab {{#if on.description}}active{{/if}}" data-tab-panel="description">
+      {{#if editable}}<prose-mirror name="system.description" value="{{system.description}}" data-document-uuid="{{item.uuid}}" toggled>{{{descriptionHTML}}}</prose-mirror>
+      {{else}}<div class="zero-rich">{{{descriptionHTML}}}</div>{{/if}}
+    </section>
+
+    {{#if editable}}<section class="zero-tab {{#if on.details}}active{{/if}}" data-tab-panel="details">
     <div class="zero-panel">
-      <h2>Dados</h2>
+      <h2>Dados do item</h2>
       <div class="zero-fields">
         {{#if is.damagetype}}
           <label>Identificador (usado nas atividades) <input type="text" name="system.identifier" value="{{system.identifier}}" placeholder="gerado a partir do nome"></label>
@@ -114,27 +108,77 @@
         <label class="wide">Tags (separadas por vírgula) <input type="text" data-zero-tags value="{{tagsText}}"></label>
       </div>
     </div>
-    {{/if}}
-
+    
+    {{#if hasUpgrades}}
     <div class="zero-panel">
-      <h2>Descrição</h2>
-      {{#if editable}}<textarea class="zero-notes" name="system.description" rows="8">{{system.description}}</textarea><details class="zero-fold" data-zero-open="preview"><summary>Pré-visualização</summary><div class="zero-rich">{{{descriptionHTML}}}</div></details>
-      {{else}}<div class="zero-rich">{{{descriptionHTML}}}</div>{{/if}}
+      <h2>Upgrades e requisitos (avançado)</h2>
+      <div class="zero-fields">
+        <label>Modo de custo <select name="system.upgradeCostMode"><option value="individual" {{#if (eq system.upgradeCostMode 'individual')}}selected{{/if}}>Cada upgrade tem seu custo</option><option value="unico" {{#if (eq system.upgradeCostMode 'unico')}}selected{{/if}}>Custo único (pago uma vez)</option></select></label>
+        <label>Custo único <input type="number" min="0" name="system.upgradeCostSingle" value="{{system.upgradeCostSingle}}"></label>
+      </div>
+      <label class="stack">Upgrades (JSON) <textarea rows="8" data-zero-json="upgrades">{{upgradesJson}}</textarea></label>
+      <label class="stack">Vínculos de requisito (JSON) <textarea rows="4" data-zero-json="prerequisiteRefs">{{refsJson}}</textarea></label>
     </div>
+    {{/if}}
+    </section>{{/if}}
 
-    {{#if hasActivities}}
-    <div class="zero-panel zero-activities">
-      <h2>Atividades {{#if editable}}<span class="head-tools">{{#each activityTypes}}<button type="button" class="mini" data-action="addActivity" data-type="{{id}}" title="Adicionar atividade de {{label}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}</span>{{/if}}</h2>
-      {{#unless activities.length}}<p class="zero-empty">Sem atividades. Adicione um ataque, dano, salvaguarda, cura ou efeito para o item poder ser usado na ficha.</p>{{/unless}}
-      {{#each activities}}
-      <details class="zero-activity" open>
-        <summary><i class="fa-solid {{icon}}"></i> <b>{{name}}</b> <span class="chip">{{typeLabel}}</span>
-          {{#if @root.editable}}<button type="button" class="mini" data-action="deleteActivity" data-activity="{{id}}" title="Remover atividade"><i class="fa-solid fa-trash"></i></button>{{/if}}</summary>
+    {{#if containerView}}<section class="zero-tab {{#if on.contents}}active{{/if}}" data-tab-panel="contents">
+    <div class="zero-panel zero-container-panel {{#if containerView.over}}over{{/if}}" data-zero-container-drop>
+      <h2>Conteúdo <span class="carry-total">{{containerView.slotsUsed}}{{#if containerView.slotsMax}} / {{containerView.slotsMax}}{{/if}} slots · {{containerView.kgUsed}}{{#if containerView.kgMax}} / {{containerView.kgMax}}{{/if}} kg</span></h2>
+      {{#if containerView.kgMax}}<div class="zero-bar carry"><div class="zero-bar-track"><i style="width:{{containerView.kgPct}}%"></i></div></div>{{/if}}
+      {{#if containerView.retrievalLabel}}<small>{{containerView.retrievalLabel}}</small>{{/if}}{{#if containerView.accepts}}<small>Só guarda: {{containerView.accepts}}</small>{{/if}}
+      <div class="zero-slot-grid" style="--cols: {{containerView.columns}}">
+        {{#each containerView.cells}}<div class="slot {{#if filled}}filled tone-{{tone}}{{#if first}} first{{/if}}{{/if}}" title="{{name}}">{{#if first}}<span>{{name}}</span>{{/if}}</div>{{/each}}
+      </div>
+      <ul class="zero-container-items">
+        {{#each containerView.entries}}<li><img src="{{img}}" alt=""><b>{{name}}</b> <small>{{#if sizeCode}}{{sizeCode}} · {{/if}}{{slots}} slot(s) · {{kg}} kg{{#if quantity}} · ×{{quantity}}{{/if}}</small>
+          <button type="button" class="mini" data-action="removeFromContainer" data-item-id="{{id}}" title="Tirar do contêiner"><i class="fa-solid fa-arrow-up-from-bracket"></i></button></li>{{/each}}
+      </ul>
+      <p class="hint-drop"><i class="fa-solid fa-hand"></i> Arraste itens do inventário para cá</p>
+    </div>
+    
+    </section>{{/if}}
+
+    {{#if hasActivities}}<section class="zero-tab zero-activities {{#if on.activities}}active{{/if}}" data-tab-panel="activities">
+    {{#if current}}
+      {{#with current}}
+      <div class="zero-editor-head">
+        <button type="button" class="mini" data-action="closeActivity"><i class="fa-solid fa-arrow-left"></i> Atividades</button>
+        {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}} type-icon"></i>{{/if}}
+        <div><b>{{name}}</b><small>{{summary}}</small></div>
+        {{#if @root.onActor}}<button type="button" class="mini primary" data-action="useActivity" data-activity="{{id}}"><i class="fa-solid fa-dice-d20"></i> Usar</button>{{/if}}
+      </div>
+      <nav class="zero-sub-tabs">
+        {{#each @root.subTabs}}<button type="button" data-action="showSubTab" data-tab="{{id}}" data-subtab-button class="{{#if active}}active{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+      </nav>
+      <div class="zero-subtab {{#if @root.sub.identity}}active{{/if}}" data-subtab-panel="identity">
         <div class="zero-fields">
-          <label>Nome <input type="text" name="system.activities.{{id}}.name" value="{{name}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          <label class="wide">Nome <input type="text" name="system.activities.{{id}}.name" value="{{name}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+        </div>
+          <div class="zero-file"><span class="zero-file-label">Ícone da atividade</span>
+            {{#if img}}<img src="{{img}}" alt="">{{/if}}<span class="zero-file-name" title="{{img}}">{{#if img}}{{img}}{{else}}Ícone do tipo{{/if}}</span>
+            {{#if @root.editable}}<button type="button" class="mini" data-action="pickFile" data-kind="image" data-path="system.activities.{{id}}.img"><i class="fa-solid fa-file-image"></i> Escolher</button>
+            {{#if img}}<button type="button" class="mini" data-action="clearFile" data-path="system.activities.{{id}}.img" title="Tirar o arquivo"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
+          </div>
+        <h4>Descrição (aparece no chat)</h4>
+        {{#if @root.editable}}<prose-mirror name="system.activities.{{id}}.description" value="{{description}}" toggled>{{{descriptionHTML}}}</prose-mirror>
+        {{else}}<div class="zero-rich">{{{descriptionHTML}}}</div>{{/if}}
+        {{#if upgradeOptions.length}}<label>Liberada por <select name="system.activities.{{id}}.upgrade" {{#unless @root.editable}}disabled{{/unless}}>{{#each upgradeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+      </div>
+      <div class="zero-subtab {{#if @root.sub.activation}}active{{/if}}" data-subtab-panel="activation">
+        <div class="zero-fields">
           <label>Ativação <select name="system.activities.{{id}}.activation" {{#unless @root.editable}}disabled{{/unless}}>{{#each activationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-          {{#if hasTarget}}<label>Alvo <select name="system.activities.{{id}}.target.type" {{#unless @root.editable}}disabled{{/unless}}>{{#each targetOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
           <label>Alcance <input type="text" name="system.activities.{{id}}.range" value="{{range}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          {{#if hasTarget}}<label>Alvo <select name="system.activities.{{id}}.target.type" {{#unless @root.editable}}disabled{{/unless}}>{{#each targetOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+        </div>
+          <fieldset class="zero-duration"><legend>Duração</legend>
+            <div class="zero-fields">
+              <label>Quantidade <input type="number" min="0" name="system.activities.{{id}}.{{#if zone.shape}}zone.duration{{else}}duration.value{{/if}}" value="{{durationValue}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+              <label>Contada em <select name="system.activities.{{id}}.{{durationPath}}.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each durationUnitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            </div>
+            <p class="zero-hint">{{effectHint}}</p>
+          </fieldset>
+          <fieldset><legend>Custo</legend><div class="zero-fields">
           <label>Recurso consumido
             <select name="system.activities.{{id}}.cost.resource" {{#unless @root.editable}}disabled{{/unless}}>
               <option value="none" {{#if cost.resourceNone}}selected{{/if}}>Nenhum</option>
@@ -152,7 +196,21 @@
           <label>Valor próprio <input type="number" min="0" name="system.activities.{{id}}.cost.amount" value="{{cost.amount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
           {{#if cost.resourceItem}}<label>Item consumido (nome ou etiqueta) <input type="text" name="system.activities.{{id}}.cost.item" value="{{cost.itemKey}}" {{#unless @root.editable}}disabled{{/unless}}></label>
           <label class="check"><input type="checkbox" name="system.activities.{{id}}.cost.ask" {{#if cost.itemAsk}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Perguntar se usa o item</label>{{/if}}
-        </div>
+          </div></fieldset>
+        {{#if canConsume}}<fieldset class="zero-consumable"><legend>Consumível</legend>
+          <label class="check"><input type="checkbox" name="system.activities.{{id}}.consumable.enabled" {{#if consumable.enabled}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Gasta um valor próprio a cada uso</label>
+          {{#if consumable.enabled}}<div class="zero-fields">
+            <label>Valor atual <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.value" value="{{consumable.value}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Máximo <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.max" value="{{consumable.max}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Gasto por uso <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.amount" value="{{consumable.amount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Recarregado por <select name="system.activities.{{id}}.consumable.reloadItem" {{#unless @root.editable}}disabled{{/unless}}>{{#each reloadItemOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Reabastece no descanso <select name="system.activities.{{id}}.consumable.rest" {{#unless @root.editable}}disabled{{/unless}}>{{#each consumableRestOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.consumable.prompt" {{#if consumable.prompt}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Perguntar antes de consumir</label>
+          </div>{{/if}}
+        </fieldset>{{/if}}
+
+      </div>
+      <div class="zero-subtab {{#if @root.sub.effect}}active{{/if}}" data-subtab-panel="effect">
         {{#if isMulti}}<fieldset class="zero-multi"><legend>Ataques usados de uma vez</legend>
           <div class="zero-fields">
             <label>Primeiro ataque <select name="system.activities.{{id}}.multi.first" {{#unless @root.editable}}disabled{{/unless}}>{{#each multiFirstOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
@@ -170,89 +228,6 @@
             <label class="check"><input type="checkbox" name="system.activities.{{id}}.reload.full" {{#if reload.full}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Recarrega tudo</label>
           </div>
         </fieldset>{{/if}}
-        {{#if canZone}}<fieldset class="zero-zone"><legend>Área</legend>
-          <p class="zero-hint">Com uma área definida, ao usar você escolhe onde ela fica no mapa. A animação (e o sinalizador da área) nunca passa do tamanho dela. A área permanece em campo com o efeito em repetição: pela duração (rodadas ou turnos do combate), e some sozinha. Sem duração, fica 1 rodada em combate; fora de combate fica até o mestre removê-la (como uma forma na camada de Regiões, ou pelo botão «Invocar / teletransportar»).</p>
-          <div class="zero-fields">
-            <label>Formato <select name="system.activities.{{id}}.zone.shape" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneShapeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Largura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.width" value="{{zone.width}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Altura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.height" value="{{zone.height}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Duração (0 = sem duração) <input type="number" min="0" name="system.activities.{{id}}.zone.duration" value="{{zone.duration}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Contada em <select name="system.activities.{{id}}.zone.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneUnitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Manutenção por rodada (essência) <input type="number" min="0" name="system.activities.{{id}}.zone.upkeep" value="{{zone.upkeep}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.perRound" {{#if zone.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada em quem estiver na área (menos quem usou)</label>
-            <label>Efeito contínuo <select name="system.activities.{{id}}.zone.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-          </div>
-          <p class="zero-hint">Com uma melhoria da magia, a mesma atividade passa a ter duração, manutenção e dano por rodada (sem criar outra atividade):</p>
-          <div class="zero-fields">
-            <label>Melhoria que dá duração <select name="system.activities.{{id}}.zone.extended.upgrade" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneUpgradeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Duração com a melhoria <input type="number" min="0" name="system.activities.{{id}}.zone.extended.duration" value="{{zone.extended.duration}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Contada em <select name="system.activities.{{id}}.zone.extended.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneExtendedUnitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Manutenção por rodada (essência) <input type="number" min="0" name="system.activities.{{id}}.zone.extended.upkeep" value="{{zone.extended.upkeep}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.extended.perRound" {{#if zone.extended.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada com a melhoria</label>
-          </div>
-        </fieldset>{{/if}}
-        {{#if isSummon}}<fieldset class="zero-summon"><legend>Invocação</legend>
-          <p class="zero-hint">Ao usar, você escolhe o local no mapa: a criatura aparece com animação e som, e o efeito pode ficar no chão. A ficha da criatura fica no mundo (importada do compêndio se preciso); o mestre controla o token.</p>
-          <div class="zero-fields">
-            <label>Criatura <select name="system.activities.{{id}}.summon.actorUuid" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonActorOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Quantidade <input type="number" min="1" max="17" name="system.activities.{{id}}.summon.count" value="{{summon.count}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Estilo da aparição <select name="system.activities.{{id}}.summon.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Som <select name="system.activities.{{id}}.animation.sound" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonSoundOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Disposição <select name="system.activities.{{id}}.summon.disposition" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonDispositionOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-          </div>
-          <label class="check"><input type="checkbox" name="system.activities.{{id}}.summon.keepEffect" {{#if summon.keepEffect}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Manter o efeito no chão (cratera, chão queimado, círculo…)</label>
-          {{#if summon.keepEffect}}<div class="zero-fields">
-            <label>Efeito <select name="system.activities.{{id}}.summon.decal" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonDecalOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Imagem própria (caminho, opcional) <input type="text" name="system.activities.{{id}}.summon.decalImage" value="{{summon.decalImage}}" placeholder="worlds/meu-mundo/chao.webp" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Tamanho do efeito (× a criatura; 1,3 = só um pouco maior) <input type="number" min="0.8" max="1.6" step="0.1" name="system.activities.{{id}}.summon.decalScale" value="{{summon.decalScale}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-          </div>{{/if}}
-        </fieldset>{{/if}}
-        {{#if canAnimate}}<fieldset class="zero-animation"><legend>Animação</legend>
-          <div class="zero-fields">
-            <label>Animação do uso <select name="system.activities.{{id}}.animation.preset" {{#unless @root.editable}}disabled{{/unless}}>{{#each animationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Som <select name="system.activities.{{id}}.animation.sound" {{#unless @root.editable}}disabled{{/unless}}>{{#each soundOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Arquivo de som (opcional) <input type="text" name="system.activities.{{id}}.animation.soundFile" value="{{animation.soundFile}}" placeholder="zero-sfx/meu-som.mp3" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label class="check"><input type="checkbox" name="system.activities.{{id}}.animation.customColor" {{#if animation.customColor}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Cor própria (senão vale a do tipo de dano)</label>
-            {{#if animation.customColor}}<label>Cor <input type="color" name="system.activities.{{id}}.animation.color" value="{{animation.color}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/if}}
-          </div>
-          <button type="button" class="mini" data-action="previewAnimation" data-activity="{{id}}" title="Do token selecionado até o alvo marcado"><i class="fa-solid fa-play"></i> Testar</button>
-        </fieldset>{{/if}}
-        {{#if isLight}}<fieldset class="zero-light"><legend>Luz e visão do token</legend>
-          <p class="zero-hint">Ao usar a atividade, a luz e a visão abaixo passam para o token de quem carrega o item; ao usar de novo, ao tirar o item do inventário ou ao largá-lo apagado, tudo volta ao que era antes. Largado no mapa aceso, o item vira um token que emite a luz.</p>
-          <div class="zero-fields">
-            <label>Luz plena (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.bright" value="{{light.bright}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Luz fraca (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.dim" value="{{light.dim}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Ângulo (graus) <input type="number" min="0" max="360" name="system.activities.{{id}}.light.angle" value="{{light.angle}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Cor <input type="color" name="system.activities.{{id}}.light.color" value="{{light.color}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Intensidade da cor (0 a 1) <input type="number" min="0" max="1" step="0.05" name="system.activities.{{id}}.light.alpha" value="{{light.alpha}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Luminosidade (−1 a 1) <input type="number" min="-1" max="1" step="0.05" name="system.activities.{{id}}.light.luminosity" value="{{light.luminosity}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Animação <select name="system.activities.{{id}}.light.animation" {{#unless @root.editable}}disabled{{/unless}}>{{#each lightAnimationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Velocidade da animação (0 a 10) <input type="number" min="0" max="10" name="system.activities.{{id}}.light.animationSpeed" value="{{light.animationSpeed}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Intensidade da animação (0 a 10) <input type="number" min="0" max="10" name="system.activities.{{id}}.light.animationIntensity" value="{{light.animationIntensity}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-          </div>
-          <label class="check"><input type="checkbox" name="system.activities.{{id}}.light.vision.enabled" {{#if light.vision.enabled}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Também altera a visão do token</label>
-          {{#if light.vision.enabled}}<div class="zero-fields">
-            <label>Alcance da visão (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.vision.range" value="{{light.vision.range}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Modo de visão <select name="system.activities.{{id}}.light.vision.mode" {{#unless @root.editable}}disabled{{/unless}}>{{#each visionModeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-          </div>{{/if}}
-        </fieldset>{{/if}}
-        {{#if upgradeOptions.length}}<label>Liberada por <select name="system.activities.{{id}}.upgrade" {{#unless @root.editable}}disabled{{/unless}}>{{#each upgradeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
-        {{#if canConsume}}<fieldset class="zero-consumable"><legend>Consumível</legend>
-          <label class="check"><input type="checkbox" name="system.activities.{{id}}.consumable.enabled" {{#if consumable.enabled}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Gasta um valor próprio a cada uso</label>
-          {{#if consumable.enabled}}<div class="zero-fields">
-            <label>Valor atual <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.value" value="{{consumable.value}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Máximo <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.max" value="{{consumable.max}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Gasto por uso <input type="number" min="0" step="any" name="system.activities.{{id}}.consumable.amount" value="{{consumable.amount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Recarregado por <select name="system.activities.{{id}}.consumable.reloadItem" {{#unless @root.editable}}disabled{{/unless}}>{{#each reloadItemOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>Reabastece no descanso <select name="system.activities.{{id}}.consumable.rest" {{#unless @root.editable}}disabled{{/unless}}>{{#each consumableRestOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label class="check"><input type="checkbox" name="system.activities.{{id}}.consumable.prompt" {{#if consumable.prompt}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Perguntar antes de consumir</label>
-          </div>{{/if}}
-        </fieldset>{{/if}}
-
-        {{#if callOptions.length}}<fieldset class="zero-call-options"><legend>Atividades que esta pode chamar</legend>
-          {{#each callOptions}}<label class="check"><input type="checkbox" name="system.activities.{{../id}}.calls.{{id}}" {{#if selected}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> {{name}}</label>{{/each}}
-        </fieldset>{{/if}}
-
         {{#if canRequireHit}}<label class="check"><input type="checkbox" name="system.activities.{{id}}.requiresHit" {{#if requiresHit}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Exige acerto</label>{{/if}}
         {{#if usesHit}}
         <h4>{{#if isAttack}}Ataque{{else}}Acerto{{/if}}</h4>
@@ -307,35 +282,130 @@
         <div class="zero-part effect">
           <select name="system.activities.{{../id}}.effects.{{id}}.kind" {{#unless @root.editable}}disabled{{/unless}}>{{#each kindOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           {{#if isAspect}}<select name="system.activities.{{../id}}.effects.{{id}}.aspect" {{#unless @root.editable}}disabled{{/unless}}>{{#each aspectOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
-          {{#if isCondition}}<select name="system.activities.{{../id}}.effects.{{id}}.condition" {{#unless @root.editable}}disabled{{/unless}}>{{#each conditionOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select><input type="number" min="0" name="system.activities.{{../id}}.effects.{{id}}.rounds" value="{{rounds}}" title="Duração em rodadas (0 = até remover)" placeholder="Rodadas" {{#unless @root.editable}}disabled{{/unless}}>{{/if}}
+          {{#if isCondition}}<select name="system.activities.{{../id}}.effects.{{id}}.condition" {{#unless @root.editable}}disabled{{/unless}}>{{#each conditionOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
           {{#if isMark}}<input type="text" name="system.activities.{{../id}}.effects.{{id}}.markName" value="{{markName}}" placeholder="Nome da marca" {{#unless @root.editable}}disabled{{/unless}}>
           <input type="number" min="0" name="system.activities.{{../id}}.effects.{{id}}.uses" value="{{uses}}" title="Usos (0 = sem contagem)" {{#unless @root.editable}}disabled{{/unless}}>
           <input type="text" name="system.activities.{{../id}}.effects.{{id}}.duration" value="{{duration}}" placeholder="Duração (texto)" {{#unless @root.editable}}disabled{{/unless}}>
-          <input type="number" min="0" name="system.activities.{{../id}}.effects.{{id}}.rounds" value="{{rounds}}" title="Duração em rodadas (0 = até remover)" placeholder="Rodadas" {{#unless @root.editable}}disabled{{/unless}}>{{else}}
+          {{else}}
           <select name="system.activities.{{../id}}.effects.{{id}}.mode" {{#unless @root.editable}}disabled{{/unless}}>{{#each modeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           {{#if isNumeric}}<input type="text" class="formula" name="system.activities.{{../id}}.effects.{{id}}.amount" value="{{amount}}" placeholder="1d4" {{#unless @root.editable}}disabled{{/unless}}>{{/if}}{{/if}}
+          {{#if isTimed}}<span class="zero-effect-time">Dura <input type="number" min="0" name="system.activities.{{../id}}.effects.{{id}}.rounds" value="{{rounds}}" title="0 = usa a duração da atividade" {{#unless @root.editable}}disabled{{/unless}}>
+            <select name="system.activities.{{../id}}.effects.{{id}}.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each unitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></span>{{/if}}
           {{#if @root.editable}}<button type="button" class="mini" data-action="deleteEffect" data-activity="{{../id}}" data-effect="{{id}}" title="Remover efeito"><i class="fa-solid fa-xmark"></i></button>{{/if}}
         </div>
         {{/each}}
         {{#if @root.editable}}<button type="button" class="mini" data-action="addEffect" data-activity="{{id}}"><i class="fa-solid fa-plus"></i> Efeito</button>{{/if}}
         {{/if}}
 
-        <label class="stack">Descrição da atividade (aparece no chat) <textarea rows="2" name="system.activities.{{id}}.description" {{#unless @root.editable}}disabled{{/unless}}>{{description}}</textarea></label>
-      </details>
-      {{/each}}
-    </div>
-    {{/if}}
+        {{#if isLight}}<fieldset class="zero-light"><legend>Luz e visão do token</legend>
+          <p class="zero-hint">Ao usar a atividade, a luz e a visão abaixo passam para o token de quem carrega o item; ao usar de novo, ao tirar o item do inventário ou ao largá-lo apagado, tudo volta ao que era antes. Largado no mapa aceso, o item vira um token que emite a luz.</p>
+          <div class="zero-fields">
+            <label>Luz plena (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.bright" value="{{light.bright}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Luz fraca (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.dim" value="{{light.dim}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Ângulo (graus) <input type="number" min="0" max="360" name="system.activities.{{id}}.light.angle" value="{{light.angle}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Cor <input type="color" name="system.activities.{{id}}.light.color" value="{{light.color}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Intensidade da cor (0 a 1) <input type="number" min="0" max="1" step="0.05" name="system.activities.{{id}}.light.alpha" value="{{light.alpha}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Luminosidade (−1 a 1) <input type="number" min="-1" max="1" step="0.05" name="system.activities.{{id}}.light.luminosity" value="{{light.luminosity}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Animação <select name="system.activities.{{id}}.light.animation" {{#unless @root.editable}}disabled{{/unless}}>{{#each lightAnimationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Velocidade da animação (0 a 10) <input type="number" min="0" max="10" name="system.activities.{{id}}.light.animationSpeed" value="{{light.animationSpeed}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Intensidade da animação (0 a 10) <input type="number" min="0" max="10" name="system.activities.{{id}}.light.animationIntensity" value="{{light.animationIntensity}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          </div>
+          <label class="check"><input type="checkbox" name="system.activities.{{id}}.light.vision.enabled" {{#if light.vision.enabled}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Também altera a visão do token</label>
+          {{#if light.vision.enabled}}<div class="zero-fields">
+            <label>Alcance da visão (distância) <input type="number" min="0" step="any" name="system.activities.{{id}}.light.vision.range" value="{{light.vision.range}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Modo de visão <select name="system.activities.{{id}}.light.vision.mode" {{#unless @root.editable}}disabled{{/unless}}>{{#each visionModeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          </div>{{/if}}
+        </fieldset>{{/if}}
+        {{#if canZone}}<fieldset class="zero-zone"><legend>Área</legend>
+          <p class="zero-hint">Ao usar, você escolhe no mapa onde a área fica. A duração é a da aba Ativação.</p>
+          <div class="zero-fields">
+            <label>Formato <select name="system.activities.{{id}}.zone.shape" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneShapeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          </div>
+          {{#if zone.shape}}<div class="zero-fields">
+            <label>Largura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.width" value="{{zone.width}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Altura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.height" value="{{zone.height}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Manutenção por rodada (essência) <input type="number" min="0" name="system.activities.{{id}}.zone.upkeep" value="{{zone.upkeep}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.perRound" {{#if zone.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada em quem estiver na área (menos quem usou)</label>
+            <label>Efeito contínuo <select name="system.activities.{{id}}.zone.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          </div>
+          <p class="zero-hint">Com uma melhoria da magia, a mesma atividade passa a ter duração, manutenção e dano por rodada (sem criar outra atividade):</p>
+          <div class="zero-fields">
+            <label>Melhoria que dá duração <select name="system.activities.{{id}}.zone.extended.upgrade" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneUpgradeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Duração com a melhoria <input type="number" min="0" name="system.activities.{{id}}.zone.extended.duration" value="{{zone.extended.duration}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Contada em <select name="system.activities.{{id}}.zone.extended.unit" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneExtendedUnitOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Manutenção por rodada (essência) <input type="number" min="0" name="system.activities.{{id}}.zone.extended.upkeep" value="{{zone.extended.upkeep}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.extended.perRound" {{#if zone.extended.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada com a melhoria</label>
+          </div>
+        {{/if}}
+        </fieldset>{{/if}}
+        {{#if isSummon}}<fieldset class="zero-summon"><legend>Invocação</legend>
+          <p class="zero-hint">Ao usar, você escolhe o local no mapa: a criatura aparece com animação e som, e o efeito pode ficar no chão. A ficha da criatura fica no mundo (importada do compêndio se preciso); o mestre controla o token.</p>
+          <div class="zero-fields">
+            <label>Criatura <select name="system.activities.{{id}}.summon.actorUuid" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonActorOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Quantidade <input type="number" min="1" max="17" name="system.activities.{{id}}.summon.count" value="{{summon.count}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Estilo da aparição <select name="system.activities.{{id}}.summon.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Som <select name="system.activities.{{id}}.animation.sound" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonSoundOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Disposição <select name="system.activities.{{id}}.summon.disposition" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonDispositionOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          </div>
+          <label class="check"><input type="checkbox" name="system.activities.{{id}}.summon.keepEffect" {{#if summon.keepEffect}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Manter o efeito no chão (cratera, chão queimado, círculo…)</label>
+          {{#if summon.keepEffect}}<div class="zero-fields">
+            <label>Efeito <select name="system.activities.{{id}}.summon.decal" {{#unless @root.editable}}disabled{{/unless}}>{{#each summonDecalOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <div class="zero-file"><span class="zero-file-label">Imagem própria no chão</span>
+            {{#if summon.decalImage}}<img src="{{summon.decalImage}}" alt="">{{/if}}<span class="zero-file-name" title="{{summon.decalImage}}">{{#if summon.decalImage}}{{decalName}}{{else}}Nenhuma (usa o efeito){{/if}}</span>
+            {{#if @root.editable}}<button type="button" class="mini" data-action="pickFile" data-kind="imagevideo" data-path="system.activities.{{id}}.summon.decalImage"><i class="fa-solid fa-file-image"></i> Escolher</button>
+            {{#if summon.decalImage}}<button type="button" class="mini" data-action="clearFile" data-path="system.activities.{{id}}.summon.decalImage" title="Tirar o arquivo"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
+          </div>
+            <label>Tamanho do efeito (× a criatura; 1,3 = só um pouco maior) <input type="number" min="0.8" max="1.6" step="0.1" name="system.activities.{{id}}.summon.decalScale" value="{{summon.decalScale}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+          </div>{{/if}}
+        </fieldset>{{/if}}
+        {{#if callOptions.length}}<fieldset class="zero-call-options"><legend>Atividades que esta pode chamar</legend>
+          {{#each callOptions}}<label class="check"><input type="checkbox" name="system.activities.{{../id}}.calls.{{id}}" {{#if selected}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> {{name}}</label>{{/each}}
+        </fieldset>{{/if}}
 
-    {{#if hasUpgrades}}{{#if editable}}
-    <div class="zero-panel">
-      <h2>Upgrades e requisitos (avançado)</h2>
-      <div class="zero-fields">
-        <label>Modo de custo <select name="system.upgradeCostMode"><option value="individual" {{#if (eq system.upgradeCostMode 'individual')}}selected{{/if}}>Cada upgrade tem seu custo</option><option value="unico" {{#if (eq system.upgradeCostMode 'unico')}}selected{{/if}}>Custo único (pago uma vez)</option></select></label>
-        <label>Custo único <input type="number" min="0" name="system.upgradeCostSingle" value="{{system.upgradeCostSingle}}"></label>
       </div>
-      <label class="stack">Upgrades (JSON) <textarea rows="8" data-zero-json="upgrades">{{upgradesJson}}</textarea></label>
-      <label class="stack">Vínculos de requisito (JSON) <textarea rows="4" data-zero-json="prerequisiteRefs">{{refsJson}}</textarea></label>
-    </div>
-    {{/if}}{{/if}}
+      {{#if canAnimate}}<div class="zero-subtab {{#if @root.sub.visual}}active{{/if}}" data-subtab-panel="visual">
+        <fieldset class="zero-animation"><legend>Animação</legend>
+          <div class="zero-fields">
+            <label>Animação do uso <select name="system.activities.{{id}}.animation.preset" {{#unless @root.editable}}disabled{{/unless}}>{{#each animationOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>Som <select name="system.activities.{{id}}.animation.sound" {{#unless @root.editable}}disabled{{/unless}}>{{#each soundOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.animation.customColor" {{#if animation.customColor}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Cor própria (senão vale a do tipo de dano)</label>
+            {{#if animation.customColor}}<label>Cor <input type="color" name="system.activities.{{id}}.animation.color" value="{{animation.color}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/if}}
+          </div>
+          <div class="zero-file"><span class="zero-file-label">Arquivo de som próprio</span>
+            <span class="zero-file-name" title="{{animation.soundFile}}">{{#if animation.soundFile}}{{soundName}}{{else}}Nenhum (usa o som da lista){{/if}}</span>
+            {{#if animation.soundFile}}<button type="button" class="mini" data-action="playFile" data-path="system.activities.{{id}}.animation.soundFile" title="Ouvir"><i class="fa-solid fa-play"></i></button>{{/if}}{{#if @root.editable}}<button type="button" class="mini" data-action="pickFile" data-kind="audio" data-path="system.activities.{{id}}.animation.soundFile"><i class="fa-solid fa-file-audio"></i> Escolher</button>
+            {{#if animation.soundFile}}<button type="button" class="mini" data-action="clearFile" data-path="system.activities.{{id}}.animation.soundFile" title="Tirar o arquivo"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
+          </div>
+          <button type="button" class="mini" data-action="previewAnimation" data-activity="{{id}}" title="Do token selecionado até o alvo marcado"><i class="fa-solid fa-play"></i> Testar</button>
+        </fieldset>
+      </div>{{else}}{{#if isSummon}}<div class="zero-subtab {{#if @root.sub.visual}}active{{/if}}" data-subtab-panel="visual">
+          <div class="zero-file"><span class="zero-file-label">Arquivo de som próprio</span>
+            <span class="zero-file-name" title="{{animation.soundFile}}">{{#if animation.soundFile}}{{soundName}}{{else}}Nenhum (usa o som da lista){{/if}}</span>
+            {{#if animation.soundFile}}<button type="button" class="mini" data-action="playFile" data-path="system.activities.{{id}}.animation.soundFile" title="Ouvir"><i class="fa-solid fa-play"></i></button>{{/if}}{{#if @root.editable}}<button type="button" class="mini" data-action="pickFile" data-kind="audio" data-path="system.activities.{{id}}.animation.soundFile"><i class="fa-solid fa-file-audio"></i> Escolher</button>
+            {{#if animation.soundFile}}<button type="button" class="mini" data-action="clearFile" data-path="system.activities.{{id}}.animation.soundFile" title="Tirar o arquivo"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
+          </div>
+      </div>{{/if}}{{/if}}
+      {{/with}}
+    {{else}}
+      {{#unless activities.length}}<p class="zero-empty">Este item ainda não tem atividades. Crie uma para poder usá-lo na ficha.</p>{{/unless}}
+      <ul class="zero-activity-list">
+        {{#each activities}}<li>
+          <button type="button" class="zero-activity-row" data-action="openActivity" data-activity="{{id}}">
+            {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}} type-icon"></i>{{/if}}
+            <span><b>{{name}}</b><small>{{summary}}</small></span>
+          </button>
+          {{#if @root.onActor}}<button type="button" class="mini" data-action="useActivity" data-activity="{{id}}" title="Usar"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}
+          {{#if @root.editable}}<button type="button" class="mini" data-action="duplicateActivity" data-activity="{{id}}" title="Duplicar"><i class="fa-solid fa-copy"></i></button>
+          <button type="button" class="mini" data-action="deleteActivity" data-activity="{{id}}" title="Excluir"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        </li>{{/each}}
+      </ul>
+      {{#if editable}}
+      <button type="button" class="zero-new-activity" data-action="toggleTypes"><i class="fa-solid {{#if choosing}}fa-xmark{{else}}fa-plus{{/if}}"></i> {{#if choosing}}Cancelar{{else}}Nova atividade{{/if}}</button>
+      {{#if choosing}}<div class="zero-type-grid">
+        {{#each activityTypes}}<button type="button" data-action="addActivity" data-type="{{id}}"><i class="fa-solid {{icon}}"></i><span><b>{{label}}</b><small>{{hint}}</small></span></button>{{/each}}
+      </div>{{/if}}
+      {{/if}}
+    {{/if}}
+    </section>{{/if}}
   </div>
 </div>

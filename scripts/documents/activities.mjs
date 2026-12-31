@@ -13,6 +13,7 @@ import { CONDITIONS } from "../data/conditions.mjs";
 import { damageRollData, weaponModifier } from "../rules/items.mjs";
 import { resolveDamage, attackResult, saveMultiplier, damageTargets, effectDelta, woundOptions, activityResourceCost, activityRollsHit, inheritedAttack, targetConditionOnAttack, activityLocked, consumableState, multiAttackPlan, reloadPlan } from "../rules/activities.mjs";
 import { levelOf } from "../rules/tree.mjs";
+import { effectDuration, unitLabel } from "../rules/duration.mjs";
 import { damageTypeName, isPhysicalDamage } from "./damage-types.mjs";
 import { selectDialog, askConsume, askAdvantages, confirmDialog } from "../apps/dialogs.mjs";
 import { exhaustsItem, findStock, planStock, stockAvailable } from "../rules/carry.mjs";
@@ -67,13 +68,14 @@ async function rollDamageParts(activity, data) {
   return { parts, rolls, total: parts.reduce((sum, part) => sum + part.total, 0) };
 }
 
-async function evaluateEffects(activity, data) {
+async function evaluateEffects(activity, data, item) {
   const effects = [], rolls = [];
   for (const effect of orderedEntries(activity.effects)) {
     const amount = effect.kind === "condition" || effect.kind === "mark" ? null : await evalFormula(["stamina", "life", "aspect", "temp", "guard"].includes(effect.kind) ? effect.amount : "", data);
     if (amount) rolls.push(amount.roll);
+    const time = effectDuration(item?.system, activity, effect);
     effects.push({ kind: effect.kind, aspect: effect.aspect, mode: effect.mode, condition: effect.condition, amount: amount?.total ?? 0, formula: amount?.formula ?? "", delta: effect.kind === "condition" || effect.kind === "mark" ? 0 : ["temp", "guard"].includes(effect.kind) ? Math.max(0, amount?.total ?? 0) : effectDelta(effect, amount?.total ?? 0),
-      ...(effect.kind === "mark" ? { markName: effect.markName, uses: n(effect.uses), duration: effect.duration ?? "", note: effect.note ?? "" } : {}), ...(effect.kind === "condition" || effect.kind === "mark" ? { rounds: n(effect.rounds) } : {}) });
+      ...(effect.kind === "mark" ? { markName: effect.markName, uses: n(effect.uses), duration: effect.duration ?? "", note: effect.note ?? "" } : {}), ...(effect.kind === "condition" || effect.kind === "mark" ? { rounds: time.value, unit: time.unit } : {}) });
   }
   return { effects, rolls };
 }
@@ -86,9 +88,9 @@ export function effectText(effect) {
   if (effect.kind === "life") return `Vida ${signed(effect.delta)}`;
   if (effect.kind === "temp") return `Vida temporária +${effect.delta}`;
   if (effect.kind === "guard") return `Guarda: reduz o próximo dano em ${effect.delta}`;
-  if (effect.kind === "mark") return `Marca ${esc(effect.markName || "sem nome")}${effect.uses ? ` (${effect.uses} uso(s))` : ""}${n(effect.rounds) > 0 ? ` por ${effect.rounds} rodada${n(effect.rounds) === 1 ? "" : "s"}` : ""}`;
+  if (effect.kind === "mark") return `Marca ${esc(effect.markName || "sem nome")}${effect.uses ? ` (${effect.uses} uso(s))` : ""}${n(effect.rounds) > 0 ? ` por ${effect.rounds} ${unitLabel(effect.unit, n(effect.rounds))}` : ""}`;
   const name = CONDITIONS.find(entry => entry.id === effect.condition)?.name ?? effect.condition;
-  return `${effect.mode === "remove" ? "Remove" : "Aplica"} ${esc(name)}${effect.mode !== "remove" && n(effect.rounds) > 0 ? ` por ${effect.rounds} rodada${n(effect.rounds) === 1 ? "" : "s"}` : ""}`;
+  return `${effect.mode === "remove" ? "Remove" : "Aplica"} ${esc(name)}${effect.mode !== "remove" && n(effect.rounds) > 0 ? ` por ${effect.rounds} ${unitLabel(effect.unit, n(effect.rounds))}` : ""}`;
 }
 
 /** Gasta a economia de ação indicada pela atividade (sem bloquear se já estiver gasta). */
@@ -487,7 +489,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
     confirmationId = await actor.createPendingConfirmation(save.dura);
   }
   if (type === "heal") { heal = await evalFormula(activity.heal?.formula, data); if (heal) rolls.push(heal.roll); }
-  if (type === "effect") { const evaluated = await evaluateEffects(activity, data); effects = evaluated.effects; rolls.push(...evaluated.rolls); }
+  if (type === "effect") { const evaluated = await evaluateEffects(activity, data, item); effects = evaluated.effects; rolls.push(...evaluated.rolls); }
 
   const pending = {
     id: randomID(), kind: type, itemName: item.name, activityName: activity.name, attackerName: actor.name, createdAt: n(game.time?.worldTime),
@@ -649,7 +651,7 @@ export async function applyZoneRound(actor, item, activity, targets) {
   const chained = [];
   for (const id of Object.keys(activity.calls ?? {}).filter(key => activity.calls[key])) {
     const link = item.system.activities?.[id];
-    if (link?.type === "effect") { const evaluated = await evaluateEffects(link, data); chained.push({ activity: link, effects: evaluated.effects }); }
+    if (link?.type === "effect") { const evaluated = await evaluateEffects(link, data, item); chained.push({ activity: link, effects: evaluated.effects }); }
   }
   const base = { itemName: item.name, attackerName: actor.name, createdAt: n(game.time?.worldTime), melee: false, requiresHit: false, attack: null, heal: null, save: null, applied: [], animation: null };
   const pending = { ...base, id: randomID(), kind: "damage", activityName: activity.name, damage: { applies: activity.damage?.applies ?? "both", parts: damage.parts }, effects: [] };
@@ -759,11 +761,12 @@ export async function performApplication({ attacker, pending, target, decision =
       else if (effect.kind === "condition") {
         await target.setCondition(effect.condition, effect.mode !== "remove");
         if (effect.mode === "remove") await target.clearEffectTimer("condition", effect.condition); // a duração (em rodadas) acaba sozinha no combate
-        else if (n(effect.rounds) > 0) await target.addEffectTimer({ kind: "condition", key: effect.condition, rounds: effect.rounds, label: CONDITIONS.find(entry => entry.id === effect.condition)?.name ?? effect.condition, source: `${attacker.name}: ${pending.itemName}` });
+        else if (n(effect.rounds) > 0) await target.addEffectTimer({ kind: "condition", key: effect.condition, rounds: effect.rounds, unit: effect.unit, label: CONDITIONS.find(entry => entry.id === effect.condition)?.name ?? effect.condition, source: `${attacker.name}: ${pending.itemName}` });
+        else await target.clearEffectTimer("condition", effect.condition); // sem duração: fica até remover
       }
       else if (effect.kind === "guard") await target.update({ "system.guard": effect.delta });
       else if (effect.kind === "temp") await target.grantTempLife(effect.delta, { mode: effect.mode === "add" ? "add" : "highest" });
-      else if (effect.kind === "mark") await target.addMark({ name: effect.markName, uses: effect.uses, duration: effect.duration, note: effect.note, rounds: effect.rounds, source: `${attacker.name}: ${pending.itemName}` });
+      else if (effect.kind === "mark") await target.addMark({ name: effect.markName, uses: effect.uses, duration: effect.duration, note: effect.note, rounds: effect.rounds, unit: effect.unit, source: `${attacker.name}: ${pending.itemName}` });
     }
     lines.push(`<b>${esc(target.name)}</b>: ${(pending.effects ?? []).map(effectText).join(", ")}`);
   }

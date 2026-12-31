@@ -17,7 +17,7 @@ export async function selectDialog({ title, content, buttons, defaultButton = nu
   const fillHtml = root => {
     for (const [action, button] of htmlButtons) {
       const element = root?.querySelector?.(`[data-action="${action}"]`);
-      if (element) element.innerHTML = `${button.icon ? `<i class="${button.icon}"></i>` : ""}${button.html}`;
+      if (element) element.innerHTML = `${button.img ? `<img class="act-img" src="${esc(button.img)}" alt="">` : button.icon ? `<i class="${button.icon}"></i>` : ""}${button.html}`;
     }
   };
   const list = Object.entries(buttons).map(([action, button]) => ({

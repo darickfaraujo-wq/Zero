@@ -227,7 +227,13 @@ export function buildItemUpdate(existing, desired) {
     } else update[prefix] = clone(value);
   };
   for (const [key, value] of Object.entries(desired.system)) {
-    if (key === "activities") { for (const [id, activity] of Object.entries(value)) update[`system.activities.${id}`] = clone(activity); }
+    if (key === "activities") { for (const [id, activity] of Object.entries(value)) {
+      const next = clone(activity), before = current.activities?.[id];
+      // ícone e arquivo de som escolhidos pelo mestre numa atividade oficial sobrevivem à sincronização
+      if (before?.img && !next.img) next.img = before.img;
+      if (before?.animation?.soundFile && next.animation && !next.animation.soundFile) next.animation.soundFile = before.animation.soundFile;
+      update[`system.activities.${id}`] = next;
+    } }
     else if (key === "extra") walk(value, `system.${key}`, current[key]);
     else update[`system.${key}`] = clone(value);
   }

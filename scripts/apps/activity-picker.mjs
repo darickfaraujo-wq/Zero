@@ -11,6 +11,7 @@ import { activitiesOf } from "../documents/activities.mjs";
 import { damageTypeName } from "../documents/damage-types.mjs";
 import { isLit } from "../rules/light.mjs";
 import { ammoOf } from "../sheets/helpers.mjs";
+import { activityDuration, effectDuration, unitLabel } from "../rules/duration.mjs";
 
 const ACTIVATION_LABELS = Object.fromEntries(ACTIVATIONS);
 const ITEM_KINDS = { weapon: "Arma", equipment: "Equipamento", spell: "Magia", talent: "Talento", feature: "Característica", modification: "Modificação" };
@@ -28,6 +29,10 @@ function activityCard(item, activity) {
   const damage = orderedEntries(activity.damage?.parts).map(part => `${part.formula}${part.type ? ` ${damageTypeName(part.type)}` : ""}`).join(" + ");
   if (damage) details.push(`<i class="fa-solid fa-burst"></i> ${esc(damage)}`);
   if (activity.type === "heal" && activity.heal?.formula) details.push(`<i class="fa-solid fa-heart-pulse"></i> ${esc(activity.heal.formula)}`);
+  if (activity.zone?.shape) details.push(`<i class="fa-solid fa-vector-square"></i> área ${fmt(activity.zone.width)}×${fmt(activity.zone.shape === "circle" ? activity.zone.width : activity.zone.height || activity.zone.width)}`);
+  const times = activity.type === "effect" ? orderedEntries(activity.effects).map(effect => effectDuration(item.system, activity, effect)) : activity.zone?.shape ? [activityDuration(item.system, activity)] : [];
+  const time = times.find(entry => entry.value > 0);
+  if (time) details.push(`<i class="fa-solid fa-hourglass-half"></i> ${time.value} ${unitLabel(time.unit, time.value)}`);
   let off = false;
   if (activity.type === "light") {
     const lit = isLit(item, activity.id);
@@ -69,7 +74,7 @@ export async function chooseActivity(item, { types = null, title = "Usar ativida
   const buttons = {};
   for (const activity of list) {
     const card = activityCard(item, activity);
-    buttons[activity.id] = { icon: `fa-solid ${ACTIVITY_ICONS[activity.type] ?? "fa-bolt"}`, class: `zero-activity-card ${activity.type}${card.empty ? " empty" : ""}`, label: activity.name || ACTIVITY_TYPES[activity.type] || "Atividade", html: card.html };
+    buttons[activity.id] = { img: activity.img, icon: `fa-solid ${ACTIVITY_ICONS[activity.type] ?? "fa-bolt"}`, class: `zero-activity-card ${activity.type}${card.empty ? " empty" : ""}`, label: activity.name || ACTIVITY_TYPES[activity.type] || "Atividade", html: card.html };
   }
   buttons.cancel = { label: "Cancelar" };
   const result = await selectDialog({ title, classes: ["zero-picker"], width: 520, content: `<div class="zero-dialog zero-activity-picker">${pickerHead(item)}</div>`, buttons });
