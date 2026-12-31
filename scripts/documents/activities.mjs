@@ -22,7 +22,7 @@ import { animationFor, playActivityAnimation } from "../vfx/animations.mjs";
 import { prepareSummon, useSummonActivity } from "../vfx/summon.mjs";
 import { startArea } from "../vfx/zones.mjs";
 import { zoneDefined } from "../rules/zone.mjs";
-import { pickLocation } from "../vfx/placement.mjs";
+import { pickLocation, withSheetMinimized } from "../vfx/placement.mjs";
 
 const warn = message => { ui.notifications.warn(message); return false; };
 const isZeroActor = actor => Boolean(actor?.system?.skillTree && actor?.system?.counters);
@@ -73,7 +73,7 @@ async function evaluateEffects(activity, data) {
     const amount = effect.kind === "condition" || effect.kind === "mark" ? null : await evalFormula(["stamina", "life", "aspect", "temp", "guard"].includes(effect.kind) ? effect.amount : "", data);
     if (amount) rolls.push(amount.roll);
     effects.push({ kind: effect.kind, aspect: effect.aspect, mode: effect.mode, condition: effect.condition, amount: amount?.total ?? 0, formula: amount?.formula ?? "", delta: effect.kind === "condition" || effect.kind === "mark" ? 0 : ["temp", "guard"].includes(effect.kind) ? Math.max(0, amount?.total ?? 0) : effectDelta(effect, amount?.total ?? 0),
-      ...(effect.kind === "mark" ? { markName: effect.markName, uses: n(effect.uses), duration: effect.duration ?? "", note: effect.note ?? "" } : {}) });
+      ...(effect.kind === "mark" ? { markName: effect.markName, uses: n(effect.uses), duration: effect.duration ?? "", note: effect.note ?? "" } : {}), ...(effect.kind === "condition" || effect.kind === "mark" ? { rounds: n(effect.rounds) } : {}) });
   }
   return { effects, rolls };
 }
@@ -86,9 +86,9 @@ export function effectText(effect) {
   if (effect.kind === "life") return `Vida ${signed(effect.delta)}`;
   if (effect.kind === "temp") return `Vida temporária +${effect.delta}`;
   if (effect.kind === "guard") return `Guarda: reduz o próximo dano em ${effect.delta}`;
-  if (effect.kind === "mark") return `Marca ${esc(effect.markName || "sem nome")}${effect.uses ? ` (${effect.uses} uso(s))` : ""}`;
+  if (effect.kind === "mark") return `Marca ${esc(effect.markName || "sem nome")}${effect.uses ? ` (${effect.uses} uso(s))` : ""}${n(effect.rounds) > 0 ? ` por ${effect.rounds} rodada${n(effect.rounds) === 1 ? "" : "s"}` : ""}`;
   const name = CONDITIONS.find(entry => entry.id === effect.condition)?.name ?? effect.condition;
-  return `${effect.mode === "remove" ? "Remove" : "Aplica"} ${esc(name)}`;
+  return `${effect.mode === "remove" ? "Remove" : "Aplica"} ${esc(name)}${effect.mode !== "remove" && n(effect.rounds) > 0 ? ` por ${effect.rounds} rodada${n(effect.rounds) === 1 ? "" : "s"}` : ""}`;
 }
 
 /** Gasta a economia de ação indicada pela atividade (sem bloquear se já estiver gasta). */
@@ -187,7 +187,7 @@ export async function prepareActivityUse(actor, item, activity, { consumeChoice 
     out.summon = summon;
   }
   if (zoneDefined(activity)) { // atividade com área: escolhe onde ela fica antes de cobrar qualquer coisa
-    const point = await pickLocation({ shape: activity.zone.shape === "circle" ? "circle" : "rect", width: n(activity.zone.width), height: n(activity.zone.height), color: 0xffd27a, message: `${activity.name}: clique no mapa para posicionar a área (botão direito ou Esc cancela).` });
+    const point = await withSheetMinimized(actor, () => pickLocation({ shape: activity.zone.shape === "circle" ? "circle" : "rect", width: n(activity.zone.width), height: n(activity.zone.height), color: 0xffd27a, message: `${activity.name}: clique no mapa para posicionar a área (botão direito ou Esc cancela).` }));
     if (!point) return null;
     out.zonePoint = point;
   }
@@ -520,7 +520,7 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   if (confirmationId) buttons.push(chatButton({ attr: "zero-success", value: confirmationId, actorUuid: actor.uuid, extra: 'data-gm-only="true"', label: `Confirmar ${attack ? "acerto" : "uso"}: ${TREE_INDEX.duras[confirmDura]?.name ?? "dura-mater"}` }));
   if (needsApply && !(selfTarget && ["heal", "effect"].includes(type))) {
     const label = { attack: "Aplicar dano", damage: "Aplicar dano", save: "Aplicar", heal: "Aplicar cura", effect: "Aplicar efeito" }[type];
-    buttons.push(chatButton({ attr: "zero-apply", value: pending.id, actorUuid: actor.uuid, label }));
+    buttons.push(chatButton({ attr: "zero-apply", value: pending.id, actorUuid: actor.uuid, extra: 'data-gm-only="true"', label })); // aplicar dano/efeitos é coisa do mestre
   }
   const calledIds = Object.keys(activity.calls ?? {}).filter(id => id !== activityId && activity.calls[id]);
   for (const calledId of calledIds) {
@@ -620,7 +620,7 @@ async function askDecision(pending, target, attacker) {
   const result = await selectDialog({
     title: "Aplicar", defaultButton: canApply ? "apply" : "skip",
     content: `<div class="zero-dialog">${head}${body}</div>`,
-    buttons: { ...(canApply ? { apply: { label: applyLabel } } : {}), visual: { label: "Só animação" }, skip: { label: "Pular este alvo" } }
+    buttons: { ...(canApply ? { apply: { label: applyLabel } } : {}), ...(game.user.isGM ? { visual: { label: "Só animação" } } : {}), skip: { label: "Pular este alvo" } }
   });
   if (result?.key === "visual") {
     // mostra a animação (e o «Errou!») sem aplicar nada nem causar dano
@@ -756,10 +756,14 @@ export async function performApplication({ attacker, pending, target, decision =
       if (effect.kind === "aspect" && COUNTER_DEFINITIONS[effect.aspect]) await target.adjustCounter(effect.aspect, effect.delta);
       else if (effect.kind === "stamina") await target._applyStaminaDelta(effect.delta);
       else if (effect.kind === "life") { if (effect.delta < 0) await target.applyLifeDamage(-effect.delta, { source: attacker.name, reason: pending.itemName }); else await target.applyHealing(effect.delta); }
-      else if (effect.kind === "condition") await target.setCondition(effect.condition, effect.mode !== "remove");
+      else if (effect.kind === "condition") {
+        await target.setCondition(effect.condition, effect.mode !== "remove");
+        if (effect.mode === "remove") await target.clearEffectTimer("condition", effect.condition); // a duração (em rodadas) acaba sozinha no combate
+        else if (n(effect.rounds) > 0) await target.addEffectTimer({ kind: "condition", key: effect.condition, rounds: effect.rounds, label: CONDITIONS.find(entry => entry.id === effect.condition)?.name ?? effect.condition, source: `${attacker.name}: ${pending.itemName}` });
+      }
       else if (effect.kind === "guard") await target.update({ "system.guard": effect.delta });
       else if (effect.kind === "temp") await target.grantTempLife(effect.delta, { mode: effect.mode === "add" ? "add" : "highest" });
-      else if (effect.kind === "mark") await target.addMark({ name: effect.markName, uses: effect.uses, duration: effect.duration, note: effect.note, source: `${attacker.name}: ${pending.itemName}` });
+      else if (effect.kind === "mark") await target.addMark({ name: effect.markName, uses: effect.uses, duration: effect.duration, note: effect.note, rounds: effect.rounds, source: `${attacker.name}: ${pending.itemName}` });
     }
     lines.push(`<b>${esc(target.name)}</b>: ${(pending.effects ?? []).map(effectText).join(", ")}`);
   }

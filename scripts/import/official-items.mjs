@@ -247,14 +247,18 @@ export const activationOf = value => ACTIVATION[text(value).toLowerCase()] ?? ""
 const castAttr = { skill: "precisao_magica", spec: "", attribute: "item", bonus: 0, melee: false };
 const spellDamage = (formula, note = "") => ({ applies: "both", parts: formula ? { p0: newDamagePart(formula, "", note) } : {} });
 const aspectEffect = (aspect, amount = "1") => ({ e0: { ...newEffect("aspect"), aspect, mode: "increase", amount: String(amount) } });
-const conditionEffect = condition => ({ e0: { ...newEffect("condition"), kind: "condition", condition, mode: "apply" } });
+const conditionEffect = (condition, rounds = 0) => ({ e0: { ...newEffect("condition"), kind: "condition", condition, mode: "apply", rounds: Number(rounds) || 0 } });
+/** Marca no corpo com duração em rodadas (some sozinha ao fim da contagem do combate). */
+const markEffect = (name, note, rounds = 0) => ({ e0: { ...newEffect("mark"), kind: "mark", markName: name, note, rounds: Number(rounds) || 0 } });
+const chained = (id, name, description, effects) => newActivity("effect", { id, name, description, activation: "", effects });
 
 /**
  * Atividades de cada magia (as marcas vêm de `markActivity`). `save`: o conjurador rola a CD e a aplicação pergunta se o alvo
  * passou; `half`: no sucesso causa metade. `calls`: efeito encadeado (botão no cartão).
  */
 const SPELL_SPECS = {
-  "breu": spell => [save(spell, { id: "teste" })],
+  "leve-protecao": spell => [newActivity("effect", { id: "protecao", name: "Leve proteção", description: "<p>Aumenta a CA do alvo em 1. Só vale para uma pessoa por vez: ao usar em outra, a anterior perde o efeito.</p>", activation: spell.activation, target: { type: "creature", count: 1 }, effects: markEffect("Leve proteção", "+1 de CA.", spell.rounds) })],
+  "breu": spell => [save(spell, { id: "teste", calls: { cegueira: true } }), chained("cegueira", "Parcialmente cego", "<p>Quem falha na salvaguarda fica parcialmente cego e tem desvantagem em ataques de precisão.</p>", markEffect("Parcialmente cego", "Desvantagem em ataques de precisão.", spell.rounds))],
   "choque": spell => [newActivity("attack", { id: "ataque", name: "Raios", activation: spell.activation, target: { type: "creature", count: 2 }, attack: castAttr, damage: spellDamage("1d4", "por alvo") })],
   "conducao": spell => [newActivity("attack", { id: "ataque", name: "Raio energético", activation: spell.activation, attack: castAttr, damage: spellDamage("1d8", "metade nos alvos próximos (5ft)") })],
   "corrosao": spell => [newActivity("attack", { id: "ataque", name: "Veneno arremessado", activation: spell.activation, attack: castAttr, damage: spellDamage("1d4", "reduz a CA do alvo em 1 por uma rodada") })],
@@ -262,13 +266,13 @@ const SPELL_SPECS = {
   "orbe-de-fogo": spell => [save(spell, { id: "orbe", name: "Orbe de fogo", damage: "1d4", onSuccess: "half", calls: { quentura: true } }), newActivity("effect", { id: "quentura", name: "Quentura +1 (se falhar)", activation: "", effects: aspectEffect("quentura") })],
   "raio-de-gelo": spell => [save(spell, { id: "raio", name: "Raio de gelo", damage: "1d8", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1", activation: "", effects: aspectEffect("congelamento") })],
   "resfriamento": spell => [save(spell, { id: "resfriar", name: "Resfriar", damage: "1d4", onSuccess: "half", calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (se falhar)", activation: "", effects: aspectEffect("congelamento") })],
-  "projetil-necrosado": spell => [newActivity("attack", { id: "projetil", name: "Projétil", activation: spell.activation, attack: castAttr, damage: spellDamage("1d4"), calls: { necrose: true } }), save(spell, { id: "necrose", name: "Necrose (por rodada, até 4)", activation: "", damage: "1d4", onSuccess: "none" })],
+  "projetil-necrosado": spell => [newActivity("attack", { id: "projetil", name: "Projétil", activation: spell.activation, attack: castAttr, damage: spellDamage("1d4"), calls: { necrose: true } }), save(spell, { id: "necrose", name: "Necrose (por rodada, até 4)", activation: "", damage: "1d4", onSuccess: "none", calls: { "necrose-marca": true } }), chained("necrose-marca", "Marca de necrose", "<p>Quem falha continua sofrendo 1d4 de dano a cada rodada, por até 4 rodadas.</p>", markEffect("Necrose", "1d4 de dano a cada rodada.", 4))],
   "torre-de-fogo": spell => [newActivity("damage", { id: "torre", name: "Pilar de chamas", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 2, height: 2, duration: 0, unit: "rounds", style: "fire", perRound: false, upkeep: 0, extended: { upgrade: spell.upgradeIndex("dura"), duration: 4, unit: "rounds", perRound: true, upkeep: 5 } }, damage: spellDamage("1d8", "em área"), calls: { quentura: true } }),
     newActivity("effect", { id: "quentura", name: "Quentura +1 (por dano)", activation: "", effects: aspectEffect("quentura") })],
   "area-congelada": spell => [newActivity("damage", { id: "area", name: "Área congelada", activation: spell.activation, target: { type: "area", count: 1 }, zone: { shape: "rect", width: 3, height: 3, duration: 4, unit: "rounds", style: "ice", perRound: true, upkeep: 0 }, damage: spellDamage("1d6", "por alvo na área"), calls: { gelo: true } }), newActivity("effect", { id: "gelo", name: "Congelamento +1 (a cada dano)", activation: "", effects: aspectEffect("congelamento") })],
-  "imobilizar": spell => [save(spell, { id: "teste" })],
-  "selar-magia": spell => [save(spell, { id: "teste" })],
-  "silencio": spell => [save(spell, { id: "silencio", name: "Silêncio", calls: { mudo: true } }), newActivity("effect", { id: "mudo", name: "Mudo (2 rodadas)", activation: "", effects: conditionEffect("mudo") })]
+  "imobilizar": spell => [save(spell, { id: "teste", calls: { contido: true } }), chained("contido", "Contido", "<p>Quem falha na salvaguarda tem o movimento reduzido a 0 por um turno.</p>", conditionEffect("contido", spell.rounds))],
+  "selar-magia": spell => [save(spell, { id: "teste", calls: { selado: true } }), chained("selado", "Magia selada", "<p>Quem falha na salvaguarda não pode usar magias fundamentais por uma rodada.</p>", markEffect("Magia selada", "Não pode usar magias fundamentais.", spell.rounds))],
+  "silencio": spell => [save(spell, { id: "silencio", name: "Silêncio", calls: { mudo: true } }), newActivity("effect", { id: "mudo", name: "Mudo (2 rodadas)", activation: "", effects: conditionEffect("mudo", spell.rounds) })]
 };
 
 function save(spell, { id, name = "Salvaguarda", dura = "forca_magica", damage = "", onSuccess = "none", calls = {}, activation } = {}) {
@@ -285,6 +289,7 @@ export function markUses(duration) {
 const soundOnly = (id, name, sound, extra = {}) => newActivity("utility", { id, name, activation: "", target: { type: "self", count: 1 }, animation: { preset: "none", sound, customColor: false, color: "#ffffff" }, ...extra });
 /** Magias que só erguem uma área em campo (sem dano): Parede Natural, 10x5 ft por 4 rodadas (1 casa = 10 ft). */
 const ZONE_ONLY_SPELLS = {
+  "duplicata": () => [newActivity("utility", { id: "copia", name: "Criar duplicata", activation: "", target: { type: "none", count: 1 }, zone: { shape: "rect", width: 1, height: 1, duration: 4, unit: "rounds", style: "arcane", perRound: false, upkeep: 5, extended: { upgrade: "", duration: 0, unit: "rounds", perRound: false, upkeep: 0 } }, animation: { preset: "arcane", sound: "", soundFile: "", customColor: true, color: "#c9a0ff" } })],
   "parede-natural": () => [newActivity("utility", { id: "parede", name: "Erguer parede natural", activation: "", target: { type: "none", count: 1 }, zone: { shape: "rect", width: 1, height: 0.5, duration: 4, unit: "rounds", style: "wall", perRound: false, upkeep: 6 }, animation: { preset: "burst", sound: "earth", soundFile: "", customColor: true, color: "#6bdc3b" } })]
 };
 const SOUND_ONLY_SPELLS = {
@@ -318,7 +323,7 @@ function markActivity(record) {
 /** Acrescenta a ativação e as atividades de uma magia do grimório. */
 export function enhanceSpell(record, item) {
   const system = item.system, id = slugName(record.nome);
-  const spell = { activation: activationOf(record.custo_acao), upgradeIndex: part => { const index = (record.upgrades ?? []).findIndex(entry => slug(entry.nome ?? entry.name ?? "").includes(part)); return index < 0 ? "" : String(index); } };
+  const spell = { activation: activationOf(record.custo_acao), rounds: Number(/(\d+)\s*rodada/i.exec(String(record.duracao ?? ""))?.[1]) || 0, upgradeIndex: part => { const index = (record.upgrades ?? []).findIndex(entry => slug(entry.nome ?? entry.name ?? "").includes(part)); return index < 0 ? "" : String(index); } };
   if (/^especial$/i.test(text(record.nivel))) { system.level = 0; system.levelLabel = "Especial"; system.overload = 0; }
   const tags = (record.tags ?? []).map(slug);
   let list = null;
@@ -412,6 +417,7 @@ export function enhanceOfficial(kind, record, item, ctx = null) {
   else if (kind === "magias") enhanceSpell(record, item);
   else if (kind === "talentos") enhanceTalent(record, item);
   if (kind === "magias" || kind === "equipamentos" || kind === "talentos") applyOfficialAnimation(record.nome, item); // animação e cor próprias de cada item
+  for (const activity of Object.values(item?.system?.activities ?? {})) activity.official = true; // permite apagar depois as que saírem das definições oficiais
   return tidyTitles(item);
 }
 

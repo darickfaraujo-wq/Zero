@@ -9,7 +9,7 @@ import { requestGM, registerSocketHandler } from "../socket/socket.mjs";
 import { SUMMON_STYLES, summonOffsets, summonColor, summonSound, decalSource } from "../rules/summon.mjs";
 import { sizeSquares } from "../rules/size.mjs";
 import { fx, registerPreset, broadcast } from "./animations.mjs";
-import { pickLocation } from "./placement.mjs";
+import { pickLocation, withSheetMinimized } from "./placement.mjs";
 
 const { makeSprite, run, sparks, flash, ring, ease, rand, ADD } = fx;
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -192,7 +192,7 @@ export async function prepareSummon(actor, item, activity) {
   const source = await fromUuid(config.actorUuid).catch(() => null);
   if (!source) return { error: `${activity.name}: a criatura escolhida não existe mais.` };
   const size = creatureSquares(source);
-  const point = await pickLocation({ size: Math.max(1, size) * Math.ceil(Math.sqrt(Math.max(1, n(config.count, 1)))), color: summonColor(config.style), message: `Invocar ${source.name}: clique no mapa para escolher o local (botão direito ou Esc cancela).` });
+  const point = await withSheetMinimized(actor, () => pickLocation({ size: Math.max(1, size) * Math.ceil(Math.sqrt(Math.max(1, n(config.count, 1)))), color: summonColor(config.style), message: `Invocar ${source.name}: clique no mapa para escolher o local (botão direito ou Esc cancela).` }));
   return point ? { point, name: source.name } : null;
 }
 

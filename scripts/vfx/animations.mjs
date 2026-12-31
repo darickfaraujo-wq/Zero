@@ -58,6 +58,13 @@ function run(ms, update) {
   });
 }
 
+/** Treme a tela por um instante (e devolve a posição exata no fim). */
+async function shake(ms, amplitude) {
+  const pivot = canvas.stage.pivot; let ox = 0, oy = 0;
+  await run(ms, t => { const k = (1 - t) * amplitude, dx = rand(-k, k), dy = rand(-k, k); pivot.x += dx - ox; pivot.y += dy - oy; ox = dx; oy = dy; });
+  pivot.x -= ox; pivot.y -= oy;
+}
+
 const ease = { out: t => 1 - (1 - t) ** 3, in: t => t * t };
 
 /** Estouro de partículas em `at`. */
@@ -119,12 +126,13 @@ const PRESETS = {
   async slash(layer, ctx) {
     const { from, to, unit } = ctx, crit = Boolean(ctx.crit), color = crit ? 0xffc23a : ctx.color, hot = crit ? 0xfff2b8 : 0xffffff;
     const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1, base = Math.atan2(dy, dx), side = Math.random() < 0.5 ? -1 : 1;
-    const reach = Math.max(unit * 0.85, Math.min(dist * 0.95, unit * 1.9)), spread = 1.85, start = base - side * spread;
+    const heavy = ctx.style === "heavy", quick = ctx.style === "quick", mult = heavy ? 1.35 : quick ? 0.75 : 1;
+    const reach = Math.max(unit * 0.85, Math.min(dist * 0.95, unit * (quick ? 1.5 : 1.9))), spread = heavy ? 1.6 : quick ? 1.3 : 1.85, start = base - side * spread;
     const angleAt = u => start + side * spread * 2 * u, pointAt = (u, radius) => ({ x: from.x + Math.cos(angleAt(u)) * radius, y: from.y + Math.sin(angleAt(u)) * radius });
     const strands = Array.from({ length: 11 }, (_, i) => { const k = i / 10; return { r: reach * (0.8 + 0.3 * k + rand(-0.015, 0.015)), tail: rand(0.45, 0.85), w: unit * rand(0.03, 0.09) * (1 - Math.abs(k - 0.45) * 0.8), alpha: rand(0.6, 1), gaps: Array.from({ length: 6 }, () => ({ at: rand(0, 1), len: rand(0.05, 0.15) })) }; });
     const g = new PIXI.Graphics(); g.blendMode = ADD(); layer.addChild(g);
     const specks = []; let landed = false, impactAt = 0;
-    const total = 760, sweepEnd = 0.6, tangent = { x: -Math.sin(base), y: Math.cos(base) };
+    const total = heavy ? 900 : quick ? 560 : 760, sweepEnd = heavy ? 0.68 : 0.6, tangent = { x: -Math.sin(base), y: Math.cos(base) };
     await run(total, t => {
       g.clear();
       const sweep = Math.min(1, t / sweepEnd), head = 1 - (1 - sweep) ** 2.2, erosion = Math.min(1, Math.max(0, (t - 0.38) / 0.62)), life = 1 - erosion ** 2 * 0.85;
@@ -132,7 +140,7 @@ const PRESETS = {
       const bodyTail = Math.max(0, head - 0.8) + erosion * Math.min(0.8, head), steps = 40;
       for (let i = 0; i < steps; i++) {
         const k0 = i / steps, k1 = (i + 1) / steps, u0 = bodyTail + (head - bodyTail) * k0, u1 = bodyTail + (head - bodyTail) * k1, a = pointAt(u0, reach * 0.97), b = pointAt(u1, reach * 0.97), taper = Math.sin(Math.PI * Math.min(1, 0.1 + 0.9 * k1)) ** 0.6;
-        g.lineStyle({ width: unit * 0.34 * taper * (1 - erosion * 0.5), color, alpha: 0.5 * k1 ** 0.8 * life, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
+        g.lineStyle({ width: unit * 0.34 * mult * taper * (1 - erosion * 0.5), color, alpha: 0.5 * k1 ** 0.8 * life, cap: PIXI.LINE_CAP.ROUND }).moveTo(a.x, a.y).lineTo(b.x, b.y);
       }
       // faixas de vento / erosão: filetes em raios diferentes com pedaços que somem
       for (const strand of strands) {
@@ -156,7 +164,7 @@ const PRESETS = {
       // o golpe passa pela direção do alvo: o acerto
       if (!landed && head >= 0.5) {
         landed = true; impactAt = t;
-        if (ctx.hit) { ctx.onHit(); sparks(layer, to, { count: crit ? 18 : 9, color, speed: unit * (crit ? 2 : 1.4), size: 0.35, ms: 450 }); flash(layer, to, { color, size: crit ? 1.6 : 1, ms: 220 }); }
+        if (ctx.hit) { ctx.onHit(); if (heavy) shake(260, unit * 0.035); sparks(layer, to, { count: crit ? 18 : 9, color, speed: unit * (crit ? 2 : 1.4), size: 0.35, ms: 450 }); flash(layer, to, { color, size: crit ? 1.6 : 1, ms: 220 }); }
       }
       // linha de impacto: uma linha fina e longa, tangente ao golpe, que aparece logo após o acerto
       if (landed && ctx.hit) {
@@ -261,7 +269,7 @@ export async function playLocal(data) {
   let clip = null;
   if (area && AREA_NOMINAL[data.preset] && data.preset !== "fireball") { clip = new PIXI.Graphics(); clip.beginFill(0xffffff); if (area.shape === "circle") clip.drawCircle(area.x, area.y, area.r); else clip.drawRect(area.x, area.y, area.w, area.h); clip.endFill(); canvas.interface.addChild(clip); layer.mask = clip; }
   const aim = hit || !TRAVELLING.has(data.preset) ? target : missedAim(data.from, target, unit);
-  try { await play(layer, { from: data.from, to: aim, color: data.color ?? 0xffffff, hit, crit: Boolean(data.crit), unit, areaGeom: area, onHit: () => hitSound && playSound(hitSound) }); }
+  try { await play(layer, { from: data.from, to: aim, color: data.color ?? 0xffffff, hit, crit: Boolean(data.crit), style: data.style ?? "", element: data.element ?? "", unit, areaGeom: area, onHit: () => hitSound && playSound(hitSound) }); }
   catch (error) { console.warn("Zero | Falha na animação.", error); }
   finally { layer.destroy({ children: true }); clip?.destroy(); }
 }
@@ -287,14 +295,14 @@ const damageNames = activity => orderedEntries(activity?.damage?.parts).map(part
 export function animationFor(item, activity) {
   const firearm = Boolean(item.system?.magazine) || Object.values(item.system?.activities ?? {}).some(entry => entry?.type === "reload");
   const archery = /arco|besta|flecha|virote|disparo\s*(manual|mecanico)|bow|crossbow/.test(slugText([item.name, activity.attack?.spec, item.system?.ammo, ...(item.system?.tags ?? [])]));
-  return resolveAnimation(activity, { kind: item.type, firearm: firearm && !archery, archery, damageTypeNames: damageNames(activity) });
+  return resolveAnimation(activity, { kind: item.type, firearm: firearm && !archery, archery, damageTypeNames: damageNames(activity), weaponName: item.name });
 }
 
 /** Toca a animação de um ataque aplicado: de quem usou até o alvo (no próprio, só no lugar). */
 export function playActivityAnimation({ animation, attacker, target, hit = true, crit = false }) {
   const from = tokenOf(attacker)?.center, to = tokenOf(target)?.center ?? from;
   if (!animation?.preset || !from || !to || !canvas.scene) return;
-  broadcast({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, hit, ...(crit ? { crit: true } : {}), ...(hit ? {} : { label: "Errou!" }) });
+  broadcast({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, style: animation.style, element: animation.element, from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, hit, ...(crit ? { crit: true } : {}), ...(hit ? {} : { label: "Errou!" }) });
 }
 
 /** Teste a partir da ficha do item: do token controlado até o alvo marcado (ou 4 casas à frente). */
@@ -305,7 +313,7 @@ export function previewAnimation(item, activityId) {
   if (!source) return ui.notifications.warn("Selecione um token para ver a animação (ou marque um alvo também).");
   const target = [...(game.user.targets ?? [])][0], size = canvas.grid?.size ?? 100;
   const from = source.center, to = target?.center ?? { x: from.x + size * 4, y: from.y };
-  playLocal({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, from, to, hit: true });
+  playLocal({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, style: animation.style, element: animation.element, from, to, hit: true });
 }
 
 /* ---------- peças compartilhadas (invocações e outros módulos do sistema) ---------- */

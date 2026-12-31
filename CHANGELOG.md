@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.17
+- **Magias com uma atividade só:** ao atualizar os itens oficiais, as atividades oficiais que saíram das definições (como a antiga «Pilar de chamas (Duração)» da Torre de Fogo, que duplicava a área) são removidas sozinhas; as atividades criadas pelo mestre são preservadas.
+- **Duração em rodadas dentro da própria atividade:** efeitos de **condição e marca** ganharam o campo **Rodadas** no editor do efeito. A condição ou marca aplicada some sozinha ao fim da contagem do combate (e avisa no chat), e reaplicar reinicia a contagem. Magias oficiais configuradas: Silêncio (Mudo, 2 rodadas), Imobilizar (Contido, 1), Breu (Parcialmente cego, 1), Selar Magia (Magia selada, 1), Projétil Necrosado (marca de Necrose, 4), Leve proteção (4) e Duplicata (área de 1×1, 4 rodadas, 5 de essência por rodada).
+- **Áreas somem na hora certa:** a contagem agora acompanha qualquer combate, mesmo sem cena definida, e em qualquer cena.
+- **Alvos da área:** depois de posicionar a área, o sistema pergunta quais das criaturas dentro dela são alvos (todas já vêm marcadas; quem lançou só entra se for marcado) e as marca como alvos.
+- **Ficha minimizada ao posicionar:** ao usar uma magia de área ou invocar, a ficha se minimiza para posicionar no mapa e reabre onde estava.
+- **Botões só para o mestre:** «Aplicar» (dano e efeitos) e «Só animação» passaram a aparecer só para o mestre.
+- **Animações mais parecidas com as de D&D no Foundry (JB2A/Automated Animations):** golpe por tipo de arma (arma curta rápida, arma grande ou machado pesada com tremor, lança com estocada, maça e martelo com pancada que racha o chão); projétil mágico por elemento (rastro e impacto de fogo, gelo, ácido, necrótico, radiante e força); bola de fogo com esfera de fogo, onda de choque, fumaça e chão chamuscado; relâmpago com mais fios e brilho que fica no ar; cura com cruzes de luz.
+
 ## 0.9.16
 - **Sem texto sobre as áreas e os equipamentos no mapa:** a contagem escrita sobre as áreas em campo e o nome sobre os itens largados no mapa foram retirados (a contagem de rodadas fica nos cartões do chat).
 - **Títulos não são descrições:** os títulos das atividades oficiais ficaram só com o nome (Vida temporária, Quentura, Congelamento, Mudo, Contido, Rajada, Inspirar…) e os detalhes (valores, rodadas, quantidades) foram para a descrição da atividade.

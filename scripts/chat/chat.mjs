@@ -87,7 +87,7 @@ export function activateChatListeners(message, html) {
   });
   bind("[data-zero-apply]", async button => {
     const actor = await actorFrom(button);
-    if (!actor || (!actor.isOwner && !game.user.isGM)) { ui.notifications.warn("Somente quem controla quem usou a atividade pode aplicá-la."); return false; }
+    if (!actor || !game.user.isGM) { ui.notifications.warn("Somente o mestre aplica dano e efeitos."); return false; }
     await actor.applyPending(button.dataset.zeroApply);
     return false; // o botão continua disponível: dá para aplicar em outros alvos
   });

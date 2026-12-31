@@ -18,6 +18,8 @@ const { run, rand } = fx;
 const hex = value => `#${(Number(value) & 0xffffff).toString(16).padStart(6, "0")}`;
 const isActiveGM = () => game.users.activeGM?.id === game.user.id;
 const combatState = combat => combat ? { id: combat.id, round: combat.round ?? 0, turn: combat.turn ?? 0, turnCount: combat.turns?.length ?? 1 } : null;
+/** Combate ativo desta cena (ou o combate ativo sem cena definida). */
+const combatFor = scene => game.combats.find(entry => entry.active && (entry.scene?.id === scene.id || !entry.scene)) ?? ((game.combat && (game.combat.scene?.id === scene.id || !game.combat.scene)) ? game.combat : null);
 const unitName = (zone, count) => zone.unit === "turns" ? (count === 1 ? "turno" : "turnos") : (count === 1 ? "rodada" : "rodadas");
 
 /* ---------- criação (mestre) ---------- */
@@ -28,7 +30,7 @@ registerSocketHandler("zone", async (data, user) => {
   const scene = game.scenes.get(data.sceneId);
   if (!scene) throw new Error("Cena não encontrada.");
   const grid = scene.grid.size, geom = zoneGeometry(data.zone, { x: data.x, y: data.y }, grid);
-  const combat = game.combats.find(entry => entry.scene?.id === scene.id && entry.active) ?? null, state = combatState(combat);
+  const combat = combatFor(scene), state = combatState(combat);
   // Sem duração informada: em combate a área dura 1 rodada; fora de combate (ou com duração mas sem combate) ela fica até ser removida à mão, como uma forma.
   const duration = n(data.zone.duration) > 0 ? n(data.zone.duration) : (state ? 1 : 0);
   const shape = geom.shape === "circle" ? { type: "circle", x: geom.x, y: geom.y, radius: geom.r } : { type: "rectangle", x: Math.round(geom.x), y: Math.round(geom.y), width: Math.round(geom.w), height: Math.round(geom.h), rotation: 0 };
@@ -63,11 +65,11 @@ async function roundCard(region, zone, caster, remaining, upkeepLine) {
 }
 
 async function tickZones(combat) {
-  if (!isActiveGM() || !combat?.scene) return;
+  if (!isActiveGM() || !combat) return;
   const state = combatState(combat);
-  for (const region of combat.scene.regions) {
-    const zone = region.flags?.[ZERO_ID]?.zone;
-    if (!zone || zone.combatId !== combat.id) continue;
+  const regions = game.scenes.contents.flatMap(scene => scene.regions.contents).filter(region => region.flags?.[ZERO_ID]?.zone?.combatId === combat.id); // em qualquer cena, mesmo se o combate não tiver cena
+  for (const region of regions) {
+    const zone = region.flags[ZERO_ID].zone;
     const caster = zone.by ? await fromUuid(zone.by).catch(() => null) : null;
     if (zoneExpired(zone, state)) {
       if (caster) await chat(caster, `Área em campo: ${zone.label}`, `<p><b>${esc(zone.label)}</b> terminou.</p>`, { kind: "zone", whisper: caster._notifyIds() });
@@ -84,6 +86,22 @@ async function tickZones(combat) {
     }
     if (zone.perRound || upkeepLine) await roundCard(region, zone, caster, remaining, upkeepLine);
   }
+}
+
+/**
+ * Depois de posicionar a área: pergunta quais das criaturas que estão nela são alvos (todas vêm marcadas) e marca os escolhidos como alvos de quem
+ * lançou. Quem lançou só entra se for marcado à mão.
+ */
+async function promptAreaTargets(actor, geom) {
+  const scene = canvas.scene, grid = scene.grid.size;
+  const inside = scene.tokens.filter(token => token.actor && !token.actor.getFlag?.(ZERO_ID, "mapItemHolder") && rectTouchesZone({ x: token.x, y: token.y, w: token.width * grid, h: token.height * grid }, geom));
+  if (!inside.length) return;
+  const { selectDialog } = await import("../apps/dialogs.mjs");
+  const rows = inside.map(token => { const self = token.actorId === actor.id; return `<label class="check"><input type="checkbox" name="t_${token.id}" ${self ? "" : "checked"}> ${esc(token.name)}${self ? " (quem lançou)" : ""}</label>`; }).join("");
+  const asked = await selectDialog({ title: "Alvos da área", defaultButton: "ok", content: `<div class="zero-dialog"><p>Quais criaturas na área são alvos?</p>${rows}</div>`, buttons: { ok: { label: "Marcar alvos" }, cancel: { label: "Nenhum" } } });
+  if (asked?.key !== "ok") return;
+  for (const target of [...game.user.targets]) target.setTarget(false, { releaseOthers: false, groupSelection: true });
+  for (const token of inside) if (asked.data.get(`t_${token.id}`) === "on") canvas.tokens.get(token.id)?.setTarget(true, { releaseOthers: false, groupSelection: true });
 }
 
 /** Botão do cartão da rodada: rola o dano da atividade e aplica em quem está dentro da área agora (só o mestre). */
@@ -188,5 +206,6 @@ export async function startArea(actor, item, activity, point, animation) {
     sceneId, x: point.x, y: point.y, zone: { shape: zone.shape, width: n(zone.width), height: n(zone.height), duration: n(zone.duration), unit: zone.unit || "rounds", perRound: Boolean(zone.perRound), upkeep: n(zone.upkeep) },
     style: zoneStyleFor(zone, animation?.preset), color, name: `${item.name}: ${activity.name}`, byUuid: actor.uuid, ref: { itemId: item.id, activityId: activity.id }
   });
+  if (activity.type !== "utility") await promptAreaTargets(actor, zoneGeometry(zone, point, canvas.scene.grid.size)); // quem está na área é alvo ou é perguntado
 }
 export { zoneDefined, zonePersists };

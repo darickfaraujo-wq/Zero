@@ -47,3 +47,11 @@ export function pickLocation({ size = 1, shape = "circle", width = 0, height = 0
     ui.notifications.info(message);
   });
 }
+
+/** Minimiza a ficha aberta do personagem enquanto se escolhe o local no mapa e a reabre onde estava. */
+export async function withSheetMinimized(actor, task) {
+  const sheet = actor?.sheet, wasOpen = Boolean(sheet?.rendered) && !sheet.minimized;
+  if (wasOpen) { try { await sheet.minimize?.(); } catch (error) { console.warn("Zero | Não foi possível minimizar a ficha.", error); } }
+  try { return await task(); }
+  finally { if (wasOpen) { try { await sheet.maximize?.(); } catch (error) { console.warn("Zero | Não foi possível reabrir a ficha.", error); } } }
+}
