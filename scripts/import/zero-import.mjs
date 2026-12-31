@@ -211,6 +211,9 @@ export function planItemImport(payload, existingItems = []) {
   return { creates, updates, unchanged, conflicts, skipped, warnings: ctx.warnings, total: candidates.length };
 }
 
+/** Atividades oficiais de versões antigas do sistema que não devem mais existir (a duração agora é da própria atividade, via melhoria). */
+const LEGACY_OFFICIAL_ACTIVITIES = ["torre-duracao"];
+
 /** Update plano: só os campos importados são sobrescritos; o que o jogador/mestre editou fora deles é preservado. */
 export function buildItemUpdate(existing, desired) {
   const update = { name: desired.name, img: desired.img };
@@ -227,6 +230,11 @@ export function buildItemUpdate(existing, desired) {
     if (key === "activities") { for (const [id, activity] of Object.entries(value)) update[`system.activities.${id}`] = clone(activity); }
     else if (key === "extra") walk(value, `system.${key}`, current[key]);
     else update[`system.${key}`] = clone(value);
+  }
+  // Atividades oficiais que não existem mais nas definições (ou duplicadas de versões antigas) são removidas; as do mestre ficam.
+  if (desired.system.activities && current.activities) {
+    const wanted = new Set(Object.keys(desired.system.activities));
+    for (const [id, activity] of Object.entries(current.activities)) if (!wanted.has(id) && (activity?.official || LEGACY_OFFICIAL_ACTIVITIES.includes(id))) update[`system.activities.-=${id}`] = null;
   }
   return update;
 }
