@@ -3,6 +3,7 @@
  * Módulos: data/ (catálogos e DataModels), rules/ (regras puras), documents/ (Actor/Item),
  * sheets/ (ApplicationV2), chat/, combat/, socket/, import/.
  */
+import "./vfx/signature.mjs";
 import { ZERO_ID, SYSTEM_VERSION } from "./data/zero-data.mjs";
 import { createActorModel, createCreatureModel, createItemModels } from "./data/models.mjs";
 import { ZeroActor, registerActorSocketHandlers } from "./documents/actor.mjs";
@@ -50,6 +51,7 @@ Hooks.once("init", () => {
   game.settings.register(ZERO_ID, "practiceOnly", { name: "ZERO.Settings.PracticeOnly.Name", hint: "ZERO.Settings.PracticeOnly.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "playersFreeInsert", { name: "ZERO.Settings.PlayersFreeInsert.Name", hint: "ZERO.Settings.PlayersFreeInsert.Hint", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(ZERO_ID, "animations", { name: "ZERO.Settings.Animations.Name", hint: "ZERO.Settings.Animations.Hint", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(ZERO_ID, "animationOpacity", { name: "ZERO.Settings.AnimationOpacity.Name", hint: "ZERO.Settings.AnimationOpacity.Hint", scope: "client", config: true, type: Number, range: { min: 10, max: 100, step: 5 }, default: 100 });
   game.settings.register(ZERO_ID, "animationSounds", { name: "ZERO.Settings.AnimationSounds.Name", hint: "ZERO.Settings.AnimationSounds.Hint", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "woundEffects", { scope: "world", config: false, type: Array, default: [] });
   game.settings.register(ZERO_ID, "schemaVersion", { scope: "world", config: false, type: String, default: "0.0.0" });

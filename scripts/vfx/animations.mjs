@@ -5,6 +5,8 @@
  */
 import { ZERO_ID } from "../data/zero-data.mjs";
 import { resolveAnimation, DEFAULT_SOUND } from "../rules/animation.mjs";
+import { shapePath, zoneGeometry } from "../rules/shapes.mjs";
+import { zoneDefined } from "../rules/zone.mjs";
 import { damageTypeName } from "../documents/damage-types.mjs";
 import { orderedEntries } from "../data/activities.mjs";
 import { playSound } from "./sounds.mjs";
@@ -15,6 +17,11 @@ const rand = (min, max) => min + Math.random() * (max - min);
 const ADD = () => globalThis.PIXI?.BLEND_MODES?.ADD ?? 1;
 
 export { playSound };
+export const clientOpacity = () => { try { return Math.min(1, Math.max(0.1, Number(game.settings.get(ZERO_ID, "animationOpacity") ?? 100) / 100)); } catch { return 1; } };
+/** Aparência escolhida na atividade, para acompanhar a animação até cada cliente. */
+export const lookOf = a => ({ preset: a.preset, color: a.color, color2: a.color2, sound: a.sound, style: a.style, element: a.element, count: a.count, scale: a.scale, opacity: a.opacity });
+/** Predefinições que já desenham a própria forma da área e a própria quantidade. */
+const selfShaped = new Set(), selfCounted = new Set(["missiles"]);
 export const animationsEnabled = () => { try { return game.settings.get(ZERO_ID, "animations") !== false; } catch { return true; } };
 
 /* ---------- texturas desenhadas por código ---------- */
@@ -240,7 +247,9 @@ function missedAim(from, to, unit) {
 /** Raio (em «unidades» de casa) que cada animação de área ocupa naturalmente; serve para encolhê-la até caber na área atingida. */
 const AREA_NOMINAL = { burst: 1.6, nova: 2.6, shockwave: 2.4, iceburst: 2.0, firepillar: 1.9, fireball: 2.4, tar: 1.3, silence: 1.9, seal: 1.0, chains: 1.5, barrier: 0.9, trap: 1.25, necro: 1.3, wind: 1.4, arcane: 1.4, heal: 1.2, bless: 1.0, haste: 1.2, pulse: 1.0, acid: 1.2, "summon-circle": 2.0, "summon-earth": 2.0, "summon-fire": 2.0, "summon-shadow": 2.0, "summon-holy": 2.0, "summon-ice": 2.0 };
 const HIT_SOUND = { slash: "slashHit", arrow: "arrowHit", shot: "shotHit", zap: "zapHit", thunder: "zapHit", fireball: "fireballHit", acid: "acidHit", necro: "necroHit", frostray: "frostHit", missile: "zapHit" };
-const TRAVELLING = new Set(["slash", "arrow", "projectile", "tracer", "bolt", "beam", "lightning", "missiles", "fireball", "frostray", "acid"]); // só estas têm «chegada» (som de impacto separado)
+const TRAVELLING = new Set(["slash", "arrow", "projectile", "tracer", "bolt", "beam", "lightning", "missiles", "fireball", "frostray", "acid", "sig-necro", "sig-venom"]);
+/** Efeitos que sobem ou voam acima da área: não são recortados nela. */
+const UNCLIPPED = new Set(["sig-pyre", "sig-necro", "sig-venom", "sig-hush", "false-hydra"]); // só estas têm «chegada» (som de impacto separado)
 
 /** Texto flutuante sobre o alvo (ex.: «Errou!»). */
 function floatingLabel(at, text) {
@@ -255,21 +264,35 @@ export async function playLocal(data) {
   if (sound && sound !== "none") playSound(sound);
   if (data.label) floatingLabel(data.to ?? data.from, data.label);
   if (!animationsEnabled()) return;
-  const play = PRESETS[data.preset];
+  const wave = Boolean(data.wave && data.geom && !selfShaped.has(data.preset) && PRESETS.wave);
+  const play = wave ? PRESETS.wave : PRESETS[data.preset];
   if (!play || data.preset === "none") return;
   const layer = new PIXI.Container();
   layer.eventMode = "none"; layer.sortableChildren = false;
+  layer.alpha = Math.min(1, Math.max(0.05, Number(data.opacity) || 1)) * clientOpacity();
   canvas.interface.addChild(layer);
   const hitSound = sound && sound !== "none" && TRAVELLING.has(data.preset) ? HIT_SOUND[sound] : null;
-  let unit = canvas.grid?.size ?? 100;
-  const hit = data.hit !== false, target = data.to ?? data.from, grid = unit;
+  const grid = canvas.grid?.size ?? 100, scale = Math.min(3, Math.max(0.25, Number(data.scale) || 1));
+  let unit = grid * scale;
+  const hit = data.hit !== false, target = data.to ?? data.from;
   // Efeito de área: nada passa do tamanho da área atingida (as medidas se reduzem ao que cabe e o resultado é recortado no formato da área)
-  const area = data.area ? (data.area.shape === "circle" ? { shape: "circle", x: target.x, y: target.y, r: data.area.width * grid / 2, w: data.area.width * grid, h: data.area.width * grid } : { shape: "rect", x: target.x - data.area.width * grid / 2, y: target.y - (data.area.height || data.area.width) * grid / 2, w: data.area.width * grid, h: (data.area.height || data.area.width) * grid, cx: target.x, cy: target.y }) : null;
-  if (area && AREA_NOMINAL[data.preset]) unit = Math.min(unit, Math.min(area.w, area.h) / 2 / AREA_NOMINAL[data.preset]);
+  let area = data.geom ?? null;
+  if (!area && data.area) area = zoneGeometry(data.area, target, grid); // invocações informam a área em casas
+  if (area && AREA_NOMINAL[data.preset]) unit = Math.min(unit, Math.max(grid * 0.5, Math.min(area.w, area.h)) / 2 / AREA_NOMINAL[data.preset]);
   let clip = null;
-  if (area && AREA_NOMINAL[data.preset] && data.preset !== "fireball") { clip = new PIXI.Graphics(); clip.beginFill(0xffffff); if (area.shape === "circle") clip.drawCircle(area.x, area.y, area.r); else clip.drawRect(area.x, area.y, area.w, area.h); clip.endFill(); canvas.interface.addChild(clip); layer.mask = clip; }
+  if (area && (wave || (selfShaped.has(data.preset) && !UNCLIPPED.has(data.preset)) || (AREA_NOMINAL[data.preset] && data.preset !== "fireball"))) { clip = new PIXI.Graphics(); clip.beginFill(0xffffff); shapePath(clip, area); clip.endFill(); canvas.interface.addChild(clip); layer.mask = clip; }
   const aim = hit || !TRAVELLING.has(data.preset) ? target : missedAim(data.from, target, unit);
-  try { await play(layer, { from: data.from, to: aim, color: data.color ?? 0xffffff, hit, crit: Boolean(data.crit), style: data.style ?? "", element: data.element ?? "", unit, areaGeom: area, onHit: () => hitSound && playSound(hitSound) }); }
+  const color = data.color ?? 0xffffff, count = Math.min(24, Math.max(0, Math.trunc(Number(data.count) || 0)));
+  const ctx = { preset: data.preset, from: data.from, to: aim, color, color2: data.color2 ?? null, count, scale, hit, crit: Boolean(data.crit), style: data.style ?? "", element: data.element ?? "", unit, areaGeom: area, onHit: () => hitSound && playSound(hitSound) };
+  // quantidade escolhida nas animações que não contam sozinhas: repete o disparo, um pouco espalhado
+  const copies = !wave && count > 1 && !selfCounted.has(data.preset) ? count : 1;
+  try {
+    await Promise.all(Array.from({ length: copies }, async (_, i) => {
+      if (i) await new Promise(resolve => setTimeout(resolve, i * 110));
+      const spread = copies > 1 ? unit * 0.3 : 0;
+      await play(layer, { ...ctx, to: { x: ctx.to.x + rand(-spread, spread), y: ctx.to.y + rand(-spread, spread) } });
+    }));
+  }
   catch (error) { console.warn("Zero | Falha na animação.", error); }
   finally { layer.destroy({ children: true }); clip?.destroy(); }
 }
@@ -302,7 +325,7 @@ export function animationFor(item, activity) {
 export function playActivityAnimation({ animation, attacker, target, hit = true, crit = false }) {
   const from = tokenOf(attacker)?.center, to = tokenOf(target)?.center ?? from;
   if (!animation?.preset || !from || !to || !canvas.scene) return;
-  broadcast({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, style: animation.style, element: animation.element, from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, hit, ...(crit ? { crit: true } : {}), ...(hit ? {} : { label: "Errou!" }) });
+  broadcast({ sceneId: canvas.scene.id, ...lookOf(animation), from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, hit, ...(crit ? { crit: true } : {}), ...(hit ? {} : { label: "Errou!" }) });
 }
 
 /** Teste a partir da ficha do item: do token controlado até o alvo marcado (ou 4 casas à frente). */
@@ -313,10 +336,16 @@ export function previewAnimation(item, activityId) {
   if (!source) return ui.notifications.warn("Selecione um token para ver a animação (ou marque um alvo também).");
   const target = [...(game.user.targets ?? [])][0], size = canvas.grid?.size ?? 100;
   const from = source.center, to = target?.center ?? { x: from.x + size * 4, y: from.y };
-  playLocal({ sceneId: canvas.scene.id, preset: animation.preset, color: animation.color, sound: animation.sound, style: animation.style, element: animation.element, from, to, hit: true });
+  let geom = null;
+  if (zoneDefined(activity)) {
+    const zone = activity.zone, angle = Math.atan2(to.y - from.y, to.x - from.x), tokenRadius = source.w / 2;
+    geom = zoneGeometry(zone, ["emanation", "cone", "line"].includes(zone.shape) ? from : to, size, { angle, tokenRadius });
+  }
+  const self = geom && ["emanation", "cone", "line"].includes(activity.zone.shape);
+  playLocal({ sceneId: canvas.scene.id, ...lookOf(animation), from, to: activity.zone?.shape === "emanation" ? from : to, hit: true, ...(geom ? { geom, wave: self } : {}) });
 }
 
 /* ---------- peças compartilhadas (invocações e outros módulos do sistema) ---------- */
 export const fx = { makeSprite, run, sparks, flash, ring, ease, rand, ADD, texture };
 /** Registra uma animação nova (id → função(layer, ctx)). */
-export function registerPreset(id, play) { PRESETS[id] = play; }
+export function registerPreset(id, play, { shaped = false, counted = false } = {}) { PRESETS[id] = play; if (shaped) selfShaped.add(id); if (counted) selfCounted.add(id); }

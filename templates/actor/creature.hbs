@@ -108,7 +108,7 @@
       <h2>Características {{#if editable}}<span class="head-tools"><button type="button" class="mini" data-action="op" data-op="createItem" data-type="feature"><i class="fa-solid fa-plus"></i></button></span>{{/if}}</h2>
       {{#each features}}
       <article class="zero-card" data-item-id="{{id}}">
-        <header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b></div>
+        <header><img src="{{img}}" alt=""><div class="title">{{#if @root.playable}}<button type="button" class="link item-name" data-action="op" data-op="openItem" title="Ver atividades"><b>{{name}}</b></button>{{else}}<b>{{name}}</b>{{/if}}</div>
           <div class="tools">{{#if @root.playable}}{{#each activities}}<button type="button" class="mini" data-action="op" data-op="useActivity" data-activity="{{id}}" title="{{damage}}"><i class="fa-solid {{icon}}"></i> {{name}}</button>{{/each}}{{/if}}
             {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header>
         <div class="zero-rich">{{{system.description}}}</div>
@@ -136,12 +136,12 @@
     <div class="zero-panel">
       <h2>Ataques e itens {{#if editable}}<span class="head-tools"><button type="button" class="mini" data-action="op" data-op="createItem" data-type="weapon"><i class="fa-solid fa-plus"></i> Arma</button><button type="button" class="mini" data-action="op" data-op="createItem" data-type="equipment"><i class="fa-solid fa-plus"></i> Item</button></span>{{/if}}</h2>
       {{#each weapons}}
-      <article class="zero-card weapon" data-item-id="{{id}}"><header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b><small>{{#each activities}}{{name}}{{#if damage}}: {{damage}}{{/if}}{{#unless @last}} · {{/unless}}{{/each}}{{#unless activities.length}}sem atividades{{/unless}}</small></div>
+      <article class="zero-card weapon" data-item-id="{{id}}"><header><img src="{{img}}" alt=""><div class="title">{{#if @root.playable}}<button type="button" class="link item-name" data-action="op" data-op="openItem" title="Ver atividades"><b>{{name}}</b></button>{{else}}<b>{{name}}</b>{{/if}}<small>{{#each activities}}{{name}}{{#if damage}}: {{damage}}{{/if}}{{#unless @last}} · {{/unless}}{{/each}}{{#unless activities.length}}sem atividades{{/unless}}</small></div>
         <div class="tools">{{#if @root.playable}}{{#if activities.length}}<button type="button" class="roll" data-action="op" data-op="attack" title="Atacar / usar"><i class="fa-solid fa-burst"></i></button>{{/if}}{{/if}}
           {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header></article>
       {{/each}}
       {{#each equipment}}
-      <article class="zero-card" data-item-id="{{id}}"><header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b><small>{{system.category}}</small></div>
+      <article class="zero-card" data-item-id="{{id}}"><header><img src="{{img}}" alt=""><div class="title">{{#if @root.playable}}<button type="button" class="link item-name" data-action="op" data-op="openItem" title="Ver atividades"><b>{{name}}</b></button>{{else}}<b>{{name}}</b>{{/if}}<small>{{system.category}}</small></div>
         <div class="tools">{{#if @root.playable}}{{#each activities}}<button type="button" class="mini" data-action="op" data-op="useActivity" data-activity="{{id}}" title="{{damage}}"><i class="fa-solid {{icon}}"></i> {{name}}</button>{{/each}}{{/if}}
           {{#if @root.permission}}<button type="button" class="mini {{#if equipped}}on{{/if}}" data-action="op" data-op="toggleEquipped" title="Equipar"><i class="fa-solid fa-shirt"></i></button>{{/if}}
           {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header></article>
@@ -155,7 +155,7 @@
     {{#if editable}}<div class="zero-toolbar"><button type="button" class="mini" data-action="op" data-op="createItem" data-type="spell"><i class="fa-solid fa-plus"></i> Nova magia</button></div>{{/if}}
     {{#each spellsFlat}}
     <article class="zero-card spell learned" data-item-id="{{id}}">
-      <header><img src="{{img}}" alt=""><div class="title"><b>{{name}}</b><small>Nível {{levelLabel}}</small></div><span class="cost">{{system.essenceCost}} ess</span>
+      <header><img src="{{img}}" alt=""><div class="title">{{#if @root.playable}}<button type="button" class="link item-name" data-action="op" data-op="openItem" title="Ver atividades"><b>{{name}}</b></button>{{else}}<b>{{name}}</b>{{/if}}<small>Nível {{levelLabel}}</small></div><span class="cost">{{system.essenceCost}} ess</span>
         <div class="tools">{{#if @root.playable}}<button type="button" class="roll" data-action="op" data-op="castSpell" title="Conjurar"><i class="fa-solid fa-wand-sparkles"></i></button><button type="button" class="roll" data-action="op" data-op="castSpellFree" title="Conjurar sem gastar essência"><i class="fa-solid fa-wand-magic"></i></button>{{/if}}
           {{#if @root.editable}}<button type="button" class="mini" data-action="op" data-op="editItem"><i class="fa-solid fa-pen"></i></button><button type="button" class="mini" data-action="op" data-op="deleteItem"><i class="fa-solid fa-trash"></i></button>{{/if}}</div></header>
       <p class="meta">{{#each activities}}<span class="act"><i class="fa-solid {{icon}}"></i> {{name}}{{#if damage}}: {{damage}}{{/if}}</span>{{/each}}</p>

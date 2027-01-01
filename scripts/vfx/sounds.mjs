@@ -12,10 +12,11 @@ export const SOUND_OPTIONS = [
   ["earth", "Terra se abrindo"], ["fire", "Chamas"], ["ice", "Gelo"], ["shadow", "Sombras"], ["holy", "Coro sagrado"], ["thunder", "Relâmpago e trovão"], ["electro", "Arco elétrico"],
   ["acid", "Ácido corroendo"], ["force", "Impacto de força"], ["fireball", "Bola de fogo"], ["frostray", "Raio de gelo"], ["necro", "Energia necrótica"], ["tar", "Breu viscoso"],
   ["bind", "Correntes mágicas"], ["seal", "Selo arcano"], ["hush", "Silêncio"], ["heal", "Cura"], ["haste", "Velocidade"], ["shield", "Barreira mágica"], ["wind", "Vento"],
-  ["arcane", "Brilho arcano"], ["trap", "Armadilha"]
+  ["arcane", "Brilho arcano"], ["trap", "Armadilha"], ["boneneedle", "Espinho necrótico"], ["frostcrown", "Coroa de geada"], ["pyre", "Pira ardente"], ["venomshade", "Veneno sombrio"], ["voidhush", "Lacre do silêncio"],
+  ["howl", "Uivo"], ["roar", "Rugido de fera"], ["dragonroar", "Rugido de dragão"], ["screech", "Guincho"], ["wail", "Lamento espectral"], ["falsehydra", "Canto da Falsa Hydra"]
 ];
 /** Todos os sons do sistema (inclui os de «chegada» do impacto: slashHit, arrowHit, shotHit, zapHit, acidHit, fireballHit, frostHit, necroHit). */
-export const SOUND_NAMES = ["slash", "slashHit", "arrow", "arrowHit", "shot", "shotHit", "zap", "zapHit", "missile", "beam", "boom", "nova", "chime", "murmur", "thunder", "electro", "acid", "acidHit", "force", "fireball", "fireballHit", "fire", "ice", "frostray", "frostHit", "necro", "necroHit", "tar", "bind", "seal", "hush", "heal", "haste", "shield", "wind", "arcane", "trap", "portal", "earth", "shadow", "holy"];
+export const SOUND_NAMES = ["boneneedle", "frostcrown", "pyre", "venomshade", "voidhush", "howl", "roar", "dragonroar", "screech", "wail", "falsehydra", "slash", "slashHit", "arrow", "arrowHit", "shot", "shotHit", "zap", "zapHit", "missile", "beam", "boom", "nova", "chime", "murmur", "thunder", "electro", "acid", "acidHit", "force", "fireball", "fireballHit", "fire", "ice", "frostray", "frostHit", "necro", "necroHit", "tar", "bind", "seal", "hush", "heal", "haste", "shield", "wind", "arcane", "trap", "portal", "earth", "shadow", "holy"];
 
 export const soundsEnabled = () => { try { return game.settings.get(ZERO_ID, "animationSounds") !== false; } catch { return true; } };
 const volume = () => { try { return Math.min(1, Math.max(0, Number(game.settings.get("core", "globalInterfaceVolume")) || 0)); } catch { return 0.5; } };

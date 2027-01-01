@@ -182,6 +182,11 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    this.element.querySelectorAll?.(".zero-card[data-item-id] header > img, .zero-card.spell[data-item-id] header .title").forEach(element => {
+      if (element.querySelector("button") || !this.actor.isOwner) return;
+      element.classList.add("zero-open-item"); element.title = "Ver atividades";
+      element.addEventListener("click", event => { event.preventDefault(); this.op_openItem(element); });
+    });
     this.element.querySelectorAll?.(".zero-card[data-item-id]").forEach(card => { card.draggable = true; card.addEventListener("dragstart", event => {
       const item = this.actor.items.get(card.dataset.itemId);
       if (item) event.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: item.uuid }));
@@ -476,6 +481,15 @@ export class ZeroActorSheet extends HandlebarsMixin()(ActorSheetV2()) {
     else activity = activities[0] ?? null;
     if (activity) await this.#useActivity(item, activity, { cast: true });
     else await this.actor.castZeroSpell(item);
+  }
+
+  /** Clique no nome ou na imagem: abre as atividades (magias conjuram, gastando essência); sem atividades, abre o item. */
+  async op_openItem(target) {
+    const item = this._item(target);
+    if (!item) return;
+    if (!activitiesOf(item).length) return item.sheet.render(true);
+    if (item.type === "spell") return this.op_castSpell(target);
+    return this.op_useItem(target);
   }
 
   /** Conjura sem gastar essência (a pessoa escolhe esta opção de propósito); pergunta se também ignora a sobrecarga. */

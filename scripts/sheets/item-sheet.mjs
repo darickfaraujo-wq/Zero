@@ -20,6 +20,7 @@ import { DURATION_UNITS, activityDuration, effectDuration, unitLabel } from "../
 import { SOUND_OPTIONS } from "../vfx/sounds.mjs";
 import { SUMMON_STYLES, SUMMON_DISPOSITIONS } from "../rules/summon.mjs";
 import { ZONE_SHAPES, ZONE_UNITS, ZONE_STYLES } from "../rules/zone.mjs";
+import { ZONE_DIRECTIONS, SHAPE_LABELS, shapeSummary } from "../rules/shapes.mjs";
 
 const ATTACK_ATTRIBUTES_ITEM = [["forca", "Força"], ["destreza", "Destreza"], ["acuidade", "Acuidade (maior entre Força e Destreza)"], ["conjuracao", "Atributo de conjuração"]];
 const ITEM_TYPES_WITH_ACTIVITIES = ["weapon", "equipment", "spell", "talent", "feature", "modification"];
@@ -58,7 +59,7 @@ function activitySummary(system, activity) {
   if (["attack", "damage", "save"].includes(activity.type)) out.push(orderedEntries(activity.damage?.parts).map(part => part.formula).filter(Boolean).join(" + "));
   if (activity.type === "heal") out.push(activity.heal?.formula);
   if (activity.range) out.push(activity.range);
-  if (activity.zone?.shape) out.push(`área ${activity.zone.width}×${activity.zone.shape === "circle" ? activity.zone.width : activity.zone.height || activity.zone.width}`);
+  if (activity.zone?.shape) out.push(shapeSummary(activity.zone));
   const times = activity.type === "effect" ? orderedEntries(activity.effects).map(effect => formatDuration(effectDuration(system, activity, effect))).filter(Boolean)
     : activity.zone?.shape ? [formatDuration(activityDuration(system, activity))] : [];
   if (times[0]) out.push(`dura ${times[0]}`);
@@ -71,7 +72,7 @@ function effectHint(system, activity) {
   if (own > 0) return "Começa no turno em que a atividade é usada e acaba quando esse turno volta.";
   const time = activityDuration(system, activity);
   if (time.value > 0) return `Em 0, vale a duração escrita no item: ${formatDuration(time)}.`;
-  return activity.zone?.shape ? "Sem duração: a área fica 1 rodada em combate." : "Sem duração: condições e marcas ficam até serem removidas.";
+  return activity.zone?.shape ? "Sem duração: com animação, a área aparece e some quando ela acaba; sem animação, fica 1 rodada em combate." : "Sem duração: condições e marcas ficam até serem removidas.";
 }
 
 /** Dados principais do item, no cabeçalho. */
@@ -264,6 +265,9 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
         canRequireHit: HIT_ELIGIBLE_TYPES.includes(activity.type), requiresHit: Boolean(activity.requiresHit), usesHit: activity.type === "attack" || (Boolean(activity.requiresHit) && HIT_ELIGIBLE_TYPES.includes(activity.type)),
         isAttack: activity.type === "attack", isDamage: activity.type === "damage", isSave: activity.type === "save", isHeal: activity.type === "heal", isEffect: activity.type === "effect", isUtility: activity.type === "utility",
         hasDamage: ["attack", "damage", "save"].includes(activity.type), hasTarget: !["utility", "reload", "multiattack", "light", "summon"].includes(activity.type),
+        widthLabel: SHAPE_LABELS[full.zone.shape]?.[0], heightLabel: SHAPE_LABELS[full.zone.shape]?.[1] || (full.zone.shape === "emanation" && !["all", "front"].includes(full.zone.directions) ? "Espessura das retas" : ""),
+        directionOptions: sel(ZONE_DIRECTIONS, full.zone.directions), isEmanation: full.zone.shape === "emanation", hasAngle: full.zone.shape === "cone" || (full.zone.shape === "emanation" && full.zone.directions === "front"),
+        opacity: full.animation.opacity ?? 100, animCount: full.animation.count ?? 0, animScale: full.animation.scale ?? 100, color2: full.animation.color2 || "#ffffff",
         canZone: ["attack", "damage", "save", "heal", "effect", "utility"].includes(activity.type), zoneShapeOptions: sel(ZONE_SHAPES, full.zone.shape), zoneUnitOptions: sel(ZONE_UNITS, full.zone.unit), zoneStyleOptions: sel(ZONE_STYLES, full.zone.style), zonePersists: Number(full.zone.duration) > 0, zoneUpgradeOptions: sel([["", "Nenhuma"], ...(this.item.system.upgrades ?? []).map((upgrade, index) => [String(index), `Melhoria: ${upgrade.name || index + 1}`])], String(full.zone.extended?.upgrade ?? "")), zoneExtendedUnitOptions: sel(ZONE_UNITS, full.zone.extended?.unit ?? "rounds"),
         isSummon: activity.type === "summon", summonActorOptions: sel(summonActors(full.summon.actorUuid), full.summon.actorUuid), summonStyleOptions: sel(SUMMON_STYLES.map(([id, name]) => [id, name]), full.summon.style),
         summonDecalOptions: sel([["", "Do estilo escolhido"], ...SUMMON_STYLES.map(([id, name]) => [id, name])], full.summon.decal), summonDispositionOptions: sel(SUMMON_DISPOSITIONS, String(full.summon.disposition ?? "")),

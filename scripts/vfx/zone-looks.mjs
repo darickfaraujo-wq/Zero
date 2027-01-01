@@ -11,10 +11,12 @@ const { makeSprite, rand, ADD } = fx;
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+import { shapePath, pointInGeom } from "../rules/shapes.mjs";
+export { shapePath };
 export const boundsOf = g => g.shape === "circle" ? { x: g.x - g.r, y: g.y - g.r, w: g.r * 2, h: g.r * 2 } : { x: g.x, y: g.y, w: g.w, h: g.h };
 export const centerOfGeom = g => g.shape === "circle" ? { x: g.x, y: g.y } : { x: g.cx ?? g.x + g.w / 2, y: g.cy ?? g.y + g.h / 2 };
-export const shapePath = (gr, g) => { if (g.shape === "circle") gr.drawCircle(g.x, g.y, g.r); else gr.drawRect(g.x, g.y, g.w, g.h); };
 export function randomPoint(g) {
+  if (g.shape === "poly") { for (let i = 0; i < 24; i++) { const x = rand(g.x, g.x + g.w), y = rand(g.y, g.y + g.h); if (pointInGeom(x, y, g)) return { x, y }; } return { x: g.polys[0][0], y: g.polys[0][1] }; }
   if (g.shape === "circle") { const a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * g.r; return { x: g.x + Math.cos(a) * d, y: g.y + Math.sin(a) * d }; }
   return { x: g.x + Math.random() * g.w, y: g.y + Math.random() * g.h };
 }

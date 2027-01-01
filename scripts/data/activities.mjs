@@ -48,10 +48,10 @@ export function newActivity(type, overrides = {}) {
     roll: { formula: "", note: "" },
     // Invocação: criatura (UUID da ficha), quantidade, estilo da aparição, disposição, e o efeito que fica no chão (decalque do estilo ou imagem própria).
     // Área: formato e tamanho em casas da grade ("" = sem área); `duration` = rodadas ou turnos em campo; `style` = aparência contínua ("" = pela animação); `perRound` = a cada rodada o dano da atividade pode ser aplicado a quem estiver na área; `upkeep` = essência gasta por rodada para manter; `extended` = o que a MESMA atividade ganha quando a melhoria `upgrade` (índice) é adquirida (duração, manutenção e dano por rodada).
-    zone: { shape: "", width: 0, height: 0, duration: 0, unit: "rounds", style: "", perRound: false, upkeep: 0, extended: { upgrade: "", duration: 0, unit: "rounds", perRound: false, upkeep: 0 } },
+    zone: { shape: "", angle: 0, directions: "all", follow: false, width: 0, height: 0, duration: 0, unit: "rounds", style: "", perRound: false, upkeep: 0, extended: { upgrade: "", duration: 0, unit: "rounds", perRound: false, upkeep: 0 } },
     summon: { actorUuid: "", count: 1, style: "circle", disposition: "", keepEffect: false, decal: "", decalImage: "", decalScale: 1.3 },
     // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
-    animation: { preset: "", sound: "", soundFile: "", customColor: false, color: "#ffffff" },
+    animation: { preset: "", sound: "", soundFile: "", customColor: false, color: "#ffffff", opacity: 100, count: 0, scale: 100, customColor2: false, color2: "#ffffff" },
     effects: {}
   };
   const merged = { ...base, ...overrides, id };

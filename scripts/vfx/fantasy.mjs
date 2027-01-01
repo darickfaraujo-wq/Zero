@@ -79,9 +79,9 @@ registerPreset("lightning", async (layer, ctx) => {
 });
 registerPreset("missiles", async (layer, ctx) => {
   const { from, to, unit, color } = ctx;
-  await Promise.all([0, 1, 2].map(async i => {
+  await Promise.all(Array.from({ length: ctx.count || 3 }, async (_, i) => {
     await wait(i * 140);
-    await dart(layer, from, to, { color, size: 0.45, ms: 460 + i * 70, bend: unit * [0.9, -0.9, 0.25][i] * rand(0.7, 1.2) });
+    await dart(layer, from, to, { color, size: 0.45, ms: 460 + (i % 5) * 70, bend: unit * [0.9, -0.9, 0.25][i % 3] * rand(0.7, 1.2) });
     if (ctx.hit) { if (i === 0) ctx.onHit(); await smallImpact(layer, { x: to.x + rand(-8, 8), y: to.y + rand(-8, 8) }, color, unit); }
   }));
 });

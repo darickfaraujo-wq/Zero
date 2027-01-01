@@ -12,7 +12,8 @@ import { chat } from "../chat/chat.mjs";
 import { requestGM, registerSocketHandler } from "../socket/socket.mjs";
 import { zoneGeometry, zoneStyleFor, zoneExpired, zoneRemaining, zonePower, rectTouchesZone, zoneDefined, zonePersists, effectiveZone } from "../rules/zone.mjs";
 import { anchorFor, combatState, activityDuration, unitLabel } from "../rules/duration.mjs";
-import { fx, registerPreset, broadcast } from "./animations.mjs";
+import { fromCaster } from "../rules/shapes.mjs";
+import { fx, registerPreset, broadcast, lookOf, clientOpacity } from "./animations.mjs";
 import { LOOKS, boundsOf, centerOfGeom, shapePath } from "./zone-looks.mjs";
 
 const { run, rand } = fx;
@@ -28,21 +29,40 @@ registerSocketHandler("zone", async (data, user) => {
   if (!by || !by.testUserPermission(user, "OWNER")) throw new Error("Você não controla quem criou a área.");
   const scene = game.scenes.get(data.sceneId);
   if (!scene) throw new Error("Cena não encontrada.");
-  const grid = scene.grid.size, geom = zoneGeometry(data.zone, { x: data.x, y: data.y }, grid);
+  const grid = scene.grid.size, geom = zoneGeometry(data.zone, { x: data.x, y: data.y }, grid, { angle: n(data.zone.direction), tokenRadius: n(data.zone.tokenRadius) });
   const combat = combatFor(scene), state = combatState(combat);
   // Sem duração informada: em combate a área dura 1 rodada; fora de combate (ou com duração mas sem combate) ela fica até ser removida à mão, como uma forma.
   const duration = n(data.zone.duration) > 0 ? n(data.zone.duration) : (state ? 1 : 0);
-  const shape = geom.shape === "circle" ? { type: "circle", x: geom.x, y: geom.y, radius: geom.r } : { type: "rectangle", x: Math.round(geom.x), y: Math.round(geom.y), width: Math.round(geom.w), height: Math.round(geom.h), rotation: 0 };
   const [region] = await scene.createEmbeddedDocuments("Region", [{
-    name: data.name, color: hex(data.color), visibility: CONST.REGION_VISIBILITY?.ALWAYS ?? 2, shapes: [shape], behaviors: [], displayMeasurements: false,
+    name: data.name, color: hex(data.color), visibility: CONST.REGION_VISIBILITY?.ALWAYS ?? 2, shapes: regionShapes(geom), behaviors: [], displayMeasurements: false,
     flags: { [ZERO_ID]: { zone: {
       style: data.style, color: data.color, geom, unit: duration > 0 ? data.zone.unit : "rounds", duration, combatId: null, ...(duration > 0 ? anchorFor(state) : null),
       remaining: state && duration > 0 ? duration : null, low: duration,
+      opacity: data.opacity, follow: data.follow ?? null, def: data.zone,
       label: data.name, by: data.byUuid, ref: data.ref ?? null, perRound: Boolean(data.zone.perRound), upkeep: n(data.zone.upkeep)
     } } }
   }]);
   return { id: region?.id ?? null, inCombat: Boolean(state) };
 });
+
+function regionShapes(geom) {
+  if (geom.shape === "circle") return [{ type: "circle", x: geom.x, y: geom.y, radius: geom.r }];
+  if (geom.shape === "rect") return [{ type: "rectangle", x: Math.round(geom.x), y: Math.round(geom.y), width: Math.round(geom.w), height: Math.round(geom.h), rotation: 0 }];
+  return [...geom.polys.map(points => ({ type: "polygon", points: points.map(Math.round) })), ...geom.holes.map(points => ({ type: "polygon", points: points.map(Math.round), hole: true }))];
+}
+
+/** Emanação que acompanha o token: a área é redesenhada onde ele parar. */
+async function followToken(token, changes) {
+  if (!isActiveGM() || (changes.x === undefined && changes.y === undefined)) return;
+  const scene = token.parent, grid = scene.grid.size;
+  for (const region of scene.regions.contents) {
+    const zone = region.flags?.[ZERO_ID]?.zone;
+    if (zone?.follow !== token.id) continue;
+    const center = { x: (changes.x ?? token.x) + token.width * grid / 2, y: (changes.y ?? token.y) + token.height * grid / 2 };
+    const geom = zoneGeometry(zone.def, center, grid, { angle: n(zone.def.direction), tokenRadius: n(zone.def.tokenRadius) });
+    await region.update({ shapes: regionShapes(geom), [`flags.${ZERO_ID}.zone.geom`]: geom });
+  }
+}
 
 /* ---------- a cada rodada ou turno (mestre) ---------- */
 
@@ -133,9 +153,10 @@ function startZoneLoop(initial) {
   const clipped = new PIXI.Container(); layer.addChild(clipped);
   const mask = new PIXI.Graphics(); mask.beginFill(0xffffff); shapePath(mask, geom); mask.endFill(); layer.addChild(mask); clipped.mask = mask; // nada passa dos limites da área
   const built = look(clipped, geom, unit);
+  layer.alpha = (Number(zone.opacity) || 1) * clientOpacity();
   const pulseRing = new PIXI.Graphics(); pulseRing.blendMode = PIXI.BLEND_MODES?.ADD ?? 1; clipped.addChild(pulseRing);
   const endRing = new PIXI.Graphics(); endRing.blendMode = PIXI.BLEND_MODES?.ADD ?? 1; layer.addChild(endRing);
-  const color = Number(zone.color) || 0xffffff, reach = geom.shape === "circle" ? geom.r : Math.hypot(geom.w, geom.h) / 2;
+  const color = Number(zone.color) || 0xffffff, reach = geom.reach ?? (geom.shape === "circle" ? geom.r : Math.hypot(geom.w, geom.h) / 2);
   let time = 0, fade = 0, pulse = 0, ended = -1;
   const tick = () => {
     const dt = canvas.app.ticker.deltaMS / 1000; time += dt;
@@ -150,6 +171,7 @@ function startZoneLoop(initial) {
   canvas.app.ticker.add(tick);
   return {
     /** Recebe os dados novos da Região (ex.: rodadas restantes): pulsa quando a contagem muda. */
+    geom: JSON.stringify(geom),
     update(next) { const changed = next.remaining !== zone.remaining; zone = { ...zone, ...next }; if (changed) pulse = 1; },
     stop() { ended = Math.max(ended, 0); } /* dissipa: um anel que se abre e a área some aos poucos */
   };
@@ -168,7 +190,11 @@ export function registerZoneHooks() {
   Hooks.on("canvasTearDown", () => live.clear());
   Hooks.on("createRegion", region => { if (region.parent?.id === canvas.scene?.id) sync(); });
   Hooks.on("deleteRegion", region => { if (region.parent?.id === canvas.scene?.id) sync(); });
-  Hooks.on("updateRegion", region => { if (region.parent?.id !== canvas.scene?.id) return; const zone = region.flags?.[ZERO_ID]?.zone; if (zone) live.get(region.id)?.update(foundry.utils.deepClone(zone)); });
+  Hooks.on("updateRegion", region => { if (region.parent?.id !== canvas.scene?.id) return; const zone = region.flags?.[ZERO_ID]?.zone; const loop = zone && live.get(region.id);
+    if (!loop) return;
+    if (JSON.stringify(zone.geom) !== loop.geom) { loop.stop(); live.delete(region.id); sync(); } // a área mudou de lugar
+    else loop.update(foundry.utils.deepClone(zone)); });
+  Hooks.on("updateToken", (token, changes) => { followToken(token, changes).catch(error => console.error("Zero | A área não acompanhou o token.", error)); });
   Hooks.on("updateCombat", (combat, changes) => { if ("round" in changes || "turn" in changes) tickZones(combat); });
   Hooks.on("deleteCombat", async combat => { // fim do combate: as áreas ligadas a ele também terminam
     if (!isActiveGM()) return;
@@ -202,18 +228,28 @@ registerPreset("marker", async (layer, ctx) => {
 
 /* ---------- uso pela atividade ---------- */
 
-/** Dados da área para a animação (casas). */
-export const areaPayload = zone => ({ shape: zone.shape, width: n(zone.width), height: n(zone.height) || n(zone.width) });
 
-/** Toca a animação no ponto (limitada ao tamanho da área) e deixa a área em campo, com a aparência da magia. */
+/**
+ * Toca a animação da área e, se houver duração (ou nenhuma animação), deixa a área em campo.
+ * Sem duração e com animação, ela aparece e some; as que saem de quem usa avançam como uma onda até o fim.
+ */
 export async function startArea(actor, item, activity, point, animation) {
-  const zone = effectiveZone(item.system, activity), area = areaPayload(zone), sceneId = canvas.scene.id, time = activityDuration(item.system, { ...activity, zone }); // com a melhoria adquirida, a duração vale na própria atividade
-  const visual = animation && animation.preset && animation.preset !== "none", color = animation?.color ?? 0xffffff;
-  if (visual || animation?.sound) broadcast({ sceneId, preset: animation.preset || "none", color, sound: animation.sound, from: point, to: point, hit: true, area });
-  await requestGM("zone", {
-    sceneId, x: point.x, y: point.y, zone: { shape: zone.shape, width: n(zone.width), height: n(zone.height), duration: time.value, unit: time.unit, perRound: Boolean(zone.perRound), upkeep: n(zone.upkeep) },
+  const zone = effectiveZone(item.system, activity), sceneId = canvas.scene.id, time = activityDuration(item.system, { ...activity, zone }); // com a melhoria adquirida, a duração vale na própria atividade
+  const visual = Boolean(animation?.preset) && animation.preset !== "none", color = animation?.color ?? 0xffffff;
+  const def = { shape: zone.shape, width: n(zone.width), height: n(zone.height), angle: point.angle ?? 0, tokenRadius: point.tokenRadius ?? 0, directions: zone.directions || "all" };
+  const spec = { ...def, angle: n(zone.angle) }; // na definição, «angle» é a abertura; no uso, a direção
+  const geom = zoneGeometry(spec, point, canvas.scene.grid.size, { angle: def.angle, tokenRadius: def.tokenRadius }), middle = { x: point.x, y: point.y };
+  const persists = time.value > 0 || !visual;
+  if (visual || animation?.sound) {
+    const aim = fromCaster(zone.shape) ? { x: point.x + Math.cos(def.angle) * geom.reach, y: point.y + Math.sin(def.angle) * geom.reach } : middle;
+    broadcast({ sceneId, ...lookOf(animation), preset: animation.preset || "none", from: fromCaster(zone.shape) ? middle : point, to: fromCaster(zone.shape) && zone.shape !== "emanation" ? aim : middle, hit: true, geom, wave: fromCaster(zone.shape) });
+  }
+  if (persists) await requestGM("zone", {
+    sceneId, x: point.x, y: point.y,
+    zone: { ...spec, direction: def.angle, duration: time.value, unit: time.unit, perRound: Boolean(zone.perRound), upkeep: n(zone.upkeep) },
+    follow: zone.shape === "emanation" && zone.follow ? point.tokenId : null, opacity: animation?.opacity ?? 1,
     style: zoneStyleFor(zone, animation?.preset), color, name: `${item.name}: ${activity.name}`, byUuid: actor.uuid, ref: { itemId: item.id, activityId: activity.id }
   });
-  if (activity.type !== "utility") await promptAreaTargets(actor, zoneGeometry(zone, point, canvas.scene.grid.size)); // quem está na área é alvo ou é perguntado
+  if (activity.type !== "utility") await promptAreaTargets(actor, geom); // quem está na área é alvo ou é perguntado
 }
 export { zoneDefined, zonePersists };

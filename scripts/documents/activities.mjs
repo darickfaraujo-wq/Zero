@@ -22,8 +22,9 @@ import { isLit, useLightActivity } from "./light.mjs";
 import { animationFor, playActivityAnimation } from "../vfx/animations.mjs";
 import { prepareSummon, useSummonActivity } from "../vfx/summon.mjs";
 import { startArea } from "../vfx/zones.mjs";
-import { zoneDefined } from "../rules/zone.mjs";
-import { pickLocation, withSheetMinimized } from "../vfx/placement.mjs";
+import { zoneDefined, effectiveZone } from "../rules/zone.mjs";
+import { fromCaster, aimed } from "../rules/shapes.mjs";
+import { pickArea, withSheetMinimized } from "../vfx/placement.mjs";
 
 const warn = message => { ui.notifications.warn(message); return false; };
 const isZeroActor = actor => Boolean(actor?.system?.skillTree && actor?.system?.counters);
@@ -189,8 +190,17 @@ export async function prepareActivityUse(actor, item, activity, { consumeChoice 
     out.summon = summon;
   }
   if (zoneDefined(activity)) { // atividade com área: escolhe onde ela fica antes de cobrar qualquer coisa
-    const point = await withSheetMinimized(actor, () => pickLocation({ shape: activity.zone.shape === "circle" ? "circle" : "rect", width: n(activity.zone.width), height: n(activity.zone.height), color: 0xffd27a, message: `${activity.name}: clique no mapa para posicionar a área (botão direito ou Esc cancela).` }));
+    const zone = effectiveZone(item.system, activity);
+    let caster = null;
+    if (fromCaster(zone.shape)) {
+      const token = actor.isToken ? actor.token?.object : actor.getActiveTokens?.()[0];
+      if (!token) return { error: "Coloque o token de quem usa na cena: esta área sai dele." };
+      caster = { tokenId: token.id, x: token.center.x, y: token.center.y, tokenRadius: token.w / 2 };
+    }
+    const point = caster && !aimed(zone) ? { x: caster.x, y: caster.y, angle: 0 }
+      : await withSheetMinimized(actor, () => pickArea(zone, { origin: caster, tokenRadius: caster?.tokenRadius ?? 0, message: `${activity.name}: ${caster ? "mova o mouse para apontar e clique" : "clique no mapa para posicionar a área"} (botão direito ou Esc cancela).` }));
     if (!point) return null;
+    Object.assign(point, caster ? { tokenId: caster.tokenId, tokenRadius: caster.tokenRadius } : {});
     out.zonePoint = point;
   }
   return out;

@@ -322,8 +322,11 @@
             <label>Formato <select name="system.activities.{{id}}.zone.shape" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneShapeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           </div>
           {{#if zone.shape}}<div class="zero-fields">
-            <label>Largura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.width" value="{{zone.width}}" {{#unless @root.editable}}disabled{{/unless}}></label>
-            <label>Altura (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.height" value="{{zone.height}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>{{widthLabel}} (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.width" value="{{zone.width}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            {{#if heightLabel}}<label>{{heightLabel}} (casas) <input type="number" min="0" step="0.5" name="system.activities.{{id}}.zone.height" value="{{zone.height}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/if}}
+            {{#if isEmanation}}<label>Direções <select name="system.activities.{{id}}.zone.directions" {{#unless @root.editable}}disabled{{/unless}}>{{#each directionOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.follow" {{#if zone.follow}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Acompanha quem usou quando ele se move</label>{{/if}}
+            {{#if hasAngle}}<label>Abertura em graus (0 = padrão) <input type="number" min="0" max="360" name="system.activities.{{id}}.zone.angle" value="{{zone.angle}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/if}}
             <label>Manutenção por rodada (essência) <input type="number" min="0" name="system.activities.{{id}}.zone.upkeep" value="{{zone.upkeep}}" {{#unless @root.editable}}disabled{{/unless}}></label>
             <label class="check"><input type="checkbox" name="system.activities.{{id}}.zone.perRound" {{#if zone.perRound}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Dano a cada rodada em quem estiver na área (menos quem usou)</label>
             <label>Efeito contínuo <select name="system.activities.{{id}}.zone.style" {{#unless @root.editable}}disabled{{/unless}}>{{#each zoneStyleOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
@@ -375,6 +378,13 @@
             <span class="zero-file-name" title="{{animation.soundFile}}">{{#if animation.soundFile}}{{soundName}}{{else}}Nenhum (usa o som da lista){{/if}}</span>
             {{#if animation.soundFile}}<button type="button" class="mini" data-action="playFile" data-path="system.activities.{{id}}.animation.soundFile" title="Ouvir"><i class="fa-solid fa-play"></i></button>{{/if}}{{#if @root.editable}}<button type="button" class="mini" data-action="pickFile" data-kind="audio" data-path="system.activities.{{id}}.animation.soundFile"><i class="fa-solid fa-file-audio"></i> Escolher</button>
             {{#if animation.soundFile}}<button type="button" class="mini" data-action="clearFile" data-path="system.activities.{{id}}.animation.soundFile" title="Tirar o arquivo"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
+          </div>
+          <div class="zero-fields">
+            <label class="wide">Opacidade (%) <range-picker name="system.activities.{{id}}.animation.opacity" value="{{opacity}}" min="10" max="100" step="5" {{#unless @root.editable}}disabled{{/unless}}></range-picker></label>
+            <label>Quantidade (0 = padrão) <input type="number" min="0" max="24" name="system.activities.{{id}}.animation.count" value="{{animCount}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label>Tamanho (%) <input type="number" min="25" max="300" step="25" name="system.activities.{{id}}.animation.scale" value="{{animScale}}" {{#unless @root.editable}}disabled{{/unless}}></label>
+            <label class="check"><input type="checkbox" name="system.activities.{{id}}.animation.customColor2" {{#if animation.customColor2}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> Escolher a cor secundária</label>
+            <label>Cor secundária <input type="color" name="system.activities.{{id}}.animation.color2" value="{{color2}}" {{#unless @root.editable}}disabled{{/unless}}></label>
           </div>
           <button type="button" class="mini" data-action="previewAnimation" data-activity="{{id}}" title="Do token selecionado até o alvo marcado"><i class="fa-solid fa-play"></i> Testar</button>
         </fieldset>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.19
+- **Áreas novas:** emanação (todas as direções, um arco, 4 ou 8 retas; pode acompanhar quem usa), cone, linha, cruz e anel.
+- **Duração 0:** com animação, a área aparece e some; emanação, cone e linha avançam como onda até o fim. Sem animação, continua 1 rodada em combate.
+- **Transparência:** opacidade por atividade e uma opção por jogador. Cada atividade também escolhe quantidade, tamanho e cor secundária.
+- **Animações e sons novos:** lote 1 de magias (Projétil Necrosado, Área Congelada, Torre de fogo, Corrosão, Silencio), uivo, rugido de fera e de dragão, guincho, lamento e canto da Falsa Hydra. Sons sintetizados por código.
+- Ficha de criatura: clicar no nome ou na imagem de item, talento ou magia abre as atividades.
+- Área Congelada oficial passa a ser uma emanação de 1 casa.
+
 ## 0.9.18
 - **Duração corrigida:** condições, marcas e áreas contavam na virada da rodada e acabavam antes da hora. Agora N rodadas acabam quando o turno em que foram aplicadas volta N rodadas depois.
 - A contagem vale também para alvos fora do rastreador de combate; o que é aplicado ou erguido fora de combate começa a contar quando o combate começa; o fim do combate encerra as contagens dele.

@@ -1,6 +1,6 @@
 /** Regras puras das áreas em campo: definição, geometria (em pixels da cena), estilo do efeito contínuo e quando expiram (rodadas/turnos). */
 
-export const ZONE_SHAPES = [["", "Sem área"], ["rect", "Quadrado / retângulo"], ["circle", "Círculo (diâmetro = largura)"]];
+export { ZONE_SHAPES, zoneGeometry, rectTouchesZone } from "./shapes.mjs";
 export const ZONE_UNITS = [["rounds", "Rodadas"], ["turns", "Turnos"]];
 export const ZONE_STYLES = [["", "Automático (pela animação)"], ["fire", "Chamas"], ["ice", "Gelo"], ["acid", "Ácido"], ["shadow", "Sombras"], ["holy", "Luz sagrada"], ["wall", "Parede de terra e pedra"], ["nature", "Natureza"], ["arcane", "Arcano"], ["storm", "Tempestade"]];
 
@@ -11,14 +11,8 @@ export const zoneDefined = activity => Boolean(activity?.zone?.shape) && num(act
 /** Toda atividade com área deixa a área em campo: pela duração (rodadas/turnos); sem duração, 1 rodada em combate ou até ser removida à mão fora dele. */
 export const zonePersists = activity => zoneDefined(activity);
 
-/** Geometria em pixels: retângulo { x, y, w, h } (canto) ou círculo { x, y, r } (centro), conforme o ponto escolhido (centro). */
-export function zoneGeometry(zone, center, grid) {
-  const w = num(zone.width) * grid, h = (zone.shape === "circle" ? num(zone.width) : (num(zone.height) || num(zone.width))) * grid;
-  return zone.shape === "circle" ? { shape: "circle", x: center.x, y: center.y, w, h: w, r: w / 2 } : { shape: "rect", x: center.x - w / 2, y: center.y - h / 2, w, h, cx: center.x, cy: center.y };
-}
-
 /** Estilo do efeito contínuo pela animação do ataque. */
-const STYLE_BY_PRESET = { fireball: "fire", firepillar: "fire", burst: "arcane", iceburst: "ice", frostray: "ice", acid: "acid", tar: "shadow", necro: "shadow", silence: "shadow", bless: "holy", heal: "holy", wind: "nature", lightning: "storm", shockwave: "arcane" };
+const STYLE_BY_PRESET = { fireball: "fire", firepillar: "fire", burst: "arcane", iceburst: "ice", frostray: "ice", acid: "acid", tar: "shadow", necro: "shadow", silence: "shadow", bless: "holy", heal: "holy", wind: "nature", lightning: "storm", shockwave: "arcane", "sig-necro": "shadow", "sig-frost": "ice", "sig-pyre": "fire", "sig-venom": "acid", "sig-hush": "shadow", "roar-dragon": "fire", "false-hydra": "shadow" };
 export const zoneStyleFor = (zone, preset) => zone?.style || STYLE_BY_PRESET[preset] || "arcane";
 
 /** A área já acabou? `zone` = dados gravados na criação; `combat` = { id, round, turn, turnIds }. */
@@ -26,15 +20,6 @@ export const zoneExpired = (zone, combat) => zoneRemaining(zone, combat) === 0;
 
 /** Rodadas (ou turnos) que ainda restam à área; null se ela não conta tempo (sem combate ou sem duração). */
 export const zoneRemaining = (zone, combat) => durationLeft(zone, combat);
-
-/** O retângulo de um token (px) toca a área? `geom`: { shape: "rect", x, y, w, h } ou { shape: "circle", x, y, r }. */
-export function rectTouchesZone(rect, geom) {
-  if (geom.shape === "circle") {
-    const cx = Math.max(rect.x, Math.min(geom.x, rect.x + rect.w)), cy = Math.max(rect.y, Math.min(geom.y, rect.y + rect.h));
-    return Math.hypot(cx - geom.x, cy - geom.y) <= geom.r;
-  }
-  return rect.x < geom.x + geom.w && rect.x + rect.w > geom.x && rect.y < geom.y + geom.h && rect.y + rect.h > geom.y;
-}
 
 /** Intensidade visual (0,45 a 1) conforme o que resta da duração: a área enfraquece até o fim. */
 export function zonePower(zone) {
