@@ -15,6 +15,7 @@ import {
 import { damageTypeOptions } from "../documents/damage-types.mjs";
 import { ANIMATION_PRESETS } from "../rules/animation.mjs";
 import { previewAnimation } from "../vfx/animations.mjs";
+import { pickLibrary, ASSET_MODES } from "../vfx/library.mjs";
 import { runItemActivity } from "../apps/activity-picker.mjs";
 import { DURATION_UNITS, activityDuration, effectDuration, unitLabel } from "../rules/duration.mjs";
 import { SOUND_OPTIONS } from "../vfx/sounds.mjs";
@@ -99,7 +100,7 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
       addAspectModifier: ZeroItemSheet.addAspectModifier, deleteAspectModifier: ZeroItemSheet.deleteAspectModifier, removeFromContainer: ZeroItemSheet.removeFromContainer, previewAnimation: ZeroItemSheet.previewAnimation,
       showTab: ZeroItemSheet.showTab, showSubTab: ZeroItemSheet.showSubTab, openActivity: ZeroItemSheet.openActivity, closeActivity: ZeroItemSheet.closeActivity,
       toggleTypes: ZeroItemSheet.toggleTypes, duplicateActivity: ZeroItemSheet.duplicateActivity, useActivity: ZeroItemSheet.useActivity,
-      pickFile: ZeroItemSheet.pickFile, clearFile: ZeroItemSheet.clearFile, playFile: ZeroItemSheet.playFile
+      pickLibraryAsset: ZeroItemSheet.pickLibraryAsset, builtinAsset: ZeroItemSheet.builtinAsset, pickFile: ZeroItemSheet.pickFile, clearFile: ZeroItemSheet.clearFile, playFile: ZeroItemSheet.playFile
     }
   };
 
@@ -153,6 +154,13 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
     const src = foundry.utils.getProperty(this.item, target.dataset.path);
     if (src) await foundry.audio.AudioHelper.play({ src, volume: 0.8, loop: false }, false);
   }
+
+  /* ---- animação pronta (Sequencer) ---- */
+  static async pickLibraryAsset(event, target) {
+    const { path } = target.dataset, key = await pickLibrary(foundry.utils.getProperty(this.item, path) || "");
+    if (key) await this.item.update({ [path]: key });
+  }
+  static async builtinAsset(event, target) { await this.item.update({ [target.dataset.path]: "builtin" }); }
 
   /* ---- atividades ---- */
   static async addActivity(event, target) {
@@ -268,6 +276,8 @@ export class ZeroItemSheet extends HandlebarsMixin()(ItemSheetV2()) {
         widthLabel: SHAPE_LABELS[full.zone.shape]?.[0], heightLabel: SHAPE_LABELS[full.zone.shape]?.[1] || (full.zone.shape === "emanation" && !["all", "front"].includes(full.zone.directions) ? "Espessura das retas" : ""),
         directionOptions: sel(ZONE_DIRECTIONS, full.zone.directions), isEmanation: full.zone.shape === "emanation", hasAngle: full.zone.shape === "cone" || (full.zone.shape === "emanation" && full.zone.directions === "front"),
         opacity: full.animation.opacity ?? 100, animCount: full.animation.count ?? 0, animScale: full.animation.scale ?? 100, color2: full.animation.color2 || "#ffffff",
+        assetName: full.animation.asset === "builtin" ? "Desenho do próprio sistema" : full.animation.asset ? fileName(full.animation.asset) : "Automática (JB2A, se instalado)",
+        hasAsset: Boolean(full.animation.asset), assetModeOptions: sel(ASSET_MODES, full.animation.assetMode ?? ""),
         canZone: ["attack", "damage", "save", "heal", "effect", "utility"].includes(activity.type), zoneShapeOptions: sel(ZONE_SHAPES, full.zone.shape), zoneUnitOptions: sel(ZONE_UNITS, full.zone.unit), zoneStyleOptions: sel(ZONE_STYLES, full.zone.style), zonePersists: Number(full.zone.duration) > 0, zoneUpgradeOptions: sel([["", "Nenhuma"], ...(this.item.system.upgrades ?? []).map((upgrade, index) => [String(index), `Melhoria: ${upgrade.name || index + 1}`])], String(full.zone.extended?.upgrade ?? "")), zoneExtendedUnitOptions: sel(ZONE_UNITS, full.zone.extended?.unit ?? "rounds"),
         isSummon: activity.type === "summon", summonActorOptions: sel(summonActors(full.summon.actorUuid), full.summon.actorUuid), summonStyleOptions: sel(SUMMON_STYLES.map(([id, name]) => [id, name]), full.summon.style),
         summonDecalOptions: sel([["", "Do estilo escolhido"], ...SUMMON_STYLES.map(([id, name]) => [id, name])], full.summon.decal), summonDispositionOptions: sel(SUMMON_DISPOSITIONS, String(full.summon.disposition ?? "")),

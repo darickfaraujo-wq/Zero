@@ -14,6 +14,8 @@ import { zoneGeometry, zoneStyleFor, zoneExpired, zoneRemaining, zonePower, rect
 import { anchorFor, combatState, activityDuration, unitLabel } from "../rules/duration.mjs";
 import { fromCaster } from "../rules/shapes.mjs";
 import { fx, registerPreset, broadcast, lookOf, clientOpacity } from "./animations.mjs";
+import { loopLibrary } from "./library.mjs";
+import { handmade, STEP_MS } from "./handmade.mjs";
 import { LOOKS, boundsOf, centerOfGeom, shapePath } from "./zone-looks.mjs";
 
 const { run, rand } = fx;
@@ -147,22 +149,27 @@ async function applyRoundFromButton(button) {
 
 /* ---------- aparência em loop (cada cliente) ---------- */
 
-function startZoneLoop(initial) {
+function startZoneLoop(initial, id) {
+  const video = loopLibrary(id, initial, { opacity: (Number(initial.opacity) || 1) * clientOpacity(), grid: canvas.grid.size });
+  if (video) return { geom: JSON.stringify(initial.geom), update() {}, stop: video.stop };
   let zone = initial; const geom = zone.geom, unit = canvas.grid.size, bounds = boundsOf(geom), center = centerOfGeom(geom), look = LOOKS[zone.style] ?? LOOKS.arcane;
   const layer = new PIXI.Container(); layer.eventMode = "none"; canvas.interface.addChild(layer);
   const clipped = new PIXI.Container(); layer.addChild(clipped);
   const mask = new PIXI.Graphics(); mask.beginFill(0xffffff); shapePath(mask, geom); mask.endFill(); layer.addChild(mask); clipped.mask = mask; // nada passa dos limites da área
   const built = look(clipped, geom, unit);
-  layer.alpha = (Number(zone.opacity) || 1) * clientOpacity();
-  const pulseRing = new PIXI.Graphics(); pulseRing.blendMode = PIXI.BLEND_MODES?.ADD ?? 1; clipped.addChild(pulseRing);
-  const endRing = new PIXI.Graphics(); endRing.blendMode = PIXI.BLEND_MODES?.ADD ?? 1; layer.addChild(endRing);
+  const finish = handmade(layer, { opacity: (Number(zone.opacity) || 1) * clientOpacity(), flat: false, wobble: 4, line: 1.8 });
+  let pending = 0;
+  const pulseRing = new PIXI.Graphics(); pulseRing.blendMode = PIXI.BLEND_MODES?.NORMAL ?? 0; clipped.addChild(pulseRing);
+  const endRing = new PIXI.Graphics(); endRing.blendMode = PIXI.BLEND_MODES?.NORMAL ?? 0; layer.addChild(endRing);
   const color = Number(zone.color) || 0xffffff, reach = geom.reach ?? (geom.shape === "circle" ? geom.r : Math.hypot(geom.w, geom.h) / 2);
   let time = 0, fade = 0, pulse = 0, ended = -1;
   const tick = () => {
-    const dt = canvas.app.ticker.deltaMS / 1000; time += dt;
+    pending += canvas.app.ticker.deltaMS;
+    if (pending < STEP_MS) return;
+    const dt = pending / 1000; time += dt; pending = 0;
     if (ended < 0) fade = Math.min(1, fade + dt / 0.8); else { fade = Math.max(0, fade - dt / 0.7); ended += dt; }
     pulse = Math.max(0, pulse - dt / 1.1);
-    if (ended >= 0 && fade <= 0 && ended > 0.7) { canvas.app.ticker.remove(tick); layer.destroy({ children: true }); return; }
+    if (ended >= 0 && fade <= 0 && ended > 0.7) { canvas.app.ticker.remove(tick); finish.stop(); layer.destroy({ children: true }); return; }
     const duration = n(zone.duration), last = duration > 0 && zone.remaining !== null && zone.remaining !== undefined && zone.remaining <= 1;
     built.tick(dt, time, { fade, power: zonePower(zone), pulse, last });
     pulseRing.clear(); if (pulse > 0) pulseRing.lineStyle(Math.max(3, unit * 0.08), color, 0.8 * pulse).drawCircle(center.x, center.y, reach * (1 - pulse) * 1.15);
@@ -182,7 +189,7 @@ function sync() {
   if (!canvas?.ready || !canvas.scene) return;
   const regions = canvas.scene.regions.contents.filter(region => region.flags?.[ZERO_ID]?.zone), ids = new Set(regions.map(region => region.id));
   for (const [id, loop] of live) if (!ids.has(id)) { loop.stop(); live.delete(id); }
-  for (const region of regions) if (!live.has(region.id)) live.set(region.id, startZoneLoop(foundry.utils.deepClone(region.flags[ZERO_ID].zone)));
+  for (const region of regions) if (!live.has(region.id)) live.set(region.id, startZoneLoop(foundry.utils.deepClone(region.flags[ZERO_ID].zone), region.id));
 }
 
 export function registerZoneHooks() {
@@ -235,7 +242,7 @@ registerPreset("marker", async (layer, ctx) => {
  */
 export async function startArea(actor, item, activity, point, animation) {
   const zone = effectiveZone(item.system, activity), sceneId = canvas.scene.id, time = activityDuration(item.system, { ...activity, zone }); // com a melhoria adquirida, a duração vale na própria atividade
-  const visual = Boolean(animation?.preset) && animation.preset !== "none", color = animation?.color ?? 0xffffff;
+  const visual = (Boolean(animation?.preset) && animation.preset !== "none") || Boolean(animation?.asset), color = animation?.color ?? 0xffffff;
   const def = { shape: zone.shape, width: n(zone.width), height: n(zone.height), angle: point.angle ?? 0, tokenRadius: point.tokenRadius ?? 0, directions: zone.directions || "all" };
   const spec = { ...def, angle: n(zone.angle) }; // na definição, «angle» é a abertura; no uso, a direção
   const geom = zoneGeometry(spec, point, canvas.scene.grid.size, { angle: def.angle, tokenRadius: def.tokenRadius }), middle = { x: point.x, y: point.y };

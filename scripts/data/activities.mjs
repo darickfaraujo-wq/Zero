@@ -51,7 +51,7 @@ export function newActivity(type, overrides = {}) {
     zone: { shape: "", angle: 0, directions: "all", follow: false, width: 0, height: 0, duration: 0, unit: "rounds", style: "", perRound: false, upkeep: 0, extended: { upgrade: "", duration: 0, unit: "rounds", perRound: false, upkeep: 0 } },
     summon: { actorUuid: "", count: 1, style: "circle", disposition: "", keepEffect: false, decal: "", decalImage: "", decalScale: 1.3 },
     // Animação do ataque: predefinição ("" = automática pelo tipo; "none" = nenhuma) e cor própria opcional (senão vale a do tipo de dano).
-    animation: { preset: "", sound: "", soundFile: "", customColor: false, color: "#ffffff", opacity: 100, count: 0, scale: 100, customColor2: false, color2: "#ffffff" },
+    animation: { preset: "", sound: "", soundFile: "", customColor: false, color: "#ffffff", opacity: 100, count: 0, scale: 100, customColor2: false, color2: "#ffffff", asset: "", assetMode: "" },
     effects: {}
   };
   const merged = { ...base, ...overrides, id };

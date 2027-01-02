@@ -4,6 +4,7 @@
  */
 import { fx, registerPreset } from "./animations.mjs";
 import { PALETTES } from "../rules/animation.mjs";
+import { crescent, splat } from "./handmade.mjs";
 
 const { run, sparks, flash, ease, rand, makeSprite, ADD } = fx;
 const TAU = Math.PI * 2;
@@ -57,18 +58,20 @@ registerPreset("sig-necro", async (layer, ctx) => {
 registerPreset("sig-frost", async (layer, ctx) => {
   const { unit: u } = ctx, geom = ctx.areaGeom, c = geom ? { x: geom.cx ?? geom.x, y: geom.cy ?? geom.y } : ctx.from;
   const reach = geom?.reach ?? u * 1.6, { main, dark, glow } = pal(ctx, "sig-frost"), total = ctx.count || 18;
-  const rings = [0.45, 0.72, 0.98], shards = rings.flatMap((ring, r) => Array.from({ length: Math.round(total * (0.5 + r * 0.35)) }, (_, i) => ({ r, a: i * TAU / Math.round(total * (0.5 + r * 0.35)) + r * 0.4 + rand(-0.08, 0.08), d: reach * ring * rand(0.92, 1.06), len: reach * rand(0.16, 0.3) * (1 + r * 0.25), w: reach * rand(0.04, 0.07) })));
+  // tufos desiguais: ângulos, distâncias e tamanhos irregulares, com falhas
+  const tufts = Array.from({ length: Math.max(5, Math.round(total * 0.6)) }, (_, i) => ({ a: (i + rand(-0.35, 0.35)) * TAU / Math.max(5, Math.round(total * 0.6)), d: reach * rand(0.42, 0.95), size: rand(0.6, 1.45) }));
+  const shards = tufts.flatMap(tuft => Array.from({ length: 1 + Math.floor(rand(0, 3.4)) }, (_, j) => ({ r: Math.min(2, Math.floor(tuft.d / reach * 3)), a: tuft.a + rand(-0.14, 0.14), d: tuft.d + rand(-0.06, 0.08) * reach, len: reach * rand(0.12, 0.34) * tuft.size * (j ? 0.6 : 1), w: reach * rand(0.03, 0.075) * tuft.size })));
   let hit = false;
   await scene(layer, 3600, (shade, light, ms) => {
     const sigil = phase(ms, 0, 800), breath = phase(ms, 800, 500), fade = 1 - phase(ms, 2600, 1000);
     // sigilo: floco de seis pontas que se desenha sob quem usa
     for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, r = reach * 0.7 * ease.out(sigil); line(light, [c, polar(c, a, r)], u * 0.03, main, 0.7 * fade); for (const k of [0.45, 0.7]) { const p = polar(c, a, r * k); line(light, [polar(p, a + 0.9, r * 0.16), p, polar(p, a - 0.9, r * 0.16)], u * 0.025, glow, 0.6 * fade); } }
-    if (breath > 0 && breath < 1) light.lineStyle(u * 0.25 * (1 - breath), glow, 0.7 * (1 - breath)).drawCircle(c.x, c.y, reach * ease.out(breath)).lineStyle(0);
+    if (breath > 0 && breath < 1) for (let i = 0; i < 5; i++) crescent(light, c, reach * ease.out(breath) * (0.9 + (i % 3) * 0.07), i * 1.3, i * 1.3 + 0.85, u * 0.3 * (1 - breath), glow, 1 - breath * 0.6);
     shade.beginFill(dark, 0.22 * fade * sigil).drawCircle(c.x, c.y, reach).endFill();
     for (const s of shards) {
       const grow = ease.out(phase(ms, 1000 + s.r * 260, 320));
       if (grow <= 0) continue;
-      const base = polar(c, s.a, s.d - s.len * 0.45), tip = polar(base, s.a, s.len * grow), l = polar(base, s.a + Math.PI / 2, s.w * grow), r = polar(base, s.a - Math.PI / 2, s.w * grow);
+      const base = polar(c, s.a, s.d - s.len * 0.45), tip = polar(base, s.a + (s.w / reach - 0.05) * 5, s.len * grow), l = polar(base, s.a + Math.PI / 2, s.w * grow), r = polar(base, s.a - Math.PI / 2, s.w * grow);
       blob(shade, [l, tip, r], main, 0.85 * fade); blob(shade, [l, tip, base], dark, 0.7 * fade); line(light, [base, tip], u * 0.02, glow, fade);
     }
     if (ms > 1700 && !hit) { hit = true; ctx.onHit(); sparks(layer, c, { count: 36, color: glow, speed: reach * 2.2, size: 0.3, ms: 800 }); }
@@ -84,17 +87,18 @@ registerPreset("sig-pyre", async (layer, ctx) => {
   await scene(layer, 3700, (shade, light, ms) => {
     const sigil = phase(ms, 0, 800), rise = ease.out(phase(ms, 900, 500)), fade = 1 - phase(ms, 2700, 900);
     // triângulo alquímico do fogo dentro do círculo
-    light.lineStyle(u * 0.04, main, 0.8 * sigil * fade).drawCircle(c.x, c.y, r * 0.95).lineStyle(0);
+    crescent(light, c, r * 0.95, -1.4, -1.4 + TAU * 0.94 * sigil, u * 0.09, main, fade);
     const tri = [0, 1, 2, 0].map(i => polar(c, -Math.PI / 2 + i * TAU / 3, r * 0.95 * ease.out(sigil))); line(light, tri, u * 0.04, glow, 0.8 * fade);
     shade.beginFill(dark, 0.4 * rise * fade).drawCircle(c.x, c.y, r).endFill();
     if (rise > 0) {
       if (!hit) { hit = true; ctx.onHit(); flash(layer, c, { color: glow, size: r / 30, ms: 350 }); }
-      for (let level = 0; level < 12; level++) { // coluna: discos cada vez mais altos e estreitos
-        const k = level / 11, y = c.y - height * k * rise, w = r * (0.85 - k * 0.55) * (1 + 0.12 * Math.sin(ms / 70 + level));
-        light.beginFill(k > 0.6 ? dark : main, 0.17 * fade * rise).drawEllipse(c.x + Math.sin(ms / 130 + level * 0.9) * r * 0.12 * k, y, w, w * 0.6).endFill();
-      }
-      for (let arm = 0; arm < arms; arm++) for (const [width, color, alpha] of [[0.16, main, 0.7], [0.05, glow, 0.95]]) {
-        line(light, Array.from({ length: 26 }, (_, i) => { const k = i / 25, a = arm * TAU / arms + k * 7 - ms / 150, w = r * (0.9 - k * 0.6); return { x: c.x + Math.cos(a) * w, y: c.y + Math.sin(a) * w * 0.45 - height * k * rise }; }), u * width, color, alpha * fade);
+      splat(light, c.x, c.y, r * 0.8 * rise, dark, 0.9 * fade, 15);
+      for (let i = 0; i < arms * 3; i++) { // línguas de fogo: alturas e curvas diferentes a cada uma, redesenhadas a cada quadro
+        const k = i / (arms * 3), x = c.x + (((i * 0.618) % 1) - 0.5) * r * 1.3, base = c.y + r * 0.25 * Math.sin(i * 2.3), tall = height * (0.35 + 0.65 * ((i * 0.37) % 1)) * rise * (0.8 + 0.3 * Math.sin(ms / 90 + i * 4));
+        for (const [size, color] of [[1, dark], [0.74, main], [0.4, glow]]) {
+          const w = r * 0.28 * size * (1.2 - Math.abs(x - c.x) / r), lean = Math.sin(ms / 160 + i * 1.7) * r * 0.3 + (c.x - x) * 0.35, h = tall * (size * 0.75 + 0.25);
+          blob(light, [{ x: x - w, y: base }, { x: x - w * 0.9, y: base - h * 0.35 }, { x: x - w * 0.25 + lean * 0.5, y: base - h * 0.62 }, { x: x + lean, y: base - h }, { x: x + w * 0.2 + lean * 0.3, y: base - h * 0.55 }, { x: x + w * 0.95, y: base - h * 0.3 }, { x: x + w, y: base }, { x: x + k * w * 0.3, y: base + w * 0.6 }], color, fade);
+        }
       }
     }
     for (const e of embers) { const age = (ms - e.born) / 900; if (age < 0 || age > 1) continue; const p = polar(c, e.a + age * 2, r * e.d); light.beginFill(glow, (1 - age) * fade).drawCircle(p.x, p.y - height * age, u * e.size).endFill(); }
@@ -179,14 +183,20 @@ async function shout(layer, ctx, id) {
     for (let i = 0; i < count; i++) {
       const t = (ms - 200 - i * (spec.ms * 0.5 / count)) / travel;
       if (t < 0 || t > 1) continue;
-      const radius = reach * ease.out(t), steps = 72;
-      const arc = Array.from({ length: steps + 1 }, (_, j) => { const a = angle - spread / 2 + spread * j / steps; return polar(c, a, radius * (1 + Math.sin(j * spec.beats * TAU / steps + ms / 40 + i) * spec.jag * (1 - t * 0.5))); });
-      line(shade, arc, u * spec.width * 2 * (1 - t), dark, 0.5 * (1 - t));
-      line(light, arc, u * spec.width * (1 - t * 0.6), main, 0.9 * (1 - t) + 0.1);
-      line(light, arc, u * spec.width * 0.25, glow, 0.8 * (1 - t));
+      const radius = reach * ease.out(t), pieces = spread >= TAU - 0.01 ? 5 : 3;
+      for (let p = 0; p < pieces; p++) {
+        const slot = spread / pieces, seed = (i * 7 + p * 3) % 11 / 11, a0 = angle - spread / 2 + slot * (p + seed * 0.3), a1 = a0 + slot * (0.45 + 0.4 * ((seed * 5) % 1)), r = radius * (0.9 + 0.2 * seed);
+        crescent(shade, c, r - u * spec.width, a0 + 0.08, a1, u * spec.width * 1.5 * (1 - t), dark, 0.8 * (1 - t) + 0.2);
+        crescent(light, c, r, a0, a1, u * spec.width * 2.2 * (1 - t * 0.7), main, 0.9 * (1 - t) + 0.1);
+        if (spec.jag > 0.05 && t < 0.7) { const a = a0 + (a1 - a0) * seed, n = polar(c, a, r * 1.12), s = u * spec.jag * 2.2 * (1 - t); blob(light, [polar(n, a, s), polar(n, a + 2.5, s * 0.3), polar(n, a - 2.5, s * 0.3)], glow, 1); }
+      }
+    }
+    for (let i = 0; i < count && ms < spec.ms * 0.55; i++) { // linhas de velocidade saindo da garganta
+      const a = angle - spread / 2 + spread * ((i * 0.618 + Math.floor(ms / 160) * 0.31) % 1), from = reach * (0.18 + 0.25 * ((i * 0.43) % 1)), len = reach * rand(0.12, 0.3), w = u * 0.05;
+      blob(light, [polar(c, a, from), { x: polar(c, a, from + len * 0.4).x - Math.sin(a) * w, y: polar(c, a, from + len * 0.4).y + Math.cos(a) * w }, polar(c, a, from + len)], glow, fade);
     }
     const mouth = phase(ms, 0, 250) * fade; // garganta: o ponto de onde a voz sai
-    light.beginFill(main, 0.35 * mouth).drawCircle(c.x, c.y, u * (0.35 + 0.06 * Math.sin(ms / 30))).endFill();
+    splat(light, c.x, c.y, u * (0.3 + 0.06 * Math.sin(ms / 30)) * mouth, main, 0.8 * mouth);
     if (id === "howl-wolf") { const moon = { x: c.x, y: c.y - u * 1.6 }; light.beginFill(glow, 0.55 * mouth).drawCircle(moon.x, moon.y, u * 0.4).endFill(); shade.beginFill(dark, 0.9 * mouth).drawCircle(moon.x + u * 0.16, moon.y - u * 0.08, u * 0.35).endFill(); }
     if (id === "roar-dragon") for (let i = 0; i < 30; i++) { const k = (ms / 900 + i / 30) % 1, p = polar(c, angle - spread / 2 + spread * ((i * 0.61) % 1), reach * k); light.beginFill(i % 3 ? main : glow, (1 - k) * fade).drawCircle(p.x, p.y, u * 0.09 * (1 - k) + 1).endFill(); }
     if (id === "wail") for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + ms / 900, p = polar(c, a, reach * (0.25 + 0.5 * phase(ms, 0, spec.ms))); light.beginFill(glow, 0.5 * fade).drawEllipse(p.x, p.y, u * 0.2, u * 0.28).endFill(); shade.beginFill(dark, 0.9 * fade).drawCircle(p.x - u * 0.07, p.y - u * 0.06, u * 0.04).drawCircle(p.x + u * 0.07, p.y - u * 0.06, u * 0.04).drawEllipse(p.x, p.y + u * 0.1, u * 0.04, u * 0.08).endFill(); line(light, [p, polar(p, a + Math.PI, u * 0.6)], u * 0.1, main, 0.3 * fade); }
@@ -239,15 +249,14 @@ registerPreset("wave", async (layer, ctx) => {
     if (!hit && t > 0.6) { hit = true; ctx.onHit(); }
     for (const [offset, width, alpha] of [[0, 0.22, 0.9], [0.5, 0.16, 0.45], [1.1, 0.1, 0.25]]) {
       const r = front - u * offset; if (r <= 0) continue;
-      light.lineStyle(u * width, offset ? second : color, alpha * fade).drawCircle(c.x, c.y, r).lineStyle(0);
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + offset * 2.1 + (i % 2) * 0.35; crescent(light, c, r * (0.94 + (i * 5 % 4) * 0.035), a, a + 0.7 + (i * 3 % 5) * 0.11, u * width * 1.8, offset ? second : color, Math.min(1, alpha + 0.2) * fade); }
     }
-    light.beginFill(color, 0.1 * fade).drawCircle(c.x, c.y, front).endFill();
     for (const b of bits) {
       const d = Math.max(0, front - reach * b.lag), p = polar(c, b.a, d), s = u * 0.16 * b.size;
       if (kind === "cold") blob(shade, [polar(p, b.a, s * 2), polar(p, b.a + 2, s * 0.7), polar(p, b.a - 2, s * 0.7)], color, 0.9 * fade);
       else if (kind === "fire") blob(light, [polar(p, b.a, s * 1.8), polar(p, b.a + 1.9, s), polar(p, b.a + Math.PI, s * (1.5 + Math.sin(now / 50 + b.a * 9))), polar(p, b.a - 1.9, s)], color, 0.75 * fade);
       else if (kind === "necrotic") line(shade, [p, polar(p, b.a + Math.PI + Math.sin(now / 90 + b.a * 5) * 0.4, s * 3)], s * 0.8, second, 0.8 * fade);
-      else light.beginFill(color, 0.9 * fade).drawCircle(p.x, p.y, s * 0.5).endFill();
+      else splat(light, p.x, p.y, s * 0.6, color, fade, 7);
     }
   });
 }, { shaped: true, counted: true });

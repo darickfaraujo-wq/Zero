@@ -374,7 +374,7 @@ registerPreset("bolt", async (layer, ctx) => {
     const at = curve(from, ctrl, end, t); for (const sp of [outer, mid, core]) sp.position.set(at.x, at.y);
     const pulse = 1 + 0.12 * Math.sin(t * 40); outer.scale.set(1.3 * pulse); if (!ctx.hit) for (const sp of [outer, mid, core]) sp.alpha *= t > 0.8 ? 0.9 : 1;
     if (t >= next) { next = t + 0.025; const a = rand(0, Math.PI * 2); bits.push({ s: makeSprite(layer, look.spark, { x: at.x, y: at.y, color: pick(look.tints), scale: rand(0.15, 0.4), alpha: 0.9 }), vx: Math.cos(a) * unit * rand(0.2, 0.7), vy: Math.sin(a) * unit * rand(0.2, 0.7), born: t }); }
-    for (const b of bits) { const age = Math.min(1, (t - b.born) / 0.3); b.s.x += b.vx * canvas.app.ticker.deltaMS / 1000; b.s.y += b.vy * canvas.app.ticker.deltaMS / 1000; b.s.alpha = 0.9 * (1 - age); b.s.scale.set(b.s.scale.x * 0.99); }
+    for (const b of bits) { const age = Math.min(1, (t - b.born) / 0.3); b.s.x += b.vx / 12; b.s.y += b.vy / 12; b.s.alpha = 0.9 * (1 - age); b.s.scale.set(b.s.scale.x * 0.99); }
   });
   [outer, mid, core].forEach(sp => sp.destroy()); bits.forEach(b => b.s.destroy());
   if (ctx.hit) { ctx.onHit(); await elementImpact(layer, to, ctx.element, color, unit); }

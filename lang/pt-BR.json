@@ -15,6 +15,8 @@
   "ZERO.Settings.StackWeb.Hint": "Permite gastar usos de várias Teias no mesmo teste.",
   "ZERO.Settings.PracticeOnly.Name": "Perícias de prática (I) evoluem só por treino",
   "ZERO.Settings.PracticeOnly.Hint": "Sucessos em testes de perícias marcadas com I não geram ponto de sucesso; elas evoluem pela ação Treinar.",
+  "ZERO.Settings.Library.Name": "Usar animações do Sequencer / JB2A",
+  "ZERO.Settings.Library.Hint": "Com o Sequencer e o JB2A ativos, o sistema toca as animações deles; com o PSFX, também os sons. Desligado, usa o desenho próprio (escolhas feitas na atividade continuam valendo).",
   "ZERO.Settings.AnimationOpacity.Name": "Opacidade das animações (%)",
   "ZERO.Settings.AnimationOpacity.Hint": "Deixa animações e áreas mais transparentes na sua tela (vale só para você). Cada atividade também tem a própria opacidade.",
   "ZERO.Settings.AnimationSounds.Name": "Sons dos efeitos",

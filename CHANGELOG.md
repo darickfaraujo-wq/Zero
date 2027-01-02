@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.22
+- **Aparência própria para cada item do compêndio** com atividades (magias, talentos, armas, escudos, equipamentos e efeitos encadeados): camadas do JB2A e sons do PSFX escolhidos pelo item.
+- Sem os módulos, o desenho do sistema continua, agora com sons em camadas (conjuração, trajeto e impacto). Sons novos: moedas, recarga, pano, ferramentas e zunido.
+- Talentos, equipamentos e recargas, antes sem animação, passam a ter. Escolher animação, vídeo, cor ou som na atividade continua valendo.
+
+## 0.9.21
+- **Sequencer + JB2A:** com os módulos ativos, as animações do sistema passam a tocar as do acervo (golpes, disparos, magias, curas, vozes e áreas em loop de gelo, fogo, sombra e tempestade). Nada do acervo é copiado para o sistema.
+- Cada atividade pode escolher uma animação do acervo (lista com prévia), um vídeo seu ou o desenho do sistema. Opacidade, quantidade, tamanho e cor valem também nelas.
+- Configuração do mundo para desligar o acervo.
+
+## 0.9.20
+- **Visual de desenho à mão** em todas as animações e áreas: 12 desenhos por segundo, borda de pincel que treme, cores chapadas sem brilho somado e contorno de tinta.
+- Pinceladas quebradas nos uivos, rugidos e ondas; cristais de gelo em tufos desiguais; chamas em línguas de alturas diferentes.
+
 ## 0.9.19
 - **Áreas novas:** emanação (todas as direções, um arco, 4 ou 8 retas; pode acompanhar quem usa), cone, linha, cruz e anel.
 - **Duração 0:** com animação, a área aparece e some; emanação, cone e linha avançam como onda até o fim. Sem animação, continua 1 rodada em combate.

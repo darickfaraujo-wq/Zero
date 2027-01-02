@@ -1,4 +1,4 @@
-# Zero — sistema para Foundry VTT v14 (v0.9.19)
+# Zero — sistema para Foundry VTT v14 (v0.9.22)
 
 Sistema d20 Zero (Black Cat): árvore de perícias (Pia › Aracnoide › Dura-mater), aspectos, magia por essência/sobrecarga,
 importador do grimório e fichas no visual Black Cat (painéis creme, cabeçalho vinho, abas escuras com sublinhado dourado).

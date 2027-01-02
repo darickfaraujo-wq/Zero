@@ -2,6 +2,8 @@
  * Regras puras das animações de ataque: qual animação cada atividade usa (a escolhida ou a automática) e a cor,
  * que vem do tipo de dano. Sem dependência do Foundry.
  */
+import { lookId, lookById } from "./looks.mjs";
+import { officialDefault } from "../import/official-animations.mjs";
 import { slug } from "../util.mjs";
 
 export const ANIMATION_PRESETS = [
@@ -68,12 +70,19 @@ export function resolveAnimation(activity, { kind = "weapon", firearm = false, a
   const config = activity?.animation ?? {};
   const type = activity?.type;
   const soundFile = String(config.soundFile ?? "").trim(), soundOnly = Boolean(soundFile) || (config.sound && config.sound !== "none");
-  if (["reload", "light", "multiattack", "summon"].includes(type)) return null;
-  if (type === "utility" && !config.preset && !soundOnly) return null;
-  if (config.preset === "none" && !soundOnly) return null;
+  // aparência do compêndio: vale enquanto o mestre não escolher outra animação, vídeo ou som
+  const defaults = activity?.official ? officialDefault(weaponName, activity) : null;
+  const found = ["light", "multiattack", "summon"].includes(type) ? "" : lookId(kind, weaponName, activity);
+  const mine = !config.asset && (!config.preset || (activity?.official && (config.preset === "none" || config.preset === lookById(found)?.preset || defaults?.presets.includes(config.preset))));
+  const scene = mine ? found : "";
+  const look = lookById(scene);
+  const ownSound = !soundFile && (!config.sound || (activity?.official && (config.preset === "none" || defaults?.sounds.includes(config.sound) || look?.own.some(entry => entry.key === config.sound))));
+  if (["reload", "light", "multiattack", "summon"].includes(type) && !look) return null;
+  if (!look && type === "utility" && !config.preset && !soundOnly) return null;
+  if (!look && config.preset === "none" && !soundOnly) return null;
   const spell = kind === "spell" || activity?.attack?.skill === "precisao_magica";
   const area = activity?.target?.type === "area", self = activity?.target?.type === "self";
-  let preset = config.preset, style = "";
+  let preset = look?.preset ?? config.preset, style = "";
   // magias com identidade própria: valem no «Automática» da atividade principal (as encadeadas não repetem a animação)
   if (!preset && spell && activity?.activation && ["attack", "damage", "save"].includes(type)) preset = SIGNATURE_SPELLS[slug(weaponName)];
   if (!preset) {
@@ -83,12 +92,14 @@ export function resolveAnimation(activity, { kind = "weapon", firearm = false, a
     else if (type === "effect") preset = self ? "nova" : "pulse";
     else preset = area ? "burst" : spell ? "bolt" : "burst"; // dano e salvaguarda
   }
-  const custom = config.customColor ? hexToNumber(config.color) : null;
+  // a cor gravada pela importação não é escolha do mestre
+  const chosen = config.customColor && !(look && defaults?.color?.toLowerCase() === String(config.color).toLowerCase());
+  const custom = chosen ? hexToNumber(config.color) : null;
   const palette = PALETTES[preset];
   const color2 = (config.customColor2 ? hexToNumber(config.color2) : null) ?? palette?.[1] ?? null;
   const opacity = Math.min(100, Math.max(10, Number(config.opacity) || 100)) / 100, count = Math.max(0, Math.trunc(Number(config.count) || 0)), scale = (Number(config.scale) || 100) / 100;
-  const color = custom ?? palette?.[0] ?? (type === "heal" ? HEAL_COLOR : type === "effect" && !damageTypeNames.length ? EFFECT_COLOR : colorForDamage(damageTypeNames));
-  const sound = soundFile || (config.sound === "none" ? "none" : config.sound || DEFAULT_SOUND[preset] || "");
+  const color = custom ?? palette?.[0] ?? (look && defaults?.color ? hexToNumber(defaults.color) : null) ?? (type === "heal" ? HEAL_COLOR : type === "effect" && !damageTypeNames.length ? EFFECT_COLOR : colorForDamage(damageTypeNames));
+  const sound = soundFile || (look && ownSound ? "" : config.sound === "none" ? "none" : config.sound || DEFAULT_SOUND[preset] || "");
   if (preset === "slash" && !style) style = meleeStyle(`${weaponName} ${activity?.name ?? ""}`).style; // golpe de «slash» escolhido à mão também pesa ou apressa conforme a arma
-  return { preset, color, sound, style, element: elementOf(damageTypeNames), color2, opacity, count, scale };
+  return { preset, color, sound, style, element: elementOf(damageTypeNames), color2, opacity, count, scale, asset: config.asset || "", assetMode: config.assetMode || "", custom: custom !== null, scene, sceneSound: Boolean(look && ownSound) };
 }

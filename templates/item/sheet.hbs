@@ -379,6 +379,14 @@
             {{#if animation.soundFile}}<button type="button" class="mini" data-action="playFile" data-path="system.activities.{{id}}.animation.soundFile" title="Ouvir"><i class="fa-solid fa-play"></i></button>{{/if}}{{#if @root.editable}}<button type="button" class="mini" data-action="pickFile" data-kind="audio" data-path="system.activities.{{id}}.animation.soundFile"><i class="fa-solid fa-file-audio"></i> Escolher</button>
             {{#if animation.soundFile}}<button type="button" class="mini" data-action="clearFile" data-path="system.activities.{{id}}.animation.soundFile" title="Tirar o arquivo"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
           </div>
+          <div class="zero-file"><span class="zero-file-label">Animação pronta (Sequencer / JB2A ou vídeo seu)</span>
+            <span class="zero-file-name" title="{{animation.asset}}">{{assetName}}</span>
+            {{#if @root.editable}}<button type="button" class="mini" data-action="pickLibraryAsset" data-path="system.activities.{{id}}.animation.asset"><i class="fa-solid fa-film"></i> Acervo</button>
+            <button type="button" class="mini" data-action="pickFile" data-kind="video" data-path="system.activities.{{id}}.animation.asset"><i class="fa-solid fa-file-video"></i> Vídeo</button>
+            <button type="button" class="mini" data-action="builtinAsset" data-path="system.activities.{{id}}.animation.asset" title="Usar o desenho do sistema"><i class="fa-solid fa-paintbrush"></i></button>
+            {{#if hasAsset}}<button type="button" class="mini" data-action="clearFile" data-path="system.activities.{{id}}.animation.asset" title="Voltar ao automático"><i class="fa-solid fa-xmark"></i></button>{{/if}}{{/if}}
+          </div>
+          {{#if hasAsset}}<div class="zero-fields"><label class="wide">Como tocar <select name="system.activities.{{id}}.animation.assetMode" {{#unless @root.editable}}disabled{{/unless}}>{{#each assetModeOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label></div>{{/if}}
           <div class="zero-fields">
             <label class="wide">Opacidade (%) <range-picker name="system.activities.{{id}}.animation.opacity" value="{{opacity}}" min="10" max="100" step="5" {{#unless @root.editable}}disabled{{/unless}}></range-picker></label>
             <label>Quantidade (0 = padrão) <input type="number" min="0" max="24" name="system.activities.{{id}}.animation.count" value="{{animCount}}" {{#unless @root.editable}}disabled{{/unless}}></label>

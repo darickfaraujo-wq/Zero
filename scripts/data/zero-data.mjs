@@ -3,7 +3,7 @@
  * A árvore de perícias segue fichas-sistema.html: marcações V/I/Y/T/c/n e especializações.
  */
 export const ZERO_ID = "zero";
-export const SYSTEM_VERSION = "0.9.19";
+export const SYSTEM_VERSION = "0.9.22";
 
 export const ATTRIBUTES = [
   ["forca", "Força"], ["destreza", "Destreza"], ["constituicao", "Constituição"],

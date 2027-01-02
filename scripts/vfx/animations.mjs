@@ -10,16 +10,19 @@ import { zoneDefined } from "../rules/zone.mjs";
 import { damageTypeName } from "../documents/damage-types.mjs";
 import { orderedEntries } from "../data/activities.mjs";
 import { playSound } from "./sounds.mjs";
+import { lookById } from "../rules/looks.mjs";
+import { playLibrary, playLibrarySounds, layersFor } from "./library.mjs";
+import { handmade, splat, crescent, STEP_MS } from "./handmade.mjs";
 
 const CHANNEL = `system.${ZERO_ID}`;
 const textures = new Map();
 const rand = (min, max) => min + Math.random() * (max - min);
-const ADD = () => globalThis.PIXI?.BLEND_MODES?.ADD ?? 1;
+const ADD = () => globalThis.PIXI?.BLEND_MODES?.NORMAL ?? 0; // tinta por cima de tinta: nada de luz somada
 
 export { playSound };
 export const clientOpacity = () => { try { return Math.min(1, Math.max(0.1, Number(game.settings.get(ZERO_ID, "animationOpacity") ?? 100) / 100)); } catch { return 1; } };
 /** Aparência escolhida na atividade, para acompanhar a animação até cada cliente. */
-export const lookOf = a => ({ preset: a.preset, color: a.color, color2: a.color2, sound: a.sound, style: a.style, element: a.element, count: a.count, scale: a.scale, opacity: a.opacity });
+export const lookOf = a => ({ preset: a.preset, color: a.color, color2: a.color2, sound: a.sound, style: a.style, element: a.element, count: a.count, scale: a.scale, opacity: a.opacity, asset: a.asset, assetMode: a.assetMode, custom: a.custom, scene: a.scene, sceneSound: a.sceneSound });
 /** Predefinições que já desenham a própria forma da área e a própria quantidade. */
 const selfShaped = new Set(), selfCounted = new Set(["missiles"]);
 export const animationsEnabled = () => { try { return game.settings.get(ZERO_ID, "animations") !== false; } catch { return true; } };
@@ -28,13 +31,13 @@ export const animationsEnabled = () => { try { return game.settings.get(ZERO_ID,
 
 function makeTexture(name) {
   const g = new PIXI.Graphics();
-  if (name === "glow") { for (let i = 32; i > 0; i--) { g.beginFill(0xffffff, 0.045); g.drawCircle(32, 32, i); g.endFill(); } }
-  else if (name === "dot") { g.beginFill(0xffffff, 1); g.drawCircle(8, 8, 6); g.endFill(); g.beginFill(0xffffff, 0.35); g.drawCircle(8, 8, 8); g.endFill(); }
-  else if (name === "ring") { g.lineStyle(5, 0xffffff, 1); g.drawCircle(64, 64, 58); g.lineStyle(10, 0xffffff, 0.25); g.drawCircle(64, 64, 58); }
+  if (name === "glow") { splat(g, 32, 32, 25, 0xffffff, 0.45, 13); splat(g, 30, 34, 15, 0xffffff, 0.75, 9); splat(g, 34, 30, 7, 0xffffff, 1, 7); }
+  else if (name === "dot") splat(g, 8, 8, 6.5, 0xffffff, 1, 7);
+  else if (name === "ring") { const c = { x: 64, y: 64 }; crescent(g, c, 58, 0.2, 2.5, 11, 0xffffff); crescent(g, c, 55, 2.3, 3.9, 7, 0xffffff); crescent(g, c, 60, 4.2, 6.1, 9, 0xffffff); }
   else if (name === "slash") { g.lineStyle(14, 0xffffff, 0.35); g.arc(0, 0, 70, -1.1, 1.1); g.lineStyle(7, 0xffffff, 0.9); g.arc(0, 0, 70, -1.0, 1.0); g.lineStyle(2, 0xffffff, 1); g.arc(0, 0, 70, -0.9, 0.9); }
-  else if (name === "star") { g.beginFill(0xffffff, 0.25); g.drawCircle(32, 32, 14); g.endFill(); g.beginFill(0xffffff, 1); g.moveTo(32, 0).lineTo(36, 28).lineTo(64, 32).lineTo(36, 36).lineTo(32, 64).lineTo(28, 36).lineTo(0, 32).lineTo(28, 28).closePath(); g.endFill(); }
+  else if (name === "star") { g.beginFill(0xffffff, 1); g.drawPolygon([33, 1, 37, 25, 61, 29, 40, 37, 35, 62, 27, 39, 2, 34, 25, 27]); g.endFill(); }
   else if (name === "arrow") { g.lineStyle(2.4, 0xffffff, 1); g.moveTo(0, 8).lineTo(50, 8); g.lineStyle(0); g.beginFill(0xffffff, 1); g.moveTo(50, 3).lineTo(62, 8).lineTo(50, 13).closePath(); g.endFill(); g.lineStyle(1.6, 0xffffff, 0.9); g.moveTo(0, 8).lineTo(-6, 3).moveTo(0, 8).lineTo(-6, 13).moveTo(6, 8).lineTo(0, 3).moveTo(6, 8).lineTo(0, 13); }
-  else if (name === "streak") { for (let i = 0; i < 64; i++) { g.beginFill(0xffffff, (i / 64) ** 1.6); g.drawRect(i, 0, 1, 5); g.endFill(); } }
+  else if (name === "streak") { g.beginFill(0xffffff, 1); g.drawPolygon([0, 2.6, 24, 1.4, 42, 0.6, 58, 0, 64, 2.4, 60, 4.8, 40, 4.2, 20, 3.5]); g.endFill(); }
   const bounds = g.getLocalBounds();
   const texture = canvas.app.renderer.generateTexture(g, { region: new PIXI.Rectangle(Math.floor(bounds.x) - 2, Math.floor(bounds.y) - 2, Math.ceil(bounds.width) + 4, Math.ceil(bounds.height) + 4), resolution: 2 });
   g.destroy();
@@ -51,15 +54,19 @@ function makeSprite(layer, name, { x = 0, y = 0, color = 0xffffff, scale = 1, al
   return sprite;
 }
 
-/** Roda `update(t)` (t de 0 a 1) a cada quadro durante `ms`. */
+/** Roda `update(t)` (t de 0 a 1) durante `ms`, em 12 desenhos por segundo, como animação feita quadro a quadro. */
 function run(ms, update) {
   return new Promise(resolve => {
-    let elapsed = 0;
+    let elapsed = 0, drawn = -1;
     const tick = () => {
       elapsed += canvas.app.ticker.deltaMS;
-      const t = Math.min(1, elapsed / Math.max(1, ms));
-      try { update(t); } catch (error) { console.warn("Zero | Falha na animação.", error); elapsed = ms; }
-      if (t >= 1) { canvas.app.ticker.remove(tick); resolve(); }
+      const frame = Math.floor(elapsed / STEP_MS), done = elapsed >= Math.max(1, ms);
+      if (frame === drawn && !done) return;
+      drawn = frame;
+      const t = done ? 1 : Math.min(1, frame * STEP_MS / Math.max(1, ms));
+      let failed = false;
+      try { update(t); } catch (error) { console.warn("Zero | Falha na animação.", error); failed = true; }
+      if (done || failed) { canvas.app.ticker.remove(tick); resolve(); }
     };
     canvas.app.ticker.add(tick);
   });
@@ -167,7 +174,7 @@ const PRESETS = {
         if (Math.random() < 0.8) { const at = pointAt(head, reach * rand(0.9, 1.1)), speed = unit * rand(1.4, 3.2), ang = angleAt(head) + side * Math.PI / 2; specks.push({ s: makeSprite(layer, "dot", { x: at.x, y: at.y, color: hot, scale: rand(0.15, 0.32) }), vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, born: t }); }
       }
       // faíscas pela tangente
-      for (const speck of specks) { const age = (t - speck.born) / 0.3; speck.s.x += speck.vx * canvas.app.ticker.deltaMS / 1000; speck.s.y += speck.vy * canvas.app.ticker.deltaMS / 1000; speck.s.alpha = Math.max(0, 1 - age); }
+      for (const speck of specks) { const age = (t - speck.born) / 0.3; speck.s.x += speck.vx * STEP_MS / 1000; speck.s.y += speck.vy * STEP_MS / 1000; speck.s.alpha = Math.max(0, 1 - age); }
       // o golpe passa pela direção do alvo: o acerto
       if (!landed && head >= 0.5) {
         landed = true; impactAt = t;
@@ -261,15 +268,22 @@ function floatingLabel(at, text) {
 export async function playLocal(data) {
   if (!canvas?.ready || !canvas.app || data?.sceneId !== canvas.scene?.id) return;
   const sound = data.sound === undefined ? DEFAULT_SOUND[data.preset] : data.sound;
-  if (sound && sound !== "none") playSound(sound);
+  const scene = data.sceneSound ? lookById(data.scene) : null; // compêndio: som do PSFX; sem o módulo, as camadas do sistema
+  if (scene) playLibrarySounds(data, { grid: canvas.grid?.size ?? 100 }).then(done => { if (!done) for (const own of scene.own) playSound(own.key, { delay: own.delay }); });
+  else if (sound && sound !== "none") playSound(sound);
   if (data.label) floatingLabel(data.to ?? data.from, data.label);
   if (!animationsEnabled()) return;
+  // acervo pronto (Sequencer + JB2A), quando houver; senão, o desenho do sistema
+  if (data.preset !== "none" || data.asset) {
+    const opacity = Math.min(1, Math.max(0.05, Number(data.opacity) || 1)) * clientOpacity();
+    if (layersFor(data).length && await playLibrary(data, { opacity, grid: canvas.grid?.size ?? 100 })) return;
+  }
   const wave = Boolean(data.wave && data.geom && !selfShaped.has(data.preset) && PRESETS.wave);
   const play = wave ? PRESETS.wave : PRESETS[data.preset];
   if (!play || data.preset === "none") return;
   const layer = new PIXI.Container();
   layer.eventMode = "none"; layer.sortableChildren = false;
-  layer.alpha = Math.min(1, Math.max(0.05, Number(data.opacity) || 1)) * clientOpacity();
+  const finish = handmade(layer, { opacity: Math.min(1, Math.max(0.05, Number(data.opacity) || 1)) * clientOpacity() });
   canvas.interface.addChild(layer);
   const hitSound = sound && sound !== "none" && TRAVELLING.has(data.preset) ? HIT_SOUND[sound] : null;
   const grid = canvas.grid?.size ?? 100, scale = Math.min(3, Math.max(0.25, Number(data.scale) || 1));
@@ -294,7 +308,7 @@ export async function playLocal(data) {
     }));
   }
   catch (error) { console.warn("Zero | Falha na animação.", error); }
-  finally { layer.destroy({ children: true }); clip?.destroy(); }
+  finally { finish.stop(); layer.destroy({ children: true }); clip?.destroy(); }
 }
 
 /** Mostra (e toca) para todos os clientes, neste inclusive. */

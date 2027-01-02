@@ -462,3 +462,11 @@
 .zero .zero-effect-time input { width: 56px; }
 .zero .zero-time-left { margin-left: 4px; padding: 0 6px; border-radius: 9px; background: var(--z-gold); color: #3a2a05; font-size: 10.5px; font-weight: 700; }
 .zero-picker img.act-img { grid-row: 1; width: 28px; height: 28px; object-fit: cover; border: 0; border-radius: 5px; }
+
+.zero-library { display: grid; grid-template-columns: 1fr 240px; gap: 8px; }
+.zero-library input { grid-column: 1 / -1; }
+.zero-library ul { height: 320px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.zero-library li { padding: 3px 6px; cursor: pointer; font-size: 12px; overflow-wrap: anywhere; border-radius: 4px; }
+.zero-library li.active, .zero-library li:hover { background: rgba(150, 30, 50, 0.25); }
+.zero-library video { width: 100%; height: 240px; object-fit: contain; background: #1d1b1f; border-radius: 6px; }
+.zero-library p { font-size: 11px; overflow-wrap: anywhere; }

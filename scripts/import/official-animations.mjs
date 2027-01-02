@@ -105,3 +105,11 @@ export function applyOfficialAnimation(name, item) {
   }
   return item;
 }
+
+/** O que a importação grava numa atividade oficial: serve para saber se o mestre trocou a animação, a cor ou o som. */
+export function officialDefault(name, activity) {
+  const entry = animationEntry(name);
+  if (!entry) return null;
+  const chained = activity?.type === "effect" || activity?.type === "heal";
+  return { presets: [entry.activities?.[activity?.id] ?? entry.preset, chained ? entry.effect ?? "pulse" : entry.preset], color: entry.color, sounds: ["none", soundEntry(name)] };
+}

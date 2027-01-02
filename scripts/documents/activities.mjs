@@ -459,13 +459,19 @@ async function runActivity(actor, item, activityId, { advantage = 0, baseCostPai
   if (activity.cost?.resource === "item" && n(activity.cost.amount) > 0 && !prep.skipItemCost) await consumeStock(actor, String(activity.cost.item ?? ""), n(activity.cost.amount));
   const remaining = store ? Math.round((store.value - consumed) * 1e6) / 1e6 : null;
   if (type === "multiattack") return runMultiAttack(actor, item, activity, multi, { store, remaining });
-  if (type === "reload") return applyReload(actor, item, activity, reloading);
+  if (type === "reload") {
+    const animation = animationFor(item, activity); // só o som da recarga
+    if (animation) playActivityAnimation({ animation, attacker: actor, target: actor, hit: true });
+    return applyReload(actor, item, activity, reloading);
+  }
   if (type === "light") return useLightActivity(actor, item, activity);
   if (type === "summon") return useSummonActivity(actor, item, activity, prep.summon);
   if (prep.zonePoint) await startArea(actor, item, activity, prep.zonePoint, animationFor(item, activity)); // animação e sinalizador da área; fica em campo se tiver duração
   if (type === "utility" && !prep.zonePoint) { // utilidades só animam/soam se tiverem animação ou som escolhidos (ex.: Burburinho)
     const animation = animationFor(item, activity);
-    if (animation) playActivityAnimation({ animation, attacker: actor, target: actor, hit: true });
+    // itens do compêndio: o que é «no alvo» vai para o token marcado, se houver
+    const marked = animation?.scene ? [...(game.user.targets ?? [])][0]?.actor : null;
+    if (animation) playActivityAnimation({ animation, attacker: actor, target: marked ?? actor, hit: true });
   }
   if (type === "utility" && String(activity.roll?.formula ?? "").trim()) {
     const rolled = await evalFormula(activity.roll.formula, data);

@@ -51,6 +51,7 @@ Hooks.once("init", () => {
   game.settings.register(ZERO_ID, "practiceOnly", { name: "ZERO.Settings.PracticeOnly.Name", hint: "ZERO.Settings.PracticeOnly.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "playersFreeInsert", { name: "ZERO.Settings.PlayersFreeInsert.Name", hint: "ZERO.Settings.PlayersFreeInsert.Hint", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(ZERO_ID, "animations", { name: "ZERO.Settings.Animations.Name", hint: "ZERO.Settings.Animations.Hint", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(ZERO_ID, "libraryAnimations", { name: "ZERO.Settings.Library.Name", hint: "ZERO.Settings.Library.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "animationOpacity", { name: "ZERO.Settings.AnimationOpacity.Name", hint: "ZERO.Settings.AnimationOpacity.Hint", scope: "client", config: true, type: Number, range: { min: 10, max: 100, step: 5 }, default: 100 });
   game.settings.register(ZERO_ID, "animationSounds", { name: "ZERO.Settings.AnimationSounds.Name", hint: "ZERO.Settings.AnimationSounds.Hint", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(ZERO_ID, "woundEffects", { scope: "world", config: false, type: Array, default: [] });

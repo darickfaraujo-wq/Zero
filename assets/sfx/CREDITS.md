@@ -16,5 +16,4 @@ Fontes (pacotes) usadas:
 Os sons `howl`, `roar`, `dragonroar`, `screech`, `wail`, `falsehydra`, `boneneedle`, `frostcrown`, `pyre`, `venomshade` e `voidhush`
 (0.9.19) foram sintetizados por código para este sistema (não são gravações). Para trocar, coloque `<nome>.ogg` em `Data/zero-sfx/`.
 
-Os sons `howl`, `roar`, `dragonroar`, `screech`, `wail`, `falsehydra`, `boneneedle`, `frostcrown`, `pyre`, `venomshade` e `voidhush`
-(0.9.19) foram sintetizados por código para este sistema (não são gravações). Para trocar, coloque `<nome>.ogg` em `Data/zero-sfx/`.
+`coins`, `reload`, `cloth`, `tools` e `whoosh` (0.9.22) também foram sintetizados por código.
